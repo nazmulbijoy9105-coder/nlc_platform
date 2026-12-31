@@ -70,6 +70,7 @@ except ImportError:
 logger = logging.getLogger(__name__)
 
 _worker_runtime_verified = False
+_worker_runtime_deadline_report: dict[str, Any] | None = None
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -293,14 +294,21 @@ def configure_worker(sender: str | None = None, conf: Any = None, **kwargs: Any)
 
 
 @worker_process_init.connect
-def verify_worker_runtime_security(**kwargs: Any) -> None:
-    """Verify the database identity inside a worker process."""
-    global _worker_runtime_verified
+def verify_worker_runtime_security(**kwargs: Any) -> dict[str, Any]:
+    """Verify worker DB identity and load the currently approved deadline snapshot."""
+    global _worker_runtime_verified, _worker_runtime_deadline_report
 
+    async def _verify_and_dispose() -> dict[str, Any]:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+<<<<<<< HEAD
     async def _verify_and_dispose() -> None:
         from datetime import datetime
         from zoneinfo import ZoneInfo
 
+=======
+>>>>>>> origin/main
         from app.models.database import (
             AsyncSessionLocal,
             dispose_engine,
@@ -316,18 +324,32 @@ def verify_worker_runtime_security(**kwargs: Any) -> None:
             # principal must not silently produce an empty registry.
             async with AsyncSessionLocal() as session:
                 await set_catalog_context(session)
+<<<<<<< HEAD
                 await load_deadline_registry(
                     session,
                     as_of=datetime.now(ZoneInfo("Asia/Dhaka")).date(),
                 )
+=======
+                definitions = await load_deadline_registry(
+                    session,
+                    as_of=datetime.now(ZoneInfo("Asia/Dhaka")).date(),
+                )
+                return {
+                    "activation_status": "ACTIVE" if definitions else "NO_ACTIVE_APPROVED_DEFINITIONS",
+                    "active_definition_count": len(definitions),
+                    "active_rule_ids": sorted({definition.rule_id for definition in definitions}),
+                    "runtime_source": "PERSISTED_DATABASE_DEADLINE_REGISTRY",
+                }
+>>>>>>> origin/main
         finally:
             # The verification/registry connections must not be inherited by
             # later task event loops or retained across their lifecycle.
             await dispose_engine()
 
     try:
-        asyncio.run(_verify_and_dispose())
+        _worker_runtime_deadline_report = asyncio.run(_verify_and_dispose())
         _worker_runtime_verified = True
+        return dict(_worker_runtime_deadline_report)
     except Exception:
         logger.exception(
             "[Worker] Runtime database role verification failed; refusing startup"

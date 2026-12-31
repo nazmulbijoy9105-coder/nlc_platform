@@ -74,11 +74,13 @@ def test_openapi_contract_rejects_removed_client_response_field():
         validate_schema(schema)
 
 
-def test_psfl_and_unlicense_are_explicitly_approved():
+def test_unapproved_psfl_is_rejected_without_a_runtime_license_decision():
     from scripts.check_dependency_licenses import is_approved
 
-    assert normalize("Python Software Foundation License") in APPROVED_ALIASES
-    assert is_approved("Python Software Foundation License")
+    assert normalize("Python Software Foundation License") not in APPROVED_ALIASES
+    assert normalize("PSFL") not in APPROVED_ALIASES
+    assert not is_approved("Python Software Foundation License")
+    assert not is_approved("PSFL")
     assert is_approved("Unlicense")
     assert normalize("MIT License") in APPROVED_ALIASES
 
@@ -88,16 +90,32 @@ def test_production_image_and_license_sbom_use_runtime_requirements():
     dockerfile = Path("Dockerfile").read_text(encoding="utf-8")
     license_workflow = Path(".github/workflows/license-policy.yml").read_text(encoding="utf-8")
     sbom_workflow = Path(".github/workflows/sbom.yml").read_text(encoding="utf-8")
+    dependency_audit_workflow = Path(".github/workflows/security-dependency-audit.yml").read_text(encoding="utf-8")
     runtime_requirements = Path("requirements-runtime.txt").read_text(encoding="utf-8")
+    development_requirements = Path("requirements.txt").read_text(encoding="utf-8")
 
     assert "COPY requirements-runtime.txt ." in dockerfile
+    assert "defusedxml==0.7.1" not in runtime_requirements
+    assert "py-serializable==1.1.2" not in runtime_requirements
+    assert "boolean.py==5.0" not in runtime_requirements
+    assert "CI-only module" in dockerfile
+    assert "defusedxml" in dockerfile
     assert "-r requirements-runtime.txt" in dockerfile
     assert ".venv-app/bin/python -m pip install -r requirements-runtime.txt" in license_workflow
     assert "cyclonedx-py requirements requirements-runtime.txt" in sbom_workflow
+    assert "TEMP_WHEEL_DIR" in dependency_audit_workflow
+    assert '"retained_wheel": False' in dependency_audit_workflow
+    assert '"distribution_approval": "NOT_GRANTED"' in dependency_audit_workflow
+    assert "artifacts/security-audit/defusedxml-0.7.1-*.whl" not in dependency_audit_workflow
     assert "pytest==" not in runtime_requirements
     assert "ruff==" not in runtime_requirements
     assert "mypy==" not in runtime_requirements
     assert "pip_audit==" not in runtime_requirements
+    assert "cyclonedx-python-lib==" in development_requirements
+    assert "pip_audit==" in development_requirements
+    assert "defusedxml==" not in development_requirements
+    assert "py-serializable==" not in development_requirements
+    assert "boolean.py==" not in development_requirements
 
 def test_dependency_license_expression_parser_preserves_fail_closed_policy():
     from scripts.check_dependency_licenses import is_approved
@@ -105,7 +123,7 @@ def test_dependency_license_expression_parser_preserves_fail_closed_policy():
     assert is_approved("Apache-2.0 OR BSD-3-Clause")
     assert is_approved("Apache-2.0 AND BSD-2-Clause")
     assert is_approved("MIT OR (Apache-2.0 AND BSD-3-Clause)")
-    assert is_approved("Python Software Foundation License")
+    assert not is_approved("Python Software Foundation License")
     assert is_approved("BSD-2-Clause AND Unlicense AND MIT")
     assert is_approved("3-Clause BSD License")
     assert is_approved("The Unlicense (Unlicense)")

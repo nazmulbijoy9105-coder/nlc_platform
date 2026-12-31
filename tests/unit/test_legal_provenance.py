@@ -1,12 +1,19 @@
 """Legal provenance governance: no runtime shortcut may self-approve a rule."""
 
+<<<<<<< HEAD
+=======
+import inspect
+from pathlib import Path
+>>>>>>> origin/main
 import uuid
 from copy import deepcopy
 from datetime import date
 from types import SimpleNamespace
 
 import pytest
+
 from pydantic import ValidationError
+
 
 from app.api.legal_provenance import (
     MappingBulkCreate,
@@ -33,6 +40,8 @@ from canonical_architecture.statutory_rules import (
     ProvisionStatus,
     STATUTORY_RULE_REGISTRY,
 )
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(autouse=True)
@@ -436,6 +445,51 @@ def test_legal_proposition_approval_endpoint_is_super_admin_only():
         for dependency in route.dependant.dependencies
     )
 
+<<<<<<< HEAD
+=======
+def test_qualified_legal_reviewer_adjudication_rejects_revoked_metadata():
+    from canonical_architecture.legal_proposition import (
+        _qualified_legal_reviewer_adjudication,
+    )
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc)
+    adjudication = {
+        "reviewer_id": "reviewer-1",
+        "reviewer_qualification_verified_by": "verifier-1",
+        "reviewer_qualification_verified": True,
+        "reviewer_qualification_evidence_ref": "https://example.test/qualification",
+        "reviewer_qualification_verified_at": now.isoformat(),
+        "reviewer_qualification_source_sha256": "a" * 64,
+        "rationale": "Independent review of the source and operative interval.",
+        "status": "APPROVED",
+        "approval_reference": "review-ref-2026-01",
+        "approved_rule_id": "AGM-001",
+        "approved_source_sha256": "b" * 64,
+        "approved_effective_from": "1994-09-12",
+        "approved_effective_to_exclusive": None,
+        "approved_temporal_versions": [],
+        "approved_at": (now - timedelta(minutes=1)).isoformat(),
+        "expires_at": (now + timedelta(days=30)).isoformat(),
+    }
+    kwargs = dict(
+        qualified_legal_reviewer_ids=frozenset({"reviewer-1"}),
+        rule_id="AGM-001",
+        source_sha256="b" * 64,
+        effective_from=date(1994, 9, 12),
+        effective_to_exclusive=None,
+        temporal_versions=(),
+    )
+    assert _qualified_legal_reviewer_adjudication(adjudication, **kwargs) is True
+    assert _qualified_legal_reviewer_adjudication(
+        {**adjudication, "revoked_at": now.isoformat()}, **kwargs
+    ) is False
+    assert _qualified_legal_reviewer_adjudication(
+        {**adjudication, "revocation_status": "REVOKED"}, **kwargs
+    ) is False
+
+
+>>>>>>> origin/main
 def test_legal_proposition_approval_revocation_requires_reason():
     assert LegalPropositionApprovalRevocationCreate(
         reason="Revoked after a source authenticity or legal interpretation issue was identified."
@@ -456,3 +510,60 @@ def test_legal_proposition_approval_revocation_endpoint_is_super_admin_only():
         or "require_roles" in getattr(dependency.call, "__qualname__", "")
         for dependency in route.dependant.dependencies
     )
+<<<<<<< HEAD
+=======
+
+def test_legal_proposition_approval_writer_takes_exclusive_barrier_first():
+    from app.api.legal_provenance import record_legal_proposition_approval
+
+    source = inspect.getsource(record_legal_proposition_approval)
+    exclusive_lock = source.index("pg_advisory_xact_lock(918273645)")
+    latest_revision_read = source.index("FROM public.legal_proposition_versions")
+    assert exclusive_lock < latest_revision_read
+    assert "nlc_lock_runtime_legal_propositions()" not in source
+
+
+def test_deadline_registration_persists_normalized_source_bound_fields():
+    from app.api.legal_provenance import register_deadline_definition
+
+    source = inspect.getsource(register_deadline_definition)
+    for field in (
+        "form=body.form",
+        "anchor_event=body.anchor_event",
+        "deadline_days=",
+        "deadline_direction=direction",
+        "counting_convention=convention",
+        "statutory_section=mapping.provision_citation",
+        "source_url=source.official_url",
+        'scope="RJSC_PRIVATE_LTD"',
+        "enabled=False",
+    ):
+        assert field in source
+    assert "Only an explicitly registered RJSC deadline rule" in source
+
+
+def test_deadline_approval_records_event_without_mutating_definition():
+    from app.api.legal_provenance import record_product_owner_decision
+
+    source = inspect.getsource(record_product_owner_decision)
+    assert "complete normalized, source-linked definition" in source
+    assert "Keep the definition immutable" in source
+    assert "PRODUCT_OWNER_APPROVED" in source
+    assert "PRODUCT_OWNER_REVOKED" in source
+    assert "deadline_definition_id=body.deadline_definition_id" in source
+    assert "deadline_definition.enabled = True" not in source
+    assert "deadline_definition.enabled = False" not in source
+
+
+def test_authentication_append_sequence_is_assigned_after_writer_barrier():
+    migration = (
+        ROOT / "alembic" / "versions"
+        / "0145_lock_runtime_legal_proposition_revisions.py"
+    ).read_text(encoding="utf-8")
+    assert "CREATE TRIGGER legal_source_authentications_runtime_authority_barrier" in migration
+    assert "NEW.sequence_no := nextval('public.legal_source_authentications_sequence_no_seq')" in migration
+    assert "sequence_no: Mapped[int]" in (
+        ROOT / "app" / "models" / "legal_provenance.py"
+    ).read_text(encoding="utf-8")
+
+>>>>>>> origin/main

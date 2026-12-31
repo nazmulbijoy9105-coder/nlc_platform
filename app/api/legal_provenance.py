@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Literal, cast
 from urllib.parse import urlparse
@@ -19,6 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from canonical_architecture.legal_mapping_completion import legal_mapping_completion_report
 from canonical_architecture.legal_rule_metadata import (
     LEGAL_RULE_METADATA_REGISTRY,
     METADATA_SCHEMA_VERSION,
@@ -29,7 +31,9 @@ from canonical_architecture.legal_rule_metadata import (
 
 from app.core.company_authorization import ensure_staff_company_scope
 from app.core.dependencies import get_current_user, get_db_for_user, require_company_access, require_roles
+from app.compliance.fact_provenance import business_date_today, fact_freshness_status
 from app.core.entitlement import require_entitlement
+from app.models.company import Company
 from app.models.company_fact import CompanyFact
 from app.models.compliance_calendar import ComplianceCalendarEvent
 from app.models.enums import CalendarEventStatus, CalendarEventType
@@ -156,10 +160,14 @@ class DeadlineDefinitionCreate(BaseModel):
     title: str = Field(min_length=3, max_length=300)
     trigger_fact_key: str = Field(min_length=2, max_length=120)
     period_label: str = Field(min_length=2, max_length=100)
+    form: str = Field(min_length=1, max_length=40)
+    anchor_event: str = Field(min_length=1, max_length=100)
     offset: int = Field(ge=0, le=36500)
     unit: Literal["DAYS", "CLEAR_DAYS", "MONTHS", "YEARS"]
+    deadline_direction: Literal["AFTER_EVENT", "BEFORE_EVENT"] | None = None
+    counting_convention: Literal["CALENDAR_DAYS", "CLEAR_DAYS"] | None = None
     adjustment: Literal["NONE", "FOLLOWING", "PRECEDING"] = "NONE"
-    exclude_trigger_day: bool = False
+    exclude_trigger_day: bool = True
     effective_from: date
     effective_to: date | None = None
     holiday_calendar_version: str | None = Field(default=None, max_length=100)
@@ -289,7 +297,11 @@ def _product_owner_acceptance_is_active(
         and metadata.get("effective_from")
         and metadata.get("mapping_rationale")
         and metadata.get("acceptance_rationale")
+<<<<<<< HEAD
         and current_source_authentication.id == metadata.get("source_authentication_id")
+=======
+        and str(current_source_authentication.id) == str(metadata.get("source_authentication_id"))
+>>>>>>> origin/main
         and current_source_authentication.source_id == event.source_id
         and current_source_authentication.authentication_status == "VERIFIED_PRIMARY_SOURCE"
         and current_source_authentication.artifact_sha256 == digest == auth_digest
@@ -587,7 +599,11 @@ async def revoke_legal_proposition_approval(
 
     if rule_id not in PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS):
         raise HTTPException(409, "Approval revocation is restricted to in-scope RJSC scoring rules.")
+<<<<<<< HEAD
     await db.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
+=======
+    await db.execute(text("SELECT pg_advisory_xact_lock(918273645)"))
+>>>>>>> origin/main
     latest_result = await db.execute(
         text(
             "SELECT to_jsonb(v) AS payload "
@@ -710,8 +726,15 @@ async def record_legal_proposition_approval(
     if body.expires_at <= now:
         raise HTTPException(422, "Approval expiry must be in the future.")
 
+<<<<<<< HEAD
     # Serialize against proposition, source-authentication and reviewer-registry writers.
     await db.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
+=======
+    # Approval is a writer: take the exclusive barrier before reading the
+    # latest revision. The shared snapshot helper is reserved for evaluators.
+    # The INSERT trigger takes this same transaction lock re-entrantly.
+    await db.execute(text("SELECT pg_advisory_xact_lock(918273645)"))
+>>>>>>> origin/main
     latest_result = await db.execute(
         text(
             "SELECT to_jsonb(v) AS payload "
@@ -1221,6 +1244,24 @@ async def register_deadline_definition(
     ).scalar_one_or_none()
     if mapping is None:
         raise HTTPException(422, "A DEADLINE_BASIS source mapping is required")
+    from canonical_architecture.rjsc_scope import RJSC_DEADLINE_RULE_IDS
+    if mapping.rule_id not in RJSC_DEADLINE_RULE_IDS:
+        raise HTTPException(409, "Only an explicitly registered RJSC deadline rule can receive a deadline definition.")
+    source = (
+        await db.execute(select(LegalSource).where(LegalSource.id == mapping.source_id))
+    ).scalar_one_or_none()
+    if source is None or not source.official_url or not source.official_url.startswith("https://"):
+        raise HTTPException(422, "A source-linked HTTPS authority reference is required.")
+    direction = body.deadline_direction or (
+        "BEFORE_EVENT" if body.unit == "CLEAR_DAYS" else "AFTER_EVENT"
+    )
+    convention = body.counting_convention or (
+        "CLEAR_DAYS" if body.unit == "CLEAR_DAYS" else "CALENDAR_DAYS"
+    )
+    if body.unit == "CLEAR_DAYS" and (direction != "BEFORE_EVENT" or convention != "CLEAR_DAYS"):
+        raise HTTPException(422, "CLEAR_DAYS requires BEFORE_EVENT direction and CLEAR_DAYS counting.")
+    if convention == "CLEAR_DAYS" and direction != "BEFORE_EVENT":
+        raise HTTPException(422, "CLEAR_DAYS counting is valid only before the event.")
     definition = LegalDeadlineDefinition(
         rule_id=mapping.rule_id,
         source_id=mapping.source_id,
@@ -1229,6 +1270,15 @@ async def register_deadline_definition(
         title=body.title,
         trigger_fact_key=body.trigger_fact_key,
         period_label=body.period_label,
+        form=body.form,
+        anchor_event=body.anchor_event,
+        deadline_days=body.offset if body.unit in {"DAYS", "CLEAR_DAYS"} else None,
+        deadline_direction=direction,
+        counting_convention=convention,
+        statutory_section=mapping.provision_citation,
+        source_url=source.official_url,
+        scope="RJSC_PRIVATE_LTD",
+        enabled=False,
         offset=body.offset,
         unit=body.unit,
         adjustment=body.adjustment,
@@ -1328,7 +1378,11 @@ async def record_product_owner_decision(
                     LegalSourceAuthentication.artifact_sha256 == (source.artifact_sha256 or ""),
                 )
                 .order_by(
+<<<<<<< HEAD
                     LegalSourceAuthentication.created_at.desc(),
+=======
+                    LegalSourceAuthentication.sequence_no.desc(),
+>>>>>>> origin/main
                     LegalSourceAuthentication.id.desc(),
                 )
                 .limit(1)
@@ -1373,6 +1427,33 @@ async def record_product_owner_decision(
                 422,
                 "Scoring acceptance requires an exact provision citation and mapping rationale.",
             )
+
+    if body.release_scope == "DEADLINE":
+        if deadline_definition is None:
+            raise HTTPException(422, "A persisted deadline definition is required.")
+        if body.decision == "APPROVED":
+            if (
+                deadline_definition.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY"}
+                or not deadline_definition.form
+                or deadline_definition.form.strip().upper() == "UNRESOLVED"
+                or not deadline_definition.anchor_event
+                or deadline_definition.anchor_event.strip().upper() == "UNRESOLVED"
+                or not deadline_definition.statutory_section
+                or not deadline_definition.source_url
+                or not deadline_definition.source_url.startswith("https://")
+                or deadline_definition.adjustment != "NONE"
+                or deadline_definition.exclude_trigger_day is not True
+                or deadline_definition.holidays
+                or deadline_definition.counting_convention not in {"CALENDAR_DAYS", "CLEAR_DAYS"}
+                or (deadline_definition.counting_convention == "CLEAR_DAYS"
+                    and deadline_definition.deadline_direction != "BEFORE_EVENT")
+            ):
+                raise HTTPException(
+                    409,
+                    "Deadline approval requires a complete normalized, source-linked definition with resolved counting and holiday policy.",
+                )
+            # Keep the definition immutable. The latest persisted owner event
+            # is the only runtime release/revocation authority.
 
     event = await _append_event(
         db,
@@ -1432,6 +1513,8 @@ async def record_product_owner_decision(
             "acceptance_rationale": body.reason,
         },
     )
+    if body.release_scope == "DEADLINE":
+        await db.flush()
     return {
         "event_id": str(event.id),
         "event_hash": event.event_hash,
@@ -1509,7 +1592,11 @@ async def get_product_release_status(
                 .where(LegalSourceAuthentication.source_id.in_(source_ids))
                 .order_by(
                     LegalSourceAuthentication.source_id,
+<<<<<<< HEAD
                     LegalSourceAuthentication.created_at.desc(),
+=======
+                    LegalSourceAuthentication.sequence_no.desc(),
+>>>>>>> origin/main
                     LegalSourceAuthentication.id.desc(),
                 )
             )
@@ -1772,6 +1859,16 @@ async def preview_or_release_deadline(
 ):
     if current_user.role == "LEGAL_STAFF":
         await ensure_staff_company_scope(company_id, current_user, db)
+
+    # Verification and deadline release use the same company -> fact lock order.
+    # A concurrent rejection therefore commits either before this read or after
+    # this transaction's calendar write, never between verification and release.
+    company_lock = await db.execute(
+        select(Company.id).where(Company.id == company_id).with_for_update()
+    )
+    if company_lock.scalar_one_or_none() is None:
+        raise HTTPException(404, "Company not found")
+
     definition = (
         await db.execute(
             select(LegalDeadlineDefinition).where(
@@ -1786,7 +1883,7 @@ async def preview_or_release_deadline(
             select(CompanyFact).where(
                 CompanyFact.id == body.fact_id,
                 CompanyFact.company_id == company_id,
-            )
+            ).with_for_update()
         )
     ).scalar_one_or_none()
     if fact is None:
@@ -1896,12 +1993,21 @@ async def preview_or_release_deadline(
             and bool(fact.source_issuer)
         )
     )
-    release_ready = is_owner_approved and fact_is_verified
+    trigger_fact_freshness = fact_freshness_status(
+        fact.fact_key, fact.observed_on, business_date_today()
+    )
+    fact_is_fresh = trigger_fact_freshness in {"FRESH", "NOT_TIME_LIMITED"}
+    release_ready = is_owner_approved and fact_is_verified and fact_is_fresh
     if not release_ready:
         return {
             "status": "PREVIEW_ONLY",
             "candidate_due_date": candidate.isoformat(),
-            "release_state": "PRODUCT_OWNER_NOT_APPROVED" if not is_owner_approved else "TRIGGER_FACT_NOT_VERIFIED",
+            "release_state": (
+                "PRODUCT_OWNER_NOT_APPROVED" if not is_owner_approved
+                else "TRIGGER_FACT_STALE" if fact_is_verified and not fact_is_fresh
+                else "TRIGGER_FACT_NOT_VERIFIED"
+            ),
+            "trigger_fact_freshness": trigger_fact_freshness,
             "trigger_fact_id": str(fact.id),
             "trigger_fact_verification": fact.verification_status,
             "source_state": _source_state(source),
@@ -2181,6 +2287,28 @@ async def list_legal_release_events(
     ]
 
 
+@router.get("/rules/information-schema")
+async def list_rule_information_schema(
+    _user=Depends(get_current_user),
+) -> dict[str, Any]:
+    """Return the 85-rule information forms and structured source metadata contract."""
+    return cast(dict[str, Any], jsonable_encoder({
+        "schema_version": METADATA_SCHEMA_VERSION,
+        "coverage": metadata_coverage_summary(),
+        "file_upload_required": False,
+        "rules": [
+            serialize_rule_metadata(rule_id)
+            for rule_id in sorted(LEGAL_RULE_METADATA_REGISTRY)
+        ],
+    }))
+
+@router.get("/rules/mapping-completion")
+async def list_rule_mapping_completion(
+    _user=Depends(get_current_user),
+) -> dict[str, Any]:
+    """Return the 85-rule legal mapping closure ledger without changing release state."""
+    return legal_mapping_completion_report()
+
 @router.get("/rules/{rule_id}")
 async def get_rule_provenance(
     rule_id: str,
@@ -2255,22 +2383,6 @@ class RuleInformationValidationRequest(BaseModel):
     source_information: dict[str, dict[str, Any]] = Field(default_factory=dict)
 
 
-@router.get("/rules/information-schema")
-async def list_rule_information_schema(
-    _user=Depends(get_current_user),
-) -> dict[str, Any]:
-    """Return the 85-rule information forms and structured source metadata contract."""
-    return cast(dict[str, Any], jsonable_encoder({
-        "schema_version": METADATA_SCHEMA_VERSION,
-        "coverage": metadata_coverage_summary(),
-        "file_upload_required": False,
-        "rules": [
-            serialize_rule_metadata(rule_id)
-            for rule_id in sorted(LEGAL_RULE_METADATA_REGISTRY)
-        ],
-    }))
-
-
 @router.get("/rules/{rule_id}/information-schema")
 async def get_rule_information_schema(
     rule_id: str,
@@ -2295,3 +2407,5 @@ async def validate_rule_information(
     supplied["_provenance"] = body.source_information
     result = validate_information_submission(rule_id, supplied)
     return cast(dict[str, Any], jsonable_encoder(result))
+
+

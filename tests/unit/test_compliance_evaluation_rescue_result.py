@@ -1,7 +1,7 @@
 """Evaluation results expose rescue actions only after release and authorization."""
 
 import ast
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
@@ -11,7 +11,8 @@ import pytest
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 from scripts.seed_rules import ILRMF_RULES
 
-from app.rule_engine import CompanyProfile
+from app.rule_engine import CompanyProfile, NLCRuleEngine
+from app.rule_engine.engine import Severity
 from app.services.compliance_service import ComplianceService, RescueWorkflowOutcome
 
 
@@ -68,6 +69,38 @@ def evaluation(monkeypatch):
         "app.services.legal_proposition_runtime.acquire_runtime_legal_proposition_snapshot",
         AsyncMock(),
     )
+<<<<<<< HEAD
+=======
+    class _CatalogSavepoint:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, traceback):
+            return False
+
+    class _CatalogSession:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, traceback):
+            return False
+
+        def begin_nested(self):
+            return _CatalogSavepoint()
+
+    monkeypatch.setattr(
+        "app.models.database.AsyncSessionLocal",
+        lambda: _CatalogSession(),
+    )
+    monkeypatch.setattr(
+        "app.models.database.set_catalog_context",
+        AsyncMock(),
+    )
+    monkeypatch.setattr(
+        "app.rule_engine.deadline_repository.load_deadline_registry",
+        AsyncMock(),
+    )
+>>>>>>> origin/main
     from canonical_architecture.legal_proposition import (
         QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
     )
@@ -127,7 +160,9 @@ async def test_closed_score_release_exposes_rescue_workflow(evaluation, monkeypa
     assert result["rescue_sequence"] == []
     assert result["rescue_workflow_status"] == outcome.status
     assert result["rescue_workflow_note"] == outcome.note
-    evaluation.build_profile.assert_awaited_once_with(evaluation.company_id, refresh=True)
+    evaluation.build_profile.assert_awaited_once()
+    assert evaluation.build_profile.await_args.kwargs["refresh"] is True
+    assert isinstance(evaluation.build_profile.await_args.kwargs["as_of_date"], date)
     evaluation.engine.evaluate.assert_called_once()
     assert isinstance(evaluation.engine.evaluate.call_args.args[0], CompanyProfile)
     evaluation.persist.assert_awaited_once()
@@ -251,3 +286,104 @@ async def test_approval_loader_failure_keeps_outer_tenant_transaction_and_fails_
         evaluation.service.db
     )
     evaluation.persist.assert_awaited_once()
+<<<<<<< HEAD
+=======
+
+
+
+
+def test_real_rule_engine_withholds_score_when_persisted_approval_load_fails(monkeypatch):
+    monkeypatch.setattr(
+        "app.rule_engine.engine.legal_score_is_released",
+        lambda: True,
+    )
+    profile = CompanyProfile(
+        company_id="approval-loader-failure-real-engine",
+        company_name="Approval Loader Failure Ltd",
+        legal_proposition_registry={},
+        qualified_legal_reviewer_ids=frozenset(),
+        legal_proposition_load_failed=True,
+    )
+
+    output = NLCRuleEngine(today=date(2026, 12, 19)).evaluate(profile)
+
+    assert output.score_breakdown.final_score is None
+    assert output.score_breakdown.risk_band == Severity.NOT_EVALUATED
+    assert output.score_breakdown.override_reason == "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+    assert output.rescue_sequence == []
+
+
+@pytest.mark.asyncio
+async def test_evaluation_timestamp_controls_engine_date_and_persisted_run(evaluation):
+    from datetime import date
+
+    evaluation.engine.today = date(2026, 1, 1)
+    timestamp = datetime(2026, 12, 18, 18, 30, tzinfo=UTC)
+
+    await evaluation.service.evaluate_company(
+        evaluation.company_id,
+        rule_engine=evaluation.engine,
+        evaluation_timestamp=timestamp,
+    )
+
+    assert evaluation.engine.today == date(2026, 12, 19)
+    assert evaluation.persist.await_args.kwargs["evaluation_timestamp"] == timestamp
+
+
+@pytest.mark.asyncio
+async def test_approval_snapshot_blocker_has_distinct_public_status(evaluation, monkeypatch):
+    monkeypatch.setattr(
+        "app.rule_engine.engine.legal_score_is_released",
+        lambda: True,
+    )
+    breakdown = evaluation.engine.evaluate.return_value.score_breakdown
+    breakdown.risk_band = "NOT_EVALUATED"
+    breakdown.final_score = None
+    breakdown.override_reason = "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+
+    result = await evaluation.service.evaluate_company(
+        evaluation.company_id,
+        rule_engine=evaluation.engine,
+    )
+
+    assert result["legal_evaluation_status"] == (
+        "NOT_EVALUATED_LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+    )
+    assert result["score"] is None
+    assert result["risk_band"] == "NOT_EVALUATED"
+
+
+def test_real_engine_with_failed_approval_load_cannot_publish_score(monkeypatch):
+    import app.rule_engine.engine as engine_module
+
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "legal_score_is_released", lambda: True)
+
+    profile = CompanyProfile(
+        company_id="approval-load-failure",
+        company_name="Approval Load Failure Ltd",
+        legal_proposition_registry={},
+        qualified_legal_reviewer_ids=frozenset(),
+        legal_proposition_load_failed=True,
+    )
+    output = NLCRuleEngine(today=date(2026, 12, 19)).evaluate(profile)
+
+    assert output.score_breakdown.final_score is None
+    assert output.score_breakdown.raw_total is None
+    assert output.score_breakdown.risk_band == "NOT_EVALUATED"
+    assert output.score_breakdown.override_reason == "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+
+
+@pytest.mark.asyncio
+async def test_evaluation_passes_dhaka_local_date_to_rule_engine(evaluation):
+    timestamp = datetime(2026, 12, 18, 18, 0, tzinfo=UTC)
+
+    await evaluation.service.evaluate_company(
+        evaluation.company_id,
+        rule_engine=evaluation.engine,
+        evaluation_timestamp=timestamp,
+    )
+
+    evaluation.engine.evaluate.assert_called_once()
+    assert evaluation.engine.evaluate.call_args.kwargs["today"] == date(2026, 12, 19)
+>>>>>>> origin/main

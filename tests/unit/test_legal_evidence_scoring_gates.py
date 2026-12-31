@@ -31,33 +31,44 @@ def _controlled_complete_catalogue_release_for_scoring_mechanics(monkeypatch, re
         # exercise withholding while source verification remains empty.
         # Do not replace the production verification allowlist with a synthetic one.
         return
-    catalogue = engine_module.PRODUCT_SCORING_RULE_IDS
+    catalogue = frozenset(engine_module.RJSC_IN_SCOPE_RULE_IDS)
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", catalogue)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", catalogue)
     from canonical_architecture import legal_proposition
 
-    monkeypatch.setattr(
-        legal_proposition,
-        "proposition_authorization_status",
-        lambda _rule_id, **_kwargs: {
-            "status": "AUTHORIZED", "authorized": True, "reason": "SYNTHETIC_TEST_FIXTURE"
-        },
-    )
-    monkeypatch.setattr(
-        legal_proposition,
-        "temporal_resolution_for_company_evaluation",
-        lambda _proposition, _company: {
+    def synthetic_authorization(_rule_id, **_kwargs):
+        return {
+            "status": "AUTHORIZED",
+            "authorized": True,
+            "reason": "SYNTHETIC_TEST_FIXTURE",
+        }
+
+    def synthetic_temporal_resolution(_proposition, _company):
+        return {
             "status": "SELECTED",
             "event_date": "2026-01-01",
             "event_date_verification_status": "VERIFIED",
             "unresolved_temporal_issues": [],
-        },
+        }
+
+    def synthetic_application(*_args, **_kwargs):
+        return {"status": "READY_FOR_RULE_EVALUATION"}
+    # NLCRuleEngine imports these helpers locally from legal_proposition
+    # during evaluation. Keep the synthetic test release isolated to their
+    # defining module; do not create production aliases on the engine module.
+    monkeypatch.setattr(
+        legal_proposition,
+        "proposition_authorization_status",
+        synthetic_authorization,
     )
     monkeypatch.setattr(
         legal_proposition,
-        "assess_proposition_application",
-        lambda *_args, **_kwargs: {"status": "READY_FOR_RULE_EVALUATION"},
+        "temporal_resolution_for_company_evaluation",
+        synthetic_temporal_resolution,
+    )
+    monkeypatch.setattr(
+        legal_proposition, "assess_proposition_application", synthetic_application
     )
 
 
@@ -66,9 +77,21 @@ def _profile(**overrides):
         "company_id": "legal-gate-test",
         "company_name": "Legal Gate Test Ltd",
         "company_type": "PRIVATE_LIMITED",
+        "legal_proposition_registry": {
+            rule_id: SimpleNamespace(
+                rule_id=rule_id,
+                required_fact_keys=frozenset(),
+            )
+            for rule_id in engine_module.RJSC_IN_SCOPE_RULE_IDS
+        },
+        "qualified_legal_reviewer_ids": frozenset({"synthetic-reviewer"}),
         "incorporation_date": date(2020, 1, 31),
         "is_private_subsidiary_of_public_company": False,
         "verified_fact_context": {
+            "incorporation_date": {
+                "document_id": "incorporation-certificate-001",
+                "source_reference": "rjsc:certificate-of-incorporation-001",
+            },
             "trade_license_obtained": {"document_id": "doc-tl", "source_reference": "licence:2026"},
             "trade_license_expiry": {"document_id": "doc-tl", "source_reference": "licence:2026"},
             "registered_office_change_date": {"document_id": "doc-office", "source_reference": "office-change:2026"},
@@ -203,14 +226,14 @@ def test_unapproved_black_rule_cannot_force_black_score_band():
 
 def test_product_owner_black_override_without_source_verification_is_withheld(monkeypatch):
     # Product-owner override configuration cannot replace source verification and legal disposition.
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-003"}))
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(
-        engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"AUD-003"})
+        engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"AGM-001"})
     )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     approved_black = ComplianceFlag(
-        rule_id="AUD-003",
-        flag_code="AUD-003",
+        rule_id="AGM-001",
+        flag_code="AGM-001",
         severity=Severity.BLACK,
         score_impact=25,
         revenue_tier=RevenueTier.CORPORATE_RESCUE,
@@ -268,15 +291,15 @@ def test_lifecycle_stage_ignores_unverified_or_unauthorized_severity_flags():
 
 
 def test_source_verified_product_authorized_black_override_is_honoured(monkeypatch):
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-003"}))
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-003"}))
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(
-        engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"AUD-003"})
+        engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"AGM-001"})
     )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
     approved_black = ComplianceFlag(
-        rule_id="AUD-003",
-        flag_code="AUD-003",
+        rule_id="AGM-001",
+        flag_code="AGM-001",
         severity=Severity.BLACK,
         score_impact=25,
         revenue_tier=RevenueTier.CORPORATE_RESCUE,
@@ -361,6 +384,25 @@ def test_two_verified_directors_with_unknown_subsidiary_status_are_not_black():
     assert flag.is_black_override is False
 
 
+def test_private_company_unverified_director_count_is_unknown():
+    result = NLCRuleEngine().evaluate(
+        _profile(
+            current_director_count=1,
+            directors_verified=False,
+            directors_verification_evidence_ref=None,
+            directors_verified_at=None,
+            directors_verified_by=None,
+            verified_fact_keys=frozenset({"company_type"}),
+        ),
+        today=date(2026, 11, 3),
+    )
+    flag = _flag(result, "INC-003")
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.severity == Severity.NOT_EVALUATED
+    assert flag.score_impact == 0
+    assert flag.is_black_override is False
+
+
 def test_private_company_two_directors_without_verified_subsidiary_status_is_unknown():
     result = NLCRuleEngine().evaluate(
         _profile(
@@ -382,6 +424,34 @@ def test_private_company_two_directors_without_verified_subsidiary_status_is_unk
     assert flag.state == RuleState.UNKNOWN
     assert flag.is_black_override is False
     assert flag.score_impact == 0
+
+
+def test_subsidiary_status_value_missing_remains_unknown_even_with_verification_metadata():
+    result = NLCRuleEngine().evaluate(
+        _profile(
+            current_director_count=2,
+            directors_verified=True,
+            directors_verification_evidence_ref="RJSC-DIRECTORS-003",
+            directors_verified_at=date(2026, 11, 1),
+            directors_verified_by="reviewer-001",
+            is_private_subsidiary_of_public_company=None,
+            subsidiary_status_verified=True,
+            subsidiary_status_evidence_ref="GROUP-STRUCTURE-003",
+            subsidiary_status_verified_at=date(2026, 11, 1),
+            subsidiary_status_verified_by="reviewer-001",
+            verified_fact_keys=frozenset({
+                "company_type",
+                "current_director_count",
+                "is_private_subsidiary_of_public_company",
+            }),
+        ),
+        today=date(2026, 11, 3),
+    )
+    flag = _flag(result, "INC-003")
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.severity == Severity.NOT_EVALUATED
+    assert flag.score_impact == 0
+    assert flag.is_black_override is False
 
 
 def test_private_subsidiary_of_public_company_requires_three_verified_directors():
@@ -423,7 +493,7 @@ def test_agm_quorum_without_verified_attendance_or_basis_is_unknown():
     assert "AGM-005" not in {flag.rule_id for flag in result.flags}
 
 
-def test_agm_quorum_requires_verified_attendance_and_quorum_basis():
+def test_agm_quorum_remains_unknown_without_rule_authorization():
     result = NLCRuleEngine().evaluate(
         _profile(
             members_present_at_agm=2,
@@ -432,16 +502,43 @@ def test_agm_quorum_requires_verified_attendance_and_quorum_basis():
             agm_quorum_required=3,
             agm_quorum_basis_verified=True,
             agm_quorum_evidence_ref="AOA-QUORUM-001",
+            verified_fact_keys=frozenset({
+                "company_type",
+                "agm_held_this_cycle",
+                "members_present_at_agm",
+                "agm_quorum_required",
+            }),
+            verified_fact_context={
+                "agm_held_this_cycle": {
+                    "document_id": "synthetic-agm-attendance",
+                    "source_reference": "synthetic://agm-attendance",
+                },
+                "members_present_at_agm": {
+                    "document_id": "synthetic-agm-attendance",
+                    "source_reference": "synthetic://agm-attendance",
+                },
+            },
         ),
         today=date(2026, 11, 3),
     )
     flag = _flag(result, "AGM-005")
     assert flag.state == RuleState.UNKNOWN
+<<<<<<< HEAD
     assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
     # AGM-005 is owner-approved; company-specific attendance and quorum facts remain evidence-gated.
     assert "AGM-005" in engine_module.VERIFIED_RULE_IDS
     # Company evidence may establish the factual finding, but no rule is
     # source-verified with an authorised product-owner disposition in the canonical release registry.
+=======
+    assert flag.eval_state == "UNKNOWN"
+    assert flag.severity == Severity.NOT_EVALUATED
+    assert flag.score_impact == 0
+    assert flag.detail["candidate_state"] == RuleState.UNKNOWN.value
+    assert flag.detail["scope_class"] == "PARTIAL"
+    # AGM-005 is partial-scope and cannot enter the product scoring release.
+    assert "AGM-005" not in engine_module.PRODUCT_SCORING_RULE_IDS
+    assert "AGM-005" not in engine_module.VERIFIED_RULE_IDS
+>>>>>>> origin/main
     assert "AGM-005" not in VERIFIED_RULE_IDS
 
 
@@ -477,7 +574,7 @@ def test_unverified_first_auditor_absence_is_not_a_confirmed_violation():
     assert flag.score_impact == 0
 
 
-def test_verified_audit_missing_at_agm_requires_lawyer_judgment_not_black():
+def test_verified_audit_missing_at_agm_remains_unknown_not_black():
     result = NLCRuleEngine().evaluate(
         _profile(
             audit_complete=False,
@@ -489,12 +586,12 @@ def test_verified_audit_missing_at_agm_requires_lawyer_judgment_not_black():
         today=date(2026, 11, 3),
     )
     flag = _flag(result, "AUD-003")
-    assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+    assert flag.state == RuleState.UNKNOWN
     assert flag.is_black_override is False
     assert flag.score_impact == 0
 
 
-def test_public_company_requires_three_verified_directors():
+def test_public_company_profile_is_blocked_from_private_limited_product_scope():
     result = NLCRuleEngine().evaluate(
         _profile(
             company_type="PUBLIC_LIMITED",
@@ -506,10 +603,15 @@ def test_public_company_requires_three_verified_directors():
         ),
         today=date(2026, 11, 3),
     )
+<<<<<<< HEAD
     flag = _flag(result, "INC-003")
     assert flag.state == RuleState.UNKNOWN
     assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
     assert flag.detail["required"] == 3
+=======
+    assert result.flags == []
+    assert result.score_breakdown.final_score is None
+>>>>>>> origin/main
 
 
 
@@ -549,7 +651,7 @@ def test_section_94_verified_disqualification_is_not_automatic_black():
         today=date(2026, 11, 3),
     )
     flag = _flag(result, "DEF-001")
-    assert flag.state == RuleState.DISPUTED
+    assert flag.state == RuleState.UNKNOWN
     assert flag.severity == Severity.NOT_EVALUATED
     assert flag.is_black_override is False
     # A verified factual allegation does not establish rule-specific source verification and product-owner legal disposition.
@@ -592,10 +694,10 @@ def test_released_score_uses_one_category_cap_formula_for_all_paths(monkeypatch)
     engine = NLCRuleEngine()
     breakdown = engine._calculate_score(flags, profile)
 
-    # AGM=30, DIR=25 and AUD=25 after category caps: 100 - 80 = 20.
-    assert breakdown.raw_total == 20
+    # AGM=30, DIR=15 and AUD=25 after category caps: final score is 30.
+    assert breakdown.raw_total == 30
     assert breakdown.category_deductions == {
-        "TAX": 0, "AGM": 30, "AUD": 25, "RET": 0, "DIR": 25,
+        "TAX": 0, "AGM": 30, "AUD": 25, "RET": 0, "DIR": 15,
         "SHR": 0, "CAP": 0, "OFF": 0, "REG": 0, "BNK": 0,
         "LBR": 0, "BSEC": 0, "FX": 0, "ESC": 0,
     }
@@ -651,7 +753,7 @@ def test_pre_score_and_authoritative_raw_score_use_identical_category_caps(monke
 
 
 
-def test_short_agm_notice_with_verified_all_member_consent_is_not_defective():
+def test_short_agm_notice_with_verified_all_member_consent_is_not_authorized_as_defective():
     result = NLCRuleEngine().evaluate(
         _profile(
             agm_scheduled_date=date(2026, 11, 20),
@@ -662,7 +764,10 @@ def test_short_agm_notice_with_verified_all_member_consent_is_not_defective():
         ),
         today=date(2026, 11, 3),
     )
-    assert "AGM-003" not in {flag.rule_id for flag in result.flags}
+    flag = _flag(result, "AGM-003")
+    assert flag.state == RuleState.UNKNOWN
+    assert flag.score_impact == 0
+    assert flag.detail["statutory_finding_authorized"] is False
 
 
 def test_short_agm_notice_without_verified_consent_is_not_a_confirmed_breach():
@@ -693,7 +798,11 @@ def test_short_agm_notice_with_verified_absence_of_consent_is_defective():
     )
     flag = _flag(result, "AGM-003")
     assert flag.state == RuleState.UNKNOWN
+<<<<<<< HEAD
     assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
+=======
+    assert flag.detail["candidate_state"] == RuleState.UNKNOWN.value
+>>>>>>> origin/main
 
 
 

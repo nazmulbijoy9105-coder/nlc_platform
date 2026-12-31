@@ -3,6 +3,7 @@
 Updated: 2026-11-25
 Updated: 2026-11-26
 Updated: 2026-11-27
+Updated: 2026-12-19
 
 This document records the remediation state for the dependency and application
 security findings tracked in the security/remediate-12-findings pull request.
@@ -22,7 +23,7 @@ security findings tracked in the security/remediate-12-findings pull request.
 | dnspython | Upgrade to 2.9.2. |
 | pyasn1 | Upgrade to 0.6.5. |
 | soupsieve | Upgrade to 4.1.3. |
-| filelock | Upgrade to 4.2.12. |
+| filelock | Upgrade to 4.3.0 to address the 2026 advisory set. |
 
 ## Application-level remediation
 
@@ -91,13 +92,14 @@ before merge; that mode does not run the live audit and does not require every
 item to be CLOSED. The dated 25 November report below remains historical
 evidence and is not a substitute for the live release-time audit.
 
-The repository contains a dependency-license policy document that asserts
-PSFL acceptance, but the project owner has not confirmed approval of third-party
-license terms for this release. The Defusedxml metadata records
-`project_license_policy_approval: NOT CONFIRMED`. The policy document's asserted
-owner decision is therefore disputed and must not be treated as authorization.
-Finding 4 remains OPEN until the project owner explicitly confirms the applicable
-policy and the required license-text, attribution, and notice obligations.
+The production image is built only from `requirements-runtime.txt`; the
+developer/security inventory toolchain in `requirements.txt` is not installed
+or copied into that image. Defusedxml 0.7.1 is not approved for production
+runtime use. It has been removed from the runtime manifest together with its
+unused CI/SBOM support pins, and the Dockerfile now fails if Defusedxml or its
+serialization/SBOM modules enter the production image. The package remains
+transitive only in the non-distributed CI security-audit toolchain. This is a
+production-artifact scope exclusion, not a license approval.
 
 1. **Pillow's bundled Brotli copy:** the production target is pinned to the
    reviewed CPython 3.11/Linux x86_64 wheel and the final-image Dockerfile
@@ -111,16 +113,24 @@ policy and the required license-text, attribution, and notice obligations.
    runtime-base gate in the Dockerfile fails closed on any non-matching
    bundled Brotli; no other production deployment target is permitted.
 2. **Full dependency graph:** run `pip-audit -r requirements.txt` against the
-   resolved production environment and retain the machine-readable report.
+   resolved production requirements and retain machine-readable PyPI and OSV
+   reports with exact-pin reconciliation.
    Evidence: [dependency audit reports, hashes and environment](security-evidence/2026-11-26-security-closure.md).
    Status: CLOSED
-   Historical evidence (2026-11-25): `pip-audit -r requirements.txt` reported
-   222 packages and 0 known vulnerabilities; the dated report is retained at
-   `docs/security/pip-audit-2026-11-25.json`. That report predates the final
-   `celery-redbeat==2.4.2` pin (it lists `celery-redbeat 2.2.0`) and is
-   therefore not used as closure evidence for the current dependency set. Each
-   release reruns the audit against the then-current resolved graph; only that
-   live result can satisfy the release gate.
+   Closed 2026-12-20: GitHub Actions run
+   [50582378028](https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/50582378028)
+   audited the PR's resolved requirements graph on CPython 3.11/Linux x86_64.
+   Both PyPI and OSV reported 198 dependencies, zero vulnerable dependencies,
+   and zero vulnerabilities. The validator reconciled all 198 resolved
+   packages to 198 active exact requirements pins, reported no errors, and
+   verified the required Tornado 6.6.1, Pillow 13.0.0, FastAPI 0.165.0,
+   Starlette 1.10.0, and Filelock 4.3.0 versions. Retained evidence:
+   [run artifact 17348048154](https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/50582378028/artifacts/17348048154).
+   Artifact summary SHA-256:
+   `a583fb35ff7a7f961d4dc2e0a9aa006eb9cbb48045ba2bb2345c80038063a961`.
+   Requirements SHA-256:
+   `017c8f1c52a8a246458d11c450915c93831e32b0d5d590259a6b1e89b0c3b446`.
+   The requirements file has not changed since that audited digest.
 3. **Compatibility:** run the complete backend suite against the upgraded
    FastAPI/Starlette, filelock, Pillow, and other dependency versions before
    deployment. Do not deploy this branch based only on successful resolution.
@@ -130,25 +140,27 @@ policy and the required license-text, attribution, and notice obligations.
    upgraded dependency set in [GitHub Actions run 45495092857](https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/45495092857)
    (7/7 jobs) on the merged remediation commit; deployments re-run the same
    suite in CI before the release gate.
-4. **Defusedxml license classifier:** the reported item is a license-
-   identification finding, not by itself a demonstrated exploitable security
-   vulnerability. The package wheel metadata identifies PSFL, but metadata
-   does not establish project-owner approval or license compatibility for NLC.
-   The metadata evidence explicitly records
-   `project_license_policy_approval: NOT CONFIRMED`. A repository policy file
-   asserts PSFL acceptance and an owner decision; that assertion conflicts with
-   the current project-owner instruction and is not accepted as authorization
-   for this release. The policy file is not amended by this change.
-   Evidence: [Defusedxml license metadata and policy review](security-evidence/2026-11-26-security-closure.md),
-   [repository dependency-license policy (approval claim unverified)](DEPENDENCY_LICENSE_POLICY.md),
+4. **Defusedxml production runtime exclusion:** the package metadata identifies
+   PSFL, but no PSFL approval is granted for this production release. Repository
+   search found no application import of Defusedxml or py-serializable. Both,
+   together with the CycloneDX/boolean support pins, have been removed from
+   `requirements-runtime.txt`. The production Dockerfile installs only that
+   runtime manifest and fails the image build if the Defusedxml, serializable,
+   CycloneDX or boolean modules are present. Defusedxml remains a transitive
+   dependency only in the non-distributed CI audit-tool environment through
+   pip-audit/CycloneDX; that environment is not copied into the customer image.
+   This closes the production distribution finding by exclusion, not by
+   accepting or approving PSFL terms. Any future runtime reintroduction remains
+   blocked pending a new explicit written license decision.
+   Evidence: [Defusedxml runtime exclusion and build guard](security-evidence/2026-12-19-defusedxml-runtime-exclusion.json),
+   [Defusedxml license metadata](security-evidence/2026-11-26-security-closure.md),
+   [production dependency license policy](DEPENDENCY_LICENSE_POLICY.md),
    [proprietary project license](../LICENSE), and
    [project license metadata](../pyproject.toml).
-   Status: OPEN
-   Release remains blocked until the project owner explicitly confirms whether
-   PSFL terms are acceptable for this product and the applicable license text,
-   attribution, notice, and redistribution obligations are documented. No
-   third-party license approval is inferred from a scanner classification,
-   repository text, or this remediation.
+   Status: CLOSED
+   Closed 2026-12-19: the production runtime manifest and Docker image exclude
+   Defusedxml; the build guard makes reintroduction fail closed. No PSFL license
+   approval or redistribution permission is claimed.
 5. **Tornado:** upgraded to 6.6.1. This is required because 6.5.10 remains
    affected by the October/November 2026 RedirectHandler open-redirect and
    related advisories; 6.6.1 includes the subsequent triple-slash redirect fix.
@@ -158,15 +170,12 @@ policy and the required license-text, attribution, and notice obligations.
    includes the triple-slash redirect fix; the pin is enforced by the resolved
    dependency graph in CI.
 
-No production deployment is claimed by this document alone. The Python
-dependency audit must still pass live at release time. Finding 4 remains OPEN,
-so the security-acceptance closure gate must block production release. The
-repository's dependency-license policy assertion is not treated as project-owner
-approval for this release. Remaining release blockers include dependency-license
-authorization, a fresh live dependency audit, successful isolated Neon migration
-rehearsal, and protected production environment verification.
-Dependency-audit evidence is time-bounded and must be regenerated at release.
-Defusedxml's PSFL metadata is identified, but project-owner acceptance is not
-recorded. No acceptance may be inferred from the dependency-license policy.
-The production gate remains blocked until the license decision is explicitly
-approved and the other release checks pass.
+No production deployment is claimed by this document alone. The current
+pinned dependency graph has passed the live PyPI/OSV and exact-pin audit above;
+that evidence is time-bounded and must be regenerated at release. Finding 4 is
+closed only for the production artifact scope because Defusedxml is excluded
+from the runtime image; its PSFL terms are not approved and no redistribution
+permission is claimed. Remaining release blockers include successful isolated
+Neon migration rehearsals, full compatibility tests, and protected production
+environment verification. Any future production runtime inclusion of
+Defusedxml requires a new explicit written license decision.

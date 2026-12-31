@@ -1,0 +1,2849 @@
+{
+  "manifest_type": "NLC_85_RULE_ISSUER_SOURCE_BYTE_ACQUISITION",
+  "created_at_utc": "2026-12-30T17:00:14.085176+00:00",
+  "register_as_of": "2026-12-09",
+  "interval_register_sha256": "b7953075cb0625fc614043d9fcb01124be78915070963f5d0b433eb6318e0fd1",
+  "scope_registry_sha256": "39060542d0b3cc4448ca5d1ce4bec59430c177883f86e8e5c134dfcfffd2339d",
+  "canonical_rule_count": 85,
+  "unique_recorded_source_urls": 50,
+  "captured_source_urls": 30,
+  "failed_or_rejected_source_urls": 20,
+  "product_scope_required_source_urls": 9,
+  "failed_or_rejected_product_scope_source_urls": 4,
+  "rules_with_missing_source_urls": 0,
+  "product_scope_rules_with_missing_source_urls": 0,
+  "product_scope_rules_missing_source_urls": [],
+  "missing_source_url_candidates": {
+    "ACC-001": [],
+    "ACC-002": [],
+    "ACC-003": [],
+    "AGM-001": [],
+    "AGM-002": [],
+    "AGM-003": [],
+    "AGM-004": [],
+    "AGM-005": [],
+    "AGM-006": [],
+    "AGM-007": [],
+    "AR-001": [],
+    "AR-002": [],
+    "AR-003": [],
+    "AR-004": [],
+    "AUD-001": [],
+    "AUD-002": [],
+    "AUD-003": [],
+    "AUD-004": [],
+    "AUD-005": [],
+    "BNK-001": [],
+    "BNK-002": [],
+    "BNK-003": [],
+    "BOD-001": [],
+    "BOD-002": [],
+    "BOD-003": [],
+    "BSEC-001": [],
+    "BSEC-002": [],
+    "BSEC-003": [],
+    "BSEC-004": [],
+    "CAP-001": [],
+    "CAP-002": [],
+    "CAP-003": [],
+    "CAP-004": [],
+    "CHG-001": [],
+    "DEF-001": [],
+    "DEF-002": [],
+    "DIR-001": [],
+    "DIR-002": [],
+    "DIR-003": [],
+    "DIR-004": [],
+    "DIR-005": [],
+    "DIR-006": [],
+    "DIR-007": [],
+    "DIR-008": [],
+    "DIR-010": [],
+    "ESC-001": [],
+    "ESC-002": [],
+    "ESC-003": [],
+    "ESC-004": [],
+    "ESC-005": [],
+    "FX-001": [],
+    "INC-001": [],
+    "INC-003": [],
+    "INC-004": [],
+    "INC-005": [],
+    "INC-006": [],
+    "INC-007": [],
+    "LBR-001": [],
+    "LBR-002": [],
+    "LBR-003": [],
+    "MEM-001": [],
+    "OFF-001": [],
+    "REG-001": [],
+    "REG-002": [],
+    "REG-003": [],
+    "SH-001": [],
+    "SH-002": [],
+    "SH-003": [],
+    "STR-001": [],
+    "STR-002": [],
+    "STR-003": [],
+    "TAX-001": [],
+    "TAX-002": [],
+    "TAX-003": [],
+    "TAX-004": [],
+    "TL-001": [],
+    "TL-002": [],
+    "TR-001": [],
+    "TR-002": [],
+    "TR-003": [],
+    "TR-004": [],
+    "TR-005": [],
+    "TR-006": [],
+    "VAT-002": [],
+    "VAT-003": []
+  },
+  "per_rule_candidate_capture": {
+    "ACC-001": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "ACC-002": {
+      "product_scope_required": true,
+      "candidate_source_count": 3,
+      "captured_source_count": 2,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "ACC-003": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "AGM-001": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "AGM-002": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "AGM-003": {
+      "product_scope_required": true,
+      "candidate_source_count": 4,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "AGM-004": {
+      "product_scope_required": true,
+      "candidate_source_count": 4,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "AGM-005": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "AGM-006": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "AGM-007": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "AR-001": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "AR-002": {
+      "product_scope_required": true,
+      "candidate_source_count": 6,
+      "captured_source_count": 3,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "AR-003": {
+      "product_scope_required": true,
+      "candidate_source_count": 6,
+      "captured_source_count": 3,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "AR-004": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "AUD-001": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "AUD-002": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "AUD-003": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "AUD-004": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "AUD-005": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "BNK-001": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "BNK-002": {
+      "product_scope_required": false,
+      "candidate_source_count": 2,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "BNK-003": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "BOD-001": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "BOD-002": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "BOD-003": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "BSEC-001": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "BSEC-002": {
+      "product_scope_required": false,
+      "candidate_source_count": 5,
+      "captured_source_count": 5,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "BSEC-003": {
+      "product_scope_required": false,
+      "candidate_source_count": 5,
+      "captured_source_count": 5,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "BSEC-004": {
+      "product_scope_required": false,
+      "candidate_source_count": 5,
+      "captured_source_count": 5,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "CAP-001": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "CAP-002": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "CAP-003": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "CAP-004": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "CHG-001": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "DEF-001": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "DEF-002": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "DIR-001": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "DIR-002": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "DIR-003": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "DIR-004": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "DIR-005": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "DIR-006": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "DIR-007": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "DIR-008": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "DIR-010": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "ESC-001": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "ESC-002": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "ESC-003": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "ESC-004": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "ESC-005": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "FX-001": {
+      "product_scope_required": false,
+      "candidate_source_count": 5,
+      "captured_source_count": 4,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "INC-001": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "INC-003": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "INC-004": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "INC-005": {
+      "product_scope_required": false,
+      "candidate_source_count": 6,
+      "captured_source_count": 6,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "INC-006": {
+      "product_scope_required": false,
+      "candidate_source_count": 3,
+      "captured_source_count": 2,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "INC-007": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "LBR-001": {
+      "product_scope_required": false,
+      "candidate_source_count": 4,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "LBR-002": {
+      "product_scope_required": false,
+      "candidate_source_count": 4,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "LBR-003": {
+      "product_scope_required": false,
+      "candidate_source_count": 4,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "MEM-001": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "OFF-001": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "REG-001": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "REG-002": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "REG-003": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "SH-001": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "SH-002": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "SH-003": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "STR-001": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "STR-002": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "STR-003": {
+      "product_scope_required": true,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "TAX-001": {
+      "product_scope_required": false,
+      "candidate_source_count": 3,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "TAX-002": {
+      "product_scope_required": false,
+      "candidate_source_count": 6,
+      "captured_source_count": 2,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "TAX-003": {
+      "product_scope_required": false,
+      "candidate_source_count": 3,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "TAX-004": {
+      "product_scope_required": false,
+      "candidate_source_count": 3,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "TL-001": {
+      "product_scope_required": false,
+      "candidate_source_count": 6,
+      "captured_source_count": 5,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "TL-002": {
+      "product_scope_required": false,
+      "candidate_source_count": 6,
+      "captured_source_count": 5,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "TR-001": {
+      "product_scope_required": false,
+      "candidate_source_count": 2,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "TR-002": {
+      "product_scope_required": false,
+      "candidate_source_count": 3,
+      "captured_source_count": 2,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "TR-003": {
+      "product_scope_required": false,
+      "candidate_source_count": 2,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "TR-004": {
+      "product_scope_required": false,
+      "candidate_source_count": 2,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "TR-005": {
+      "product_scope_required": false,
+      "candidate_source_count": 2,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "TR-006": {
+      "product_scope_required": false,
+      "candidate_source_count": 1,
+      "captured_source_count": 1,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": true
+    },
+    "VAT-002": {
+      "product_scope_required": false,
+      "candidate_source_count": 7,
+      "captured_source_count": 2,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    },
+    "VAT-003": {
+      "product_scope_required": false,
+      "candidate_source_count": 7,
+      "captured_source_count": 3,
+      "missing_url_candidate_count": 0,
+      "missing_url_candidates": [],
+      "all_recorded_candidates_captured": false
+    }
+  },
+  "records": [
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/act-1706.html",
+      "title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No.77 of 2026)",
+      "source_id": "BD_VAT_AMENDMENT_ACT_77_2026",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "VAT-003"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2026-04-10",
+          "claimed_effective_from": "2025-01-09",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) deems Act 77 effective 9-Jan-2025. It amends VAT Act definitions and schedules and repeals VAT Amendment Ordinance 1/2025 with savings; it does not amend s.64. Included as a parent-statute chain event, not a return-frequency change.",
+          "amended_provisions": [
+            "VAT Act 2012 definitions and Second/Third Schedules; no s.64 amendment"
+          ],
+          "instrument_type": "ACT"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error [WinError 10054] An existing connection was forcibly closed by the remote host>",
+      "attempts": 5
+    },
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/act-1725.html",
+      "title": "Finance Act, 2026 (Act No. 96 of 2026)",
+      "source_id": "SRC-6152107e5207b42f",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "TAX-001",
+        "TAX-002",
+        "TAX-003",
+        "TAX-004",
+        "VAT-002"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2026-06-30",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": null,
+          "amended_provisions": [],
+          "instrument_type": null
+        },
+        {
+          "publication_date": "2026-06-30",
+          "claimed_effective_from": "2026-07-01",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Official consolidated VAT Act footnote records s.62(1) substituted by Finance Act 2026 s.10 effective 1 July 2026; only applies to rules depending on that clause.",
+          "amended_provisions": [],
+          "instrument_type": null
+        }
+      ],
+      "product_scope_required": false,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error [WinError 10054] An existing connection was forcibly closed by the remote host>",
+      "attempts": 5
+    },
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/act-1725/section-59165.html",
+      "title": "Finance Act, 2026 (Act No.96 of 2026)",
+      "source_id": "BD_FINANCE_ACT_96_2026",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "VAT-003"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2026-06-30",
+          "claimed_effective_from": "2026-07-01",
+          "claimed_effective_to": "2026-10-01",
+          "commencement_or_effect_note": "Section 1(2) effective 1-Jul-2026. Section 11 replaces VAT Act s.64 with returns after every three tax periods, generally within 15 days (specified classes within 20 days). Its s.64 text is later replaced by Ordinance 38/2026 from 1-Oct-2026. The interval end is represented as exclusive.",
+          "amended_provisions": [
+            64
+          ],
+          "amendment_clause_reference": "Finance Act 2026 s.11",
+          "instrument_type": "ACT"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error [WinError 10054] An existing connection was forcibly closed by the remote host>",
+      "attempts": 5
+    },
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/act-1742.html",
+      "title": "Value Added Tax and Supplementary Duty (Amendment) Ordinance, 2026 (Ordinance No. 38 of 2026)",
+      "source_id": "SRC-53778b2def171598",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "TAX-002",
+        "VAT-002"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2026-10-14",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "The consolidated s.64 footnote and NLC amendment register indicate effect from 2026-10-01; exact Gazette and transition must be pinned.",
+          "amended_provisions": [],
+          "instrument_type": null
+        },
+        {
+          "publication_date": "2026-10-14",
+          "claimed_effective_from": "2026-10-01",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Ordinance s.2 substitutes VAT Act s.64; official consolidated VAT Act footnote states effective 1 October 2026.",
+          "amended_provisions": [],
+          "instrument_type": "ORDINANCE"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error [WinError 10054] An existing connection was forcibly closed by the remote host>",
+      "attempts": 5
+    },
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/act-1742/section-59742.html",
+      "title": "Value Added Tax and Supplementary Duty (Amendment) Ordinance, 2026 (Ordinance No.38 of 2026)",
+      "source_id": "BD_VAT_AMENDMENT_ORDINANCE_38_2026",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "VAT-003"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2026-10-14",
+          "claimed_effective_from": "2026-10-01",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) deems the Ordinance effective from 1-Oct-2026. Section 2 replaces VAT Act s.64: return for each tax period within 15 days; specified government bodies, banks, insurers and nil-return filers within 20 days. This is periodic filing, not an annual return.",
+          "amended_provisions": [
+            64
+          ],
+          "amendment_clause_reference": "VAT Amendment Ordinance 38/2026 ss.1(2), 2",
+          "instrument_type": "ORDINANCE"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error [WinError 10054] An existing connection was forcibly closed by the remote host>",
+      "attempts": 5
+    },
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/act-218.html",
+      "title": "Foreign Exchange Regulation Act, 1947 (Act VII of 1947)",
+      "source_id": "SRC-e047ceec82f33a01",
+      "source_roles": [
+        "RULE_PRIMARY_INSTRUMENT"
+      ],
+      "rule_ids": [
+        "FX-001"
+      ],
+      "primary_rule_ids": [
+        "FX-001"
+      ],
+      "metadata": [
+        {
+          "publication_date": "1947-03-11"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error timed out>",
+      "attempts": 5
+    },
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
+      "title": "Local authority-specific model tax schedule under the relevant local-government Act",
+      "source_id": "SRC-b82b72d0e1d0f1a4",
+      "source_roles": [
+        "RULE_PRIMARY_INSTRUMENT"
+      ],
+      "rule_ids": [
+        "TL-001",
+        "TL-002"
+      ],
+      "primary_rule_ids": [
+        "TL-001",
+        "TL-002"
+      ],
+      "metadata": [
+        {
+          "publication_date": "2009-10-15"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error timed out>",
+      "attempts": 5
+    },
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
+      "title": "Value Added Tax and Supplementary Duty Act, 2012 (Act No. 47 of 2012)",
+      "source_id": "SRC-1f6cd87d2e789c4a",
+      "source_roles": [
+        "RULE_PRIMARY_INSTRUMENT"
+      ],
+      "rule_ids": [
+        "TAX-002",
+        "VAT-002"
+      ],
+      "primary_rule_ids": [
+        "TAX-002",
+        "VAT-002"
+      ],
+      "metadata": [
+        {
+          "publication_date": "2012-12-10"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error timed out>",
+      "attempts": 5
+    },
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1169.html",
+      "title": "Financial Reporting Act, 2015 (Act No. 16 of 2015)",
+      "source_id": "BD_ACT_16_2015_FINANCIAL_REPORTING",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "ACC-002"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2015-09-09",
+          "claimed_effective_from": "2015-09-09",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Financial Reporting Act 2015 s.62(b) inserts Companies Act 1994 s.190(1A). It applies to a company that is a public interest entity under F.R. Act s.2(8), requiring financial statements to follow FRC standards under s.40. The parent Act s.1(2) says immediately effective. Do not generalise to all private companies.",
+          "amended_provisions": [
+            190
+          ],
+          "amendment_clause_reference": "Financial Reporting Act 2015 s.62(b)",
+          "instrument_type": "ACT"
+        }
+      ],
+      "product_scope_required": true,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error [WinError 10054] An existing connection was forcibly closed by the remote host>",
+      "attempts": 5
+    },
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1308.html",
+      "title": "Companies (Amendment) Act, 2020 (Act No. 7 of 2020)",
+      "source_id": "BD_ACT_7_2020",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "AGM-003",
+        "AGM-004",
+        "AR-002",
+        "AR-003"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2020-02-25",
+          "claimed_effective_from": "2020-02-25",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) says immediately effective. For s.85, section 8 specifically removes seal wording in s.85(2)(ch); do not treat this as amendment to notice/quorum rules.",
+          "amended_provisions": [
+            85
+          ],
+          "instrument_type": null
+        },
+        {
+          "publication_date": "2020-02-25",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) says immediately effective. For s.85, section 8 specifically removes seal wording in s.85(2)(ch); do not treat this as amendment to notice/quorum rules.",
+          "amended_provisions": [
+            2,
+            24,
+            31,
+            46,
+            78,
+            79,
+            85,
+            128,
+            129,
+            208,
+            225,
+            262,
+            347,
+            363
+          ],
+          "instrument_type": null
+        }
+      ],
+      "product_scope_required": true,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error timed out>",
+      "attempts": 5
+    },
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1353.html",
+      "title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+      "source_id": "BD_ACT_24_2020",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "AGM-003",
+        "AGM-004",
+        "AR-002",
+        "AR-003",
+        "BNK-002",
+        "TR-001",
+        "TR-003",
+        "TR-004",
+        "TR-005"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2020-11-26",
+          "claimed_effective_from": "2020-11-26",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+          "amended_provisions": [
+            85
+          ],
+          "instrument_type": null
+        },
+        {
+          "publication_date": "2020-11-26",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+          "amended_provisions": [
+            2,
+            11,
+            38,
+            85,
+            255,
+            262,
+            327,
+            392,
+            400,
+            401
+          ],
+          "instrument_type": null
+        },
+        {
+          "publication_date": "2020-11-26",
+          "claimed_effective_from": "2020-11-26",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+          "amended_provisions": [
+            255
+          ],
+          "instrument_type": null
+        },
+        {
+          "publication_date": "2020-11-26",
+          "claimed_effective_from": "2020-11-26",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+          "amended_provisions": [
+            38
+          ],
+          "instrument_type": null
+        }
+      ],
+      "product_scope_required": true,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error [WinError 10054] An existing connection was forcibly closed by the remote host>",
+      "attempts": 5
+    },
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
+      "title": "Income Tax Act, 2023 (Act No. XII of 2023)",
+      "source_id": "SRC-67c0507d721695c4",
+      "source_roles": [
+        "RULE_PRIMARY_INSTRUMENT"
+      ],
+      "rule_ids": [
+        "TAX-001",
+        "TAX-003",
+        "TAX-004"
+      ],
+      "primary_rule_ids": [
+        "TAX-001",
+        "TAX-003",
+        "TAX-004"
+      ],
+      "metadata": [
+        {
+          "publication_date": "2023-06-22"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error [WinError 10054] An existing connection was forcibly closed by the remote host>",
+      "attempts": 5
+    },
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1578.html",
+      "title": "Bangladesh Labour (Amendment) Ordinance, 2025 (Ordinance No. 65 of 2025)",
+      "source_id": "SRC-45cce1d526ca9caa",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "LBR-001",
+        "LBR-002",
+        "LBR-003"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2025-11-17",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Official consolidated page states this Ordinance was repealed by the Bangladesh Labour (Amendment) Act, 2026.",
+          "amended_provisions": [],
+          "instrument_type": null
+        }
+      ],
+      "product_scope_required": false,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error [WinError 10054] An existing connection was forcibly closed by the remote host>",
+      "attempts": 5
+    },
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1672.html",
+      "title": "Bangladesh Labour (Amendment) Act, 2026 (Act No. 43 of 2026)",
+      "source_id": "SRC-cf9cd1fb238f5243",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "LBR-001",
+        "LBR-002",
+        "LBR-003"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2026-04-10",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": null,
+          "amended_provisions": [],
+          "instrument_type": null
+        }
+      ],
+      "product_scope_required": false,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error [WinError 10054] An existing connection was forcibly closed by the remote host>",
+      "attempts": 5
+    },
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1706.html",
+      "title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 77 of 2026)",
+      "source_id": "SRC-167b8138670073ed",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "TAX-002",
+        "VAT-002"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2026-04-10",
+          "claimed_effective_from": "2025-01-09",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Amends VAT & SD Act 2012 s.2(48) and s.2(57), including turnover thresholds; Act 77 s.1(2) deems the Act effective from 9 January 2025.",
+          "amended_provisions": [],
+          "instrument_type": null
+        },
+        {
+          "publication_date": "2026-04-10",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "The existing NLC amendment register records a deemed effective date of 2025-01-09; rule-specific savings and commencement must be checked.",
+          "amended_provisions": [],
+          "instrument_type": null
+        }
+      ],
+      "product_scope_required": false,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error timed out>",
+      "attempts": 5
+    },
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-77.html",
+      "title": "Stamp Act 1899, Schedule I, Article 61(a), as substituted by Finance Act 2022",
+      "source_id": "SRC-63a9ad112d1edb48",
+      "source_roles": [
+        "RULE_PRIMARY_INSTRUMENT"
+      ],
+      "rule_ids": [
+        "TR-002"
+      ],
+      "primary_rule_ids": [
+        "TR-002"
+      ],
+      "metadata": [],
+      "product_scope_required": false,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error [WinError 10054] An existing connection was forcibly closed by the remote host>",
+      "attempts": 5
+    },
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
+      "title": "Bangladesh Labour Act, 2006 (Act No. 42 of 2006)",
+      "source_id": "SRC-b93cacbb37271cae",
+      "source_roles": [
+        "RULE_PRIMARY_INSTRUMENT"
+      ],
+      "rule_ids": [
+        "LBR-001",
+        "LBR-002",
+        "LBR-003"
+      ],
+      "primary_rule_ids": [
+        "LBR-001",
+        "LBR-002",
+        "LBR-003"
+      ],
+      "metadata": [
+        {
+          "publication_date": "2006-10-11"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error timed out>",
+      "attempts": 5
+    },
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/upload/act/2020-10-28-11-09-18-Act-No-7-of-2020.pdf",
+      "title": "Companies (Amendment) Act, 2020 (Act No. 7 of 2020)",
+      "source_id": "BD_ACT_7_2020",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "AGM-003",
+        "AGM-004",
+        "AR-002",
+        "AR-003"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2020-02-25",
+          "claimed_effective_from": "2020-02-25",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) says immediately effective. For s.85, section 8 specifically removes seal wording in s.85(2)(ch); do not treat this as amendment to notice/quorum rules.",
+          "amended_provisions": [
+            85
+          ],
+          "instrument_type": null
+        },
+        {
+          "publication_date": "2020-02-25",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) says immediately effective. For s.85, section 8 specifically removes seal wording in s.85(2)(ch); do not treat this as amendment to notice/quorum rules.",
+          "amended_provisions": [
+            2,
+            24,
+            31,
+            46,
+            78,
+            79,
+            85,
+            128,
+            129,
+            208,
+            225,
+            262,
+            347,
+            363
+          ],
+          "instrument_type": null
+        }
+      ],
+      "product_scope_required": true,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error [WinError 10054] An existing connection was forcibly closed by the remote host>",
+      "attempts": 5
+    },
+    {
+      "url": "https://bdlaws.minlaw.gov.bd/upload/act/2026-11-26-10-27-01-Act-No.-113-of-2026.pdf",
+      "title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 113 of 2026)",
+      "source_id": "BD_VAT_AMENDMENT_ACT_113_2026",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE",
+        "RULE_PRIMARY_INSTRUMENT"
+      ],
+      "rule_ids": [
+        "VAT-002",
+        "VAT-003"
+      ],
+      "primary_rule_ids": [
+        "VAT-003"
+      ],
+      "metadata": [
+        {
+          "publication_date": "2026-11-22",
+          "claimed_effective_from": "2026-10-01",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) deems Act 113 effective from 1-Oct-2026. Section 2 replaces VAT Act 2012 s.64. The Act repeals Ordinance 38/2026; use Act 113 as the current source for the interval beginning 1-Oct-2026. Section 64 remains a tax-period return rule, not a universal annual return.",
+          "amended_provisions": [
+            64
+          ],
+          "amendment_clause_reference": "VAT Amendment Act 113/2026 ss.1(2), 2",
+          "instrument_type": "ACT"
+        },
+        {
+          "publication_date": "2026-11-22"
+        },
+        {
+          "publication_date": "2026-11-22",
+          "claimed_effective_from": "2026-10-01",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) deems Act 113 effective from 1-Oct-2026. Section 2 replaces VAT Act 2012 s.64. Section 64 requires filing within 15 days after each tax period, subject to the specified 20-day class exceptions and next-working-day rule. The Act repeals Ordinance 38/2026. This is the current located source for the interval beginning 1-Oct-2026; it does not create a universal annual return.",
+          "amended_provisions": [
+            64
+          ],
+          "amendment_clause_reference": "VAT Amendment Act 113/2026 ss.1(2), 2",
+          "instrument_type": "ACT"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error [WinError 10054] An existing connection was forcibly closed by the remote host>",
+      "attempts": 5
+    },
+    {
+      "url": "https://nbr.gov.bd/uploads/acts/16.pdf",
+      "title": "Finance Act, 2012 (Act No.26 of 2012)",
+      "source_id": "BD_FINANCE_ACT_26_2012_STAMP_SCHEDULE",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "TR-002"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2012-06-30",
+          "claimed_effective_from": "2012-07-01",
+          "claimed_effective_to": "2022-07-01",
+          "commencement_or_effect_note": "Section 1(2) effective 1-Jul-2012. Section 8 replaces Stamp Act Schedule I; Article 62(a) charges 1.5% of consideration for transfer of shares; Article 62(2) exempts transfers of shares/debentures of public limited companies whose shares are listed.",
+          "amended_provisions": [
+            "Stamp Act 1899 Schedule I Article 62(a), Article 62(2)"
+          ],
+          "instrument_type": "ACT"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:17.135543+00:00",
+      "http_status": 200,
+      "final_url": "https://nbr.gov.bd/uploads/acts/16.pdf",
+      "content_type": "application/pdf",
+      "bytes": 4812114,
+      "sha256": "949c6c09cde7b18d96f9a645c180aa9107de12c57e96f9652b55e6d4d15c5665",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_FINANCE_ACT_26_2012_STAMP_SCHEDULE-de1734ea20134be3223af6e9.pdf"
+    },
+    {
+      "url": "https://scs.ssd.gov.bd/uploads/serviceForms/Security_Clearance_Guideline.pdf",
+      "title": "BIDA Procedure 2023 (21-May-2023 signed copy; Memo No. 03.129.034.00.00.1442.2019-689)",
+      "source_id": "BD_BIDA_GUIDELINE_2023_21_MAY_COPY",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "INC-006"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2023-05-21",
+          "claimed_effective_from": "2023-05-21",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Paragraph 2 says effective from date of issue. Paragraph 6.5.2.3 requires approved foreign commercial offices to bring USD50,000 (or equivalent) through banking channels within two months of permission, with 6% monthly additional amount for delay. Appendix 9 separately requires encashment certificate/proof for specified foreign/joint-investment work-permit applications.",
+          "amended_provisions": [
+            "BIDA Procedure 2023 paragraph 2, paragraph 6.5.2.3, Appendix 9"
+          ],
+          "instrument_type": "ADMINISTRATIVE_GUIDELINE"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:19.181878+00:00",
+      "http_status": 200,
+      "final_url": "https://scs.ssd.gov.bd/uploads/serviceForms/Security_Clearance_Guideline.pdf",
+      "content_type": "application/pdf",
+      "bytes": 8251165,
+      "sha256": "af18a34bbf753e01f419c5fd1b2840997e9edbedc7a12820c439c541296f4b99",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_BIDA_GUIDELINE_2023_21_MAY_COPY-a498122c9deb9f6a7c7ec64f.pdf"
+    },
+    {
+      "url": "https://sec.gov.bd/storage/laws/Gazette_Notification_on_Financial_Reporting_and_Disclosure_08.08.2018.pdf",
+      "title": "BSEC Conditions on Financial Reporting and Disclosure for Listed Companies, Notification dated 20 June 2018",
+      "source_id": "SRC-794eff44a6487e87",
+      "source_roles": [
+        "RULE_PRIMARY_INSTRUMENT",
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "BSEC-001"
+      ],
+      "primary_rule_ids": [
+        "BSEC-001"
+      ],
+      "metadata": [
+        {
+          "publication_date": "2018-08-08",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Condition 4(1)–(3) sets listed-issuer quarterly reporting deadlines: Q1 45 days (life insurers 90 days), Q2 and Q3 one month. Condition 10(1) repeals specified prior reporting instruments; Condition 10(2) preserves actions taken under them. No express commencement date is stated in the notification text reviewed.",
+          "amended_provisions": [
+            "Conditions 4(1), 4(2), 4(3), 10(1), 10(2)"
+          ],
+          "amendment_clause_reference": "BSEC Notification dated 20-Jun-2018, Conditions 4 and 10",
+          "instrument_type": "REGULATOR_NOTIFICATION"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:21.231675+00:00",
+      "http_status": 200,
+      "final_url": "https://sec.gov.bd/storage/laws/Gazette_Notification_on_Financial_Reporting_and_Disclosure_08.08.2018.pdf",
+      "content_type": "application/pdf",
+      "bytes": 193669,
+      "sha256": "72ae5382fa965d5515a880727f56c9f06811bce8bebc30669cb8794abdf96ab9",
+      "attempts": 1,
+      "artifact_path": "artifacts\\SRC-794eff44a6487e87-794eff44a6487e879328d524.pdf"
+    },
+    {
+      "url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
+      "title": "BSEC female independent director appointment extension, 29 July 2025",
+      "source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2025",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "BSEC-002",
+        "BSEC-003",
+        "BSEC-004"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2025-07-29",
+          "claimed_effective_from": null,
+          "claimed_effective_to": "2025-12-31",
+          "commencement_or_effect_note": null,
+          "amended_provisions": [],
+          "instrument_type": null
+        },
+        {
+          "publication_date": "2025-07-29",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "The 26-Jul-2026 official BSEC letter identifies predecessor reference BSEC/ICAD/CGD/2023/106/Part-I/373 dated 29-Jul-2025 and states that the then deadline was 31-Dec-2025. Original 2025 PDF not independently retrieved in this review.",
+          "amended_provisions": [
+            "Corporate Governance Code Condition 1(2)(a) compliance deadline"
+          ],
+          "instrument_type": "OFFICIAL_REGULATOR_LETTER"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:21.337508+00:00",
+      "http_status": 200,
+      "final_url": "https://sec.gov.bd/storage/laws/Notification_29.07.2025.pdf",
+      "content_type": "application/pdf",
+      "bytes": 301512,
+      "sha256": "18174e1c97b64e6d15d664c41ae4795a34a714fc3cac639bf92f698fe1632b07",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_BSEC_FEMALE_ID_EXTENSION_2025-0b516e99652f532c8f501b29.pdf"
+    },
+    {
+      "url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
+      "title": "BSEC female independent director appointment extension, 26 July 2026",
+      "source_id": "BD_BSEC_FEMALE_ID_EXTENSION_2026",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "BSEC-002",
+        "BSEC-003",
+        "BSEC-004"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2026-07-26",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": null,
+          "amended_provisions": [],
+          "instrument_type": null
+        },
+        {
+          "publication_date": "2026-07-26",
+          "claimed_effective_from": "2026-07-26",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Official BSEC letter ref BSEC/ICAD/CGD/2023/106/Part-I/333 extends the appointment deadline for female independent directors in listed companies to 31-Dec-2026. This changes the compliance deadline, not the existence of the underlying Condition 1(2)(a) obligation.",
+          "amended_provisions": [
+            "Corporate Governance Code Condition 1(2)(a) compliance deadline"
+          ],
+          "instrument_type": "OFFICIAL_REGULATOR_LETTER"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:21.447409+00:00",
+      "http_status": 200,
+      "final_url": "https://sec.gov.bd/storage/laws/Notification__26.07.2026.pdf",
+      "content_type": "application/pdf",
+      "bytes": 297160,
+      "sha256": "a929e6c24e6c184cd606f663c4a38afa6c43a3891d6040e8bc2b80beca97387a",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_BSEC_FEMALE_ID_EXTENSION_2026-c9395a21cfb72a2123f6b299.pdf"
+    },
+    {
+      "url": "https://www.bb.org.bd/feidportal/fdi.php",
+      "title": "Bangladesh Bank Foreign Investment and Financing Portal — FDI / share issue and transfer guidance",
+      "source_id": "SRC-dea516c3db9aaf14",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "FX-001",
+        "INC-005"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": null,
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": null,
+          "amended_provisions": [],
+          "instrument_type": null
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:21.620096+00:00",
+      "http_status": 200,
+      "final_url": "https://www.bb.org.bd/feidportal/fdi.php",
+      "content_type": "text/html; charset=UTF-8",
+      "bytes": 25881,
+      "sha256": "faa046fab706194ec2123a98f8b7bc870dd35ea9b069fdea3cf2023517a54360",
+      "attempts": 1,
+      "artifact_path": "artifacts\\SRC-dea516c3db9aaf14-dea516c3db9aaf148b3797ef.bin"
+    },
+    {
+      "url": "https://www.bb.org.bd/feidportal/guidelines/company_act1994.pdf",
+      "title": "Companies Act, 1994 (Act XVIII of 1994)",
+      "source_id": "SRC-39ec75d0b0440fb4",
+      "source_roles": [
+        "RULE_PRIMARY_INSTRUMENT"
+      ],
+      "rule_ids": [
+        "ACC-001",
+        "ACC-002",
+        "ACC-003",
+        "AGM-001",
+        "AGM-002",
+        "AGM-003",
+        "AGM-004",
+        "AGM-005",
+        "AGM-006",
+        "AGM-007",
+        "AR-001",
+        "AR-002",
+        "AR-003",
+        "AR-004",
+        "AUD-001",
+        "AUD-002",
+        "AUD-003",
+        "AUD-004",
+        "AUD-005",
+        "BNK-001",
+        "BNK-002",
+        "BNK-003",
+        "BOD-001",
+        "BOD-002",
+        "BOD-003",
+        "CAP-001",
+        "CAP-002",
+        "CAP-003",
+        "CAP-004",
+        "CHG-001",
+        "DEF-001",
+        "DEF-002",
+        "DIR-001",
+        "DIR-002",
+        "DIR-003",
+        "DIR-004",
+        "DIR-005",
+        "DIR-006",
+        "DIR-007",
+        "DIR-008",
+        "DIR-010",
+        "ESC-001",
+        "ESC-002",
+        "ESC-003",
+        "ESC-004",
+        "ESC-005",
+        "INC-001",
+        "INC-003",
+        "INC-004",
+        "INC-007",
+        "MEM-001",
+        "OFF-001",
+        "REG-001",
+        "REG-002",
+        "REG-003",
+        "SH-001",
+        "SH-002",
+        "SH-003",
+        "STR-001",
+        "STR-002",
+        "STR-003",
+        "TR-001",
+        "TR-003",
+        "TR-004",
+        "TR-005",
+        "TR-006"
+      ],
+      "primary_rule_ids": [
+        "ACC-001",
+        "ACC-002",
+        "ACC-003",
+        "AGM-001",
+        "AGM-002",
+        "AGM-003",
+        "AGM-004",
+        "AGM-005",
+        "AGM-006",
+        "AGM-007",
+        "AR-001",
+        "AR-002",
+        "AR-003",
+        "AR-004",
+        "AUD-001",
+        "AUD-002",
+        "AUD-003",
+        "AUD-004",
+        "AUD-005",
+        "BNK-001",
+        "BNK-002",
+        "BNK-003",
+        "BOD-001",
+        "BOD-002",
+        "BOD-003",
+        "CAP-001",
+        "CAP-002",
+        "CAP-003",
+        "CAP-004",
+        "CHG-001",
+        "DEF-001",
+        "DEF-002",
+        "DIR-001",
+        "DIR-002",
+        "DIR-003",
+        "DIR-004",
+        "DIR-005",
+        "DIR-006",
+        "DIR-007",
+        "DIR-008",
+        "DIR-010",
+        "ESC-001",
+        "ESC-002",
+        "ESC-003",
+        "ESC-004",
+        "ESC-005",
+        "INC-001",
+        "INC-003",
+        "INC-004",
+        "INC-007",
+        "MEM-001",
+        "OFF-001",
+        "REG-001",
+        "REG-002",
+        "REG-003",
+        "SH-001",
+        "SH-002",
+        "SH-003",
+        "STR-001",
+        "STR-002",
+        "STR-003",
+        "TR-001",
+        "TR-003",
+        "TR-004",
+        "TR-005",
+        "TR-006"
+      ],
+      "metadata": [
+        {
+          "publication_date": "1994-09-12"
+        }
+      ],
+      "product_scope_required": true,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:21.893993+00:00",
+      "http_status": 200,
+      "final_url": "https://www.bb.org.bd/feidportal/guidelines/company_act1994.pdf",
+      "content_type": "application/pdf",
+      "bytes": 31710313,
+      "sha256": "5aa330c74fe9ff69e9737aca876b0162f37551fb7937cb5563ce0fceb984a409",
+      "attempts": 1,
+      "artifact_path": "artifacts\\SRC-39ec75d0b0440fb4-39ec75d0b0440fb401287196.pdf"
+    },
+    {
+      "url": "https://www.bb.org.bd/mediaroom/circulars/feid/jan272025feid01e.pdf",
+      "title": "Bangladesh Bank FEID Circular No. 01, 27 January 2025",
+      "source_id": "SRC-f249c48c492277d6",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "FX-001",
+        "INC-005"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2025-01-27",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": null,
+          "amended_provisions": [],
+          "instrument_type": null
+        },
+        {
+          "publication_date": "2025-01-27",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Cites GFET-2018 Vol.1 Chapter 9 paragraph 2(A), requires reporting within 14 days of qualifying non-resident share issuance and preservation of Appendix 5/39 or 5/40 encashment certificate with online transaction ID. BDT 1 million threshold/reporting route is distinct from certificate preservation.",
+          "amended_provisions": [
+            "GFET 2018 Volume 1, Chapter 9, paragraph 2(A) reporting and documentary requirements"
+          ],
+          "instrument_type": "CENTRAL_BANK_CIRCULAR"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:34.916296+00:00",
+      "http_status": 200,
+      "final_url": "https://www.bb.org.bd/mediaroom/circulars/feid/jan272025feid01e.pdf",
+      "content_type": "application/pdf",
+      "bytes": 352019,
+      "sha256": "4501f47300ae8087bc81e8e32201fda40e7e895947b9e4585f3f55e4be22228c",
+      "attempts": 1,
+      "artifact_path": "artifacts\\SRC-f249c48c492277d6-f249c48c492277d6bcf76894.pdf"
+    },
+    {
+      "url": "https://www.bb.org.bd/mediaroom/circulars/feid/sep302025feid03e.pdf",
+      "title": "Bangladesh Bank FEID Circular No. 03, 30 September 2025",
+      "source_id": "SRC-4bce2208b23fde72",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "FX-001",
+        "INC-005"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2025-09-30",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": null,
+          "amended_provisions": [],
+          "instrument_type": null
+        },
+        {
+          "publication_date": "2025-09-30",
+          "claimed_effective_from": "2025-09-30",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Express immediate effect. Relaxes opening-reporting of temporary NRTAs/FC accounts but requires post-incorporation notification within 14 days with encashment certificate, online transaction ID and account statements.",
+          "amended_provisions": [
+            "GFET 2018 Volume 1, Chapter 9, paragraphs 2(A) and 2(C) reporting for temporary investment accounts"
+          ],
+          "instrument_type": "CENTRAL_BANK_CIRCULAR"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:35.513998+00:00",
+      "http_status": 200,
+      "final_url": "https://www.bb.org.bd/mediaroom/circulars/feid/sep302025feid03e.pdf",
+      "content_type": "application/pdf",
+      "bytes": 422145,
+      "sha256": "b91d529a56f41cb8e013110233369862ea852bf560c69e24013bb1dff422e4c1",
+      "attempts": 1,
+      "artifact_path": "artifacts\\SRC-4bce2208b23fde72-4bce2208b23fde726045f0f6.pdf"
+    },
+    {
+      "url": "https://www.bb.org.bd/mediaroom/circulars/fepd-2/nov122026fepd-212e.pdf",
+      "title": "Bangladesh Bank FEFD-2 Circular No. 12, 12 November 2026",
+      "source_id": "BD_BB_FEFD2_CIRCULAR_12_2026",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "INC-005"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2026-11-12",
+          "claimed_effective_from": "2026-11-12",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Paragraph 1 repeals existing GFET-2018 Vol.1 foreign-currency account instructions and subsequent account circulars with issuance, subject to the stated exception for GFET Vol.2 monthly reporting. Part E paragraph 31 governs foreign-investment FC accounts and 31(3)(a) requires an AD certificate in Appendix 5. The circular is valid for one year from issue date. It does not automatically repeal every separate Chapter 9 share-issuance reporting duty.",
+          "amended_provisions": [
+            "GFET 2018 Volume 1 foreign-currency account instructions; Part E paragraph 31(1)–(3) foreign-investment FC accounts"
+          ],
+          "instrument_type": "CENTRAL_BANK_CIRCULAR"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:36.182102+00:00",
+      "http_status": 200,
+      "final_url": "https://www.bb.org.bd/mediaroom/circulars/fepd-2/nov122026fepd-212e.pdf",
+      "content_type": "application/pdf",
+      "bytes": 1708855,
+      "sha256": "664be089cc51c5caf9da36130ed6809dde2cad88364b8541be601fb4e21c74b5",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_BB_FEFD2_CIRCULAR_12_2026-988309ebaaae8661f37dc517.pdf"
+    },
+    {
+      "url": "https://www.bb.org.bd/mediaroom/circulars/fepd/jun212023fepd10e.pdf",
+      "title": "Bangladesh Bank FE Circular No. 10, 21 June 2023",
+      "source_id": "BD_BB_FE_CIRCULAR_10_2023",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "INC-005"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2023-06-21",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Authorizes AD retention of foreign-currency remittances for foreign investment, temporary FC accounts, Appendix 5/40 certificates and one-year account tenure. No express commencement clause located.",
+          "amended_provisions": [
+            "GFET 2018 Volume 1, Chapter 9, paragraph 2(C) foreign-investment account operations"
+          ],
+          "instrument_type": "CENTRAL_BANK_CIRCULAR"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:37.172286+00:00",
+      "http_status": 200,
+      "final_url": "https://www.bb.org.bd/mediaroom/circulars/fepd/jun212023fepd10e.pdf",
+      "content_type": "application/pdf",
+      "bytes": 43953,
+      "sha256": "f58080e81a2a932412559db7691915832393d375b2f35b532a09ba31c823d04c",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_BB_FE_CIRCULAR_10_2023-7bd98236523f325488deaa3a.pdf"
+    },
+    {
+      "url": "https://www.bb.org.bd/mediaroom/circulars/fepd/mar042018fepd08e.pdf",
+      "title": "Guidelines for Foreign Exchange Transactions 2018, Volumes 1 and 2; FE Circular No. 08",
+      "source_id": "SRC-8bfb709675d8b51b",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE",
+        "RULE_PRIMARY_INSTRUMENT"
+      ],
+      "rule_ids": [
+        "FX-001",
+        "INC-005"
+      ],
+      "primary_rule_ids": [
+        "INC-005"
+      ],
+      "metadata": [
+        {
+          "publication_date": "2018-03-04",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": null,
+          "amended_provisions": [],
+          "instrument_type": null
+        },
+        {
+          "publication_date": "2018-03-04"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:37.463040+00:00",
+      "http_status": 200,
+      "final_url": "https://www.bb.org.bd/mediaroom/circulars/fepd/mar042018fepd08e.pdf",
+      "content_type": "application/pdf",
+      "bytes": 100472,
+      "sha256": "23dd3f50cfe1ea67747fc933e890f55f0230d8b104dc3e8db63a000ae5eee59f",
+      "attempts": 1,
+      "artifact_path": "artifacts\\SRC-8bfb709675d8b51b-8bfb709675d8b51b316396da.pdf"
+    },
+    {
+      "url": "https://www.bida.gov.bd/storage/app/media/pdf/Guideline2023.pdf",
+      "title": "BIDA updated Procedure 2023 (29-May-2023, Memo No. 03.219.344.00.00.1142.2019-849)",
+      "source_id": "BD_BB_FEID_CIRCULAR_LETTER_06_2023",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "INC-006"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2023-05-29",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Bangladesh Bank FEID Circular Letter No.06 dated 17-Oct-2023 confirms BIDA issued this updated version and gives the BIDA-hosted Guideline2023.pdf URL. The original updated BIDA PDF was not retrievable in this review, so no provision text or interval is assumed from the earlier 21-May copy.",
+          "amended_provisions": [
+            "BIDA Procedure 2023; exact changes versus 21-May copy not yet authenticated"
+          ],
+          "instrument_type": "ADMINISTRATIVE_GUIDELINE_UPDATE"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "DOWNLOAD_FAILED",
+      "error": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:1006)>",
+      "attempts": 5
+    },
+    {
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/11889_19438.pdf",
+      "title": "Paurashava Model Tax Schedule, 2014 (SRO No. 246-Law/2014)",
+      "source_id": "BD_PAURASHAVA_MODEL_TAX_SCHEDULE_2014",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "TL-001",
+        "TL-002"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2014-10-23",
+          "issuer": "Government of Bangladesh, Local Government Division, Ministry of LGRD",
+          "instrument_type": "DELEGATED_TAX_SCHEDULE"
+        },
+        {
+          "publication_date": "2014-10-23",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Applies by class to all Paurashavas under clause 1(2). Clause 6 provides annual business/profession tax; clause 26 imposes a 5% surcharge for failure to renew by 30 September and a separate 10% annual surcharge on arrears. No 31-March date appears in the clause reviewed.",
+          "amended_provisions": [
+            "Paurashava Model Tax Schedule 2014 clauses 1(2), 6, 17, 26, 27"
+          ],
+          "instrument_type": "DELEGATED_TAX_SCHEDULE"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:53.866359+00:00",
+      "http_status": 200,
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/11889_19438.pdf",
+      "content_type": "application/pdf",
+      "bytes": 260137,
+      "sha256": "054279206e5b9b34ce5b456b3f20746761c99a0dd69be74f97d0f3292a91849c",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_PAURASHAVA_MODEL_TAX_SCHEDULE_2014-0b7d4becf1c3a8926216e77b.pdf"
+    },
+    {
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/14042_23447.pdf",
+      "title": "Financial Reporting Act, 2015 (Act No. 16 of 2015)",
+      "source_id": "BD_ACT_16_2015_FINANCIAL_REPORTING",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "ACC-002"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2015-09-09",
+          "issuer": "Jatiya Sangsad / National Parliament; published by Bangladesh Government Press",
+          "instrument_type": "ACT"
+        },
+        {
+          "publication_date": "2015-09-09",
+          "claimed_effective_from": "2015-09-09",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Financial Reporting Act 2015 s.62(b) inserts Companies Act 1994 s.190(1A). It applies to a company that is a public interest entity under F.R. Act s.2(8), requiring financial statements to follow FRC standards under s.40. The parent Act s.1(2) says immediately effective. Do not generalise to all private companies.",
+          "amended_provisions": [
+            190
+          ],
+          "amendment_clause_reference": "Financial Reporting Act 2015 s.62(b)",
+          "instrument_type": "ACT"
+        }
+      ],
+      "product_scope_required": true,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:53.980063+00:00",
+      "http_status": 200,
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/14042_23447.pdf",
+      "content_type": "application/pdf",
+      "bytes": 252664,
+      "sha256": "4521930145d4d1af972f12bce4e16d7b9c92393ef1993578f3270c3940e66242",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_ACT_16_2015_FINANCIAL_REPORTING-39f54f0ce467321530143727.pdf"
+    },
+    {
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/15280_48592.pdf",
+      "title": "City Corporation Model Tax Schedule, 2016 (SRO No. 13-Law/2016)",
+      "source_id": "BD_CITY_CORP_MODEL_TAX_SCHEDULE_2016",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "TL-001",
+        "TL-002"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2016-01-31",
+          "issuer": "Government of Bangladesh, Local Government Division, Ministry of LGRD",
+          "instrument_type": "DELEGATED_TAX_SCHEDULE"
+        },
+        {
+          "publication_date": "2016-01-31",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Applies to all City Corporations under clause 1(2). Clause 10(3) permits annual trade-licence fees to be collected together for up to five years. No universal 31-March renewal date or separate commencement clause located.",
+          "amended_provisions": [
+            "City Corporation Model Tax Schedule 2016 clauses 1(2), 10(1)–(3), relevant business-category schedule"
+          ],
+          "instrument_type": "DELEGATED_TAX_SCHEDULE"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:54.196049+00:00",
+      "http_status": 200,
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/15280_48592.pdf",
+      "content_type": "application/pdf",
+      "bytes": 387155,
+      "sha256": "7123485c191a6c6cdbf815df48d63d2dbcb0d76f1715b177737ff108c56c3727",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_CITY_CORP_MODEL_TAX_SCHEDULE_2016-286915d57a74dc236edb49fc.pdf"
+    },
+    {
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/22024_47294.pdf",
+      "title": "SRO No. 200-Law/2017 amending City Corporation Model Tax Schedule 2016",
+      "source_id": "BD_CITY_CORP_SRO_200_LAW_2017",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "TL-001",
+        "TL-002"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2017-07-02",
+          "claimed_effective_from": "2017-07-01",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Clause 2 makes the SRO effective 1-Jul-2017. It substitutes clause 3(3) concerning specified holding-tax exemptions; no direct change to trade-licence fee clauses is identified.",
+          "amended_provisions": [
+            "City Corporation Model Tax Schedule 2016 clause 3(3) only"
+          ],
+          "instrument_type": "DELEGATED_TAX_SCHEDULE_AMENDMENT"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:54.348136+00:00",
+      "http_status": 200,
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/22024_47294.pdf",
+      "content_type": "application/pdf",
+      "bytes": 79990,
+      "sha256": "12be5337fa95b0a8544e3e6188d18bb860ce6f5a533f08bc14b198c401527913",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_CITY_CORP_SRO_200_LAW_2017-839e6d9a33eaecd42c34c656.pdf"
+    },
+    {
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+      "title": "BSEC Corporate Governance Code 2018",
+      "source_id": "BD_BSEC_CGC_2018",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_PRIMARY_INSTRUMENT",
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "BSEC-002",
+        "BSEC-003",
+        "BSEC-004"
+      ],
+      "primary_rule_ids": [
+        "BSEC-002",
+        "BSEC-003",
+        "BSEC-004"
+      ],
+      "metadata": [
+        {
+          "publication_date": "2018-06-10",
+          "issuer": "Bangladesh Securities and Exchange Commission",
+          "instrument_type": "REGULATOR_CODE"
+        },
+        {
+          "publication_date": "2018-06-10"
+        },
+        {
+          "publication_date": "2018-06-10",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "The Gazette is dated 3-Jun-2018 and published 10-Jun-2018. It sets the original one-fifth independent-director ratio in Condition 1(2)(a). No separate commencement clause is identified in the text reviewed; do not infer the exact legal effect date.",
+          "amended_provisions": [
+            "Corporate Governance Code Condition 1(2)(a)"
+          ],
+          "instrument_type": "REGULATOR_CODE"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:54.460405+00:00",
+      "http_status": 200,
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+      "content_type": "application/pdf",
+      "bytes": 287607,
+      "sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_BSEC_CGC_2018-bc40fb6174b3c58e061a388f.pdf"
+    },
+    {
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+      "title": "SRO No. 321-Law/1994",
+      "source_id": "BD_DPP_SRO_321_LAW_1994",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_PRIMARY_INSTRUMENT"
+      ],
+      "rule_ids": [
+        "AR-002",
+        "AR-003"
+      ],
+      "primary_rule_ids": [
+        "AR-002",
+        "AR-003"
+      ],
+      "metadata": [
+        {
+          "publication_date": "1994-11-14",
+          "issuer": "Government of Bangladesh; Ministry of Commerce (as listed in Government Press index)",
+          "instrument_type": "COMMENCEMENT_SRO"
+        },
+        {
+          "publication_date": "1994-09-12"
+        }
+      ],
+      "product_scope_required": true,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:54.577590+00:00",
+      "http_status": 200,
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+      "content_type": "application/pdf",
+      "bytes": 73337,
+      "sha256": "d6635802c5a1c18623cd3641d2e9905e81b4acdd57685ad1b56eeba3c3bc21ba",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_DPP_SRO_321_LAW_1994-cf968ae8d22d738f993c1491.pdf"
+    },
+    {
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/35520_31945.pdf",
+      "title": "Companies (Amendment) Act, 2020 (Act No. 7 of 2020)",
+      "source_id": "BD_ACT_7_2020",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR"
+      ],
+      "rule_ids": [],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2020-02-25",
+          "issuer": "Jatiya Sangsad / National Parliament; published by Bangladesh Government Press",
+          "instrument_type": "ACT"
+        }
+      ],
+      "product_scope_required": true,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:55.041167+00:00",
+      "http_status": 200,
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/35520_31945.pdf",
+      "content_type": "application/pdf",
+      "bytes": 107115,
+      "sha256": "e77a7a1d045cdb7d8d234aa0be7acf70055181b8e666c709d808462c8f60dfb5",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_ACT_7_2020-187c81a983e1465026113124.pdf"
+    },
+    {
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+      "title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+      "source_id": "BD_ACT_24_2020",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "AR-002",
+        "AR-003"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2020-11-26",
+          "issuer": "Jatiya Sangsad / National Parliament; published by Bangladesh Government Press",
+          "instrument_type": "ACT"
+        },
+        {
+          "publication_date": "2020-11-26",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) says immediately effective. Section 4 inserts s.38(3A); section 5 amends s.85(1) notice requirements and adds clauses; Gazette PDF locator still open.",
+          "amended_provisions": [
+            2,
+            11,
+            38,
+            85,
+            255,
+            262,
+            327,
+            392,
+            400,
+            401
+          ],
+          "instrument_type": null
+        }
+      ],
+      "product_scope_required": true,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:55.160580+00:00",
+      "http_status": 200,
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+      "content_type": "application/pdf",
+      "bytes": 205042,
+      "sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_ACT_24_2020-8f62f42d563bd7648079cfdc.pdf"
+    },
+    {
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+      "title": "Finance Act, 2022 (Act No. 13 of 2022)",
+      "source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "TR-002"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2022-06-30",
+          "issuer": "Jatiya Sangsad / National Parliament; published by Bangladesh Government Press",
+          "instrument_type": "ACT"
+        },
+        {
+          "publication_date": "2022-06-30",
+          "claimed_effective_from": "2022-07-01",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) effective 1-Jul-2022. Section 3 replaces Schedule I and renumbers share transfer from Article 62(a) to Article 61(a), retaining 1.5% of consideration. Article 61(2) exempts transfers of shares/debentures of public limited companies whose shares are listed. Article 5(b)(ii) separately charges a share-sale agreement at 2 Taka per 1,000 Taka or part thereof of share value.",
+          "amended_provisions": [
+            "Stamp Act 1899 Schedule I Articles 5(b)(ii), 61(a), 61(2)"
+          ],
+          "amendment_clause_reference": "Finance Act 2022 ss.1(2), 3",
+          "instrument_type": "ACT"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:55.307733+00:00",
+      "http_status": 200,
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+      "content_type": "application/pdf",
+      "bytes": 915019,
+      "sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE-0ae721e8bf08b704830e379e.pdf"
+    },
+    {
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
+      "title": "Bangladesh Investment Development Authority (BIDA) Procedure 2023 — Gazette copy dated 29 May 2023",
+      "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+      "source_roles": [
+        "RULE_PRIMARY_INSTRUMENT"
+      ],
+      "rule_ids": [
+        "INC-006"
+      ],
+      "primary_rule_ids": [
+        "INC-006"
+      ],
+      "metadata": [
+        {
+          "publication_date": "2023-09-07"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:56.087305+00:00",
+      "http_status": 200,
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
+      "content_type": "application/pdf",
+      "bytes": 457812,
+      "sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_BIDA_PROCEDURE_2023_29_MAY-22fb40c59afc240b839df80b.pdf"
+    },
+    {
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
+      "title": "BSEC Corporate Governance Code amendment notification dated 16 October 2023",
+      "source_id": "BD_BSEC_CGC_AMENDMENT_2023",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "BSEC-002",
+        "BSEC-003",
+        "BSEC-004"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2023-11-20",
+          "issuer": "Bangladesh Securities and Exchange Commission",
+          "instrument_type": "REGULATOR_NOTIFICATION"
+        },
+        {
+          "publication_date": "2023-11-20",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": null,
+          "amended_provisions": [],
+          "instrument_type": null
+        },
+        {
+          "publication_date": "2023-11-20",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Amends Condition 1(2)(a) to require at least two independent directors or one-fifth of the Board, whichever is higher, and changes the independent-director definition/eligibility. The final 'immediate effect' sentence appears after item 13; its reach across items 1–13 is unresolved.",
+          "amended_provisions": [
+            "Corporate Governance Code Condition 1(2)(a)"
+          ],
+          "amendment_clause_reference": "BSEC Notification 16-Oct-2023, items 1–5",
+          "instrument_type": "REGULATOR_NOTIFICATION"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:56.516941+00:00",
+      "http_status": 200,
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/51180_72018.pdf",
+      "content_type": "application/pdf",
+      "bytes": 132692,
+      "sha256": "32f3ba0729438406c0bf5670e8a9ce7ecbf26aa7ac421c7b8026f208b1f9e43f",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_BSEC_CGC_AMENDMENT_2023-31452246bb9abbdf18c1b6e8.pdf"
+    },
+    {
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
+      "title": "BSEC Corporate Governance Code amendment notification dated 4 April 2024",
+      "source_id": "BD_BSEC_CGC_AMENDMENT_2024",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "BSEC-002",
+        "BSEC-003",
+        "BSEC-004"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2024-04-29",
+          "issuer": "Bangladesh Securities and Exchange Commission",
+          "instrument_type": "REGULATOR_NOTIFICATION"
+        },
+        {
+          "publication_date": "2024-04-29",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": null,
+          "amended_provisions": [],
+          "instrument_type": null
+        },
+        {
+          "publication_date": "2024-04-29",
+          "claimed_effective_from": "2024-04-04",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Adds the proviso to Condition 1(2)(a) requiring at least one female independent director; the Gazette expressly requires compliance within one year from issuance on 4-Apr-2024.",
+          "amended_provisions": [
+            "Corporate Governance Code Condition 1(2)(a)"
+          ],
+          "amendment_clause_reference": "BSEC Notification 4-Apr-2024, item 2",
+          "instrument_type": "REGULATOR_NOTIFICATION"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:56.621527+00:00",
+      "http_status": 200,
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/53776_78027.pdf",
+      "content_type": "application/pdf",
+      "bytes": 114241,
+      "sha256": "47b5f7bf0ed1484180ed6edddff2f0f59f55de885b782d0ac8f2b84765c615f0",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_BSEC_CGC_AMENDMENT_2024-4506756b4e3045be341db934.pdf"
+    },
+    {
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/61202_58329.pdf",
+      "title": "Bangladesh Labour (Amendment) Act, 2026 (Act No. 43 of 2026)",
+      "source_id": "SRC-1931b9bb5b1bc708",
+      "source_roles": [
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "LBR-001",
+        "LBR-002",
+        "LBR-003"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2026-04-10",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": null,
+          "amended_provisions": [],
+          "instrument_type": null
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:57.307355+00:00",
+      "http_status": 200,
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/61202_58329.pdf",
+      "content_type": "application/pdf",
+      "bytes": 442506,
+      "sha256": "80229c7e8d9c43812ddfb1b0c76393f6f8dd9db836df6343d9675e6567846e56",
+      "attempts": 1,
+      "artifact_path": "artifacts\\SRC-1931b9bb5b1bc708-1931b9bb5b1bc708edebbf60.pdf"
+    },
+    {
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/61217_36154.pdf",
+      "title": "Local Government (Paurashava) (Amendment) Act, 2026 (Act No. 60 of 2026)",
+      "source_id": "BD_PAURASHAVA_AMENDMENT_ACT_60_2026",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "TL-001",
+        "TL-002"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2026-04-10",
+          "issuer": "Jatiya Sangsad / National Parliament; published by Bangladesh Government Press",
+          "instrument_type": "ACT"
+        },
+        {
+          "publication_date": "2026-04-10",
+          "claimed_effective_from": "2026-04-10",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) immediate commencement. The Act removes definitions and repeals section 20A; no amendment to the s.100 power or Paurashava Model Tax Schedule 2014 clause 26 is identified.",
+          "amended_provisions": [
+            "Paurashava Act 2009 s.2 and s.20A"
+          ],
+          "instrument_type": "ACT"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:57.519367+00:00",
+      "http_status": 200,
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/61217_36154.pdf",
+      "content_type": "application/pdf",
+      "bytes": 130240,
+      "sha256": "203386c8adf177efc5a4cfba122e2c0dcb00df1149a11cb76778eb7a09de47ab",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_PAURASHAVA_AMENDMENT_ACT_60_2026-2f430c13e2f988d9ac0c16e9.pdf"
+    },
+    {
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/61218_72805.pdf",
+      "title": "Local Government (City Corporation) (Amendment) Act, 2026 (Act No. 61 of 2026)",
+      "source_id": "BD_CITY_CORP_AMENDMENT_ACT_61_2026",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "TL-001",
+        "TL-002"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2026-04-10",
+          "issuer": "Jatiya Sangsad / National Parliament; published by Bangladesh Government Press",
+          "instrument_type": "ACT"
+        },
+        {
+          "publication_date": "2026-04-10",
+          "claimed_effective_from": "2026-04-10",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) immediate commencement. Sections 7–8 amend Third Schedule item 19.2 and Fifth Schedule item 60A for e-rickshaw licensing/registration; not a general trade-licence renewal rule.",
+          "amended_provisions": [
+            "City Corporation Act 2009 Third Schedule item 19.2 and Fifth Schedule item 60A"
+          ],
+          "instrument_type": "ACT"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:57.644451+00:00",
+      "http_status": 200,
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/61218_72805.pdf",
+      "content_type": "application/pdf",
+      "bytes": 105253,
+      "sha256": "a8cb4aca25f117564d9cab99d8cdd3477513ae269232b369cc7f1f684dfa3b67",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_CITY_CORP_AMENDMENT_ACT_61_2026-e7463d6a6e09847ee6f77a48.pdf"
+    },
+    {
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/61232_61624.pdf",
+      "title": "Value Added Tax and Supplementary Duty (Amendment) Act, 2026 (Act No. 77 of 2026)",
+      "source_id": "BD_VAT_AMENDMENT_ACT_77_2026",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "TAX-002",
+        "VAT-003"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2026-04-10",
+          "issuer": "Jatiya Sangsad / National Parliament; published by Bangladesh Government Press",
+          "instrument_type": "ACT"
+        },
+        {
+          "publication_date": "2026-04-10",
+          "claimed_effective_from": "2025-01-09",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Amends VAT & SD Act 2012 s.2(48) and s.2(57), including turnover thresholds; Act 77 s.1(2) deems the Act effective from 9 January 2025.",
+          "amended_provisions": [],
+          "instrument_type": null
+        },
+        {
+          "publication_date": "2026-04-10",
+          "claimed_effective_from": "2025-01-09",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) deems Act 77 effective 9-Jan-2025. It amends VAT Act definitions and schedules and repeals VAT Amendment Ordinance 1/2025 with savings; it does not amend s.64. Included as a parent-statute chain event, not a return-frequency change.",
+          "amended_provisions": [
+            "VAT Act 2012 definitions and Second/Third Schedules; no s.64 amendment"
+          ],
+          "instrument_type": "ACT"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:57.759263+00:00",
+      "http_status": 200,
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/61232_61624.pdf",
+      "content_type": "application/pdf",
+      "bytes": 171995,
+      "sha256": "8660fe218d9517c4d65406ccd0efc672d01a78712ca462834806a56e170bfaaf",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_VAT_AMENDMENT_ACT_77_2026-1699359d77741015f2780454.pdf"
+    },
+    {
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/62167_39884.pdf",
+      "title": "Finance Act, 2026 (Act No. 96 of 2026)",
+      "source_id": "BD_FINANCE_ACT_96_2026",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "TAX-001",
+        "TAX-002",
+        "TAX-003",
+        "TAX-004",
+        "VAT-002",
+        "VAT-003"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2026-06-30",
+          "issuer": "Jatiya Sangsad / National Parliament; published by Bangladesh Government Press",
+          "instrument_type": "ACT"
+        },
+        {
+          "publication_date": "2026-06-30",
+          "claimed_effective_from": null,
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": null,
+          "amended_provisions": [],
+          "instrument_type": null
+        },
+        {
+          "publication_date": "2026-06-30",
+          "claimed_effective_from": "2026-07-01",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Official consolidated VAT Act footnote records s.62(1) substituted by Finance Act 2026 s.10 effective 1 July 2026; only applies to rules depending on that clause.",
+          "amended_provisions": [],
+          "instrument_type": null
+        },
+        {
+          "publication_date": "2026-06-30",
+          "claimed_effective_from": "2026-07-01",
+          "claimed_effective_to": "2026-10-01",
+          "commencement_or_effect_note": "Section 1(2) effective 1-Jul-2026. Section 11 replaces VAT Act s.64 with returns after every three tax periods, generally within 15 days (specified classes within 20 days). Its s.64 text is later replaced by Ordinance 38/2026 from 1-Oct-2026. The interval end is represented as exclusive.",
+          "amended_provisions": [
+            64
+          ],
+          "amendment_clause_reference": "Finance Act 2026 s.11",
+          "instrument_type": "ACT"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:57.880718+00:00",
+      "http_status": 200,
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/62167_39884.pdf",
+      "content_type": "application/pdf",
+      "bytes": 1097514,
+      "sha256": "3063c8b4958d611e8bcaef4557b606167f3b38048ada4ccfa341d1207ab19f11",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_FINANCE_ACT_96_2026-6a8ff21dc5e92775383e88d6.pdf"
+    },
+    {
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/63234_51897.pdf",
+      "title": "Value Added Tax and Supplementary Duty (Amendment) Ordinance, 2026 (Ordinance No. 38 of 2026)",
+      "source_id": "BD_VAT_AMENDMENT_ORDINANCE_38_2026",
+      "source_roles": [
+        "LOCATED_PRIMARY_RECORD_ANCHOR",
+        "RULE_AMENDMENT_CANDIDATE"
+      ],
+      "rule_ids": [
+        "VAT-002",
+        "VAT-003"
+      ],
+      "primary_rule_ids": [],
+      "metadata": [
+        {
+          "publication_date": "2026-10-14",
+          "issuer": "President of Bangladesh under Constitution Article 93(1); published by Bangladesh Government Press",
+          "instrument_type": "ORDINANCE"
+        },
+        {
+          "publication_date": "2026-10-14",
+          "claimed_effective_from": "2026-10-01",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Ordinance s.2 substitutes VAT Act s.64; official consolidated VAT Act footnote states effective 1 October 2026.",
+          "amended_provisions": [],
+          "instrument_type": "ORDINANCE"
+        },
+        {
+          "publication_date": "2026-10-14",
+          "claimed_effective_from": "2026-10-01",
+          "claimed_effective_to": null,
+          "commencement_or_effect_note": "Section 1(2) deems the Ordinance effective from 1-Oct-2026. Section 2 replaces VAT Act s.64: return for each tax period within 15 days; specified government bodies, banks, insurers and nil-return filers within 20 days. This is periodic filing, not an annual return.",
+          "amended_provisions": [
+            64
+          ],
+          "amendment_clause_reference": "VAT Amendment Ordinance 38/2026 ss.1(2), 2",
+          "instrument_type": "ORDINANCE"
+        }
+      ],
+      "product_scope_required": false,
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+      "retrieved_at_utc": "2026-12-30T16:59:58.255369+00:00",
+      "http_status": 200,
+      "final_url": "https://www.dpp.gov.bd/upload_file/gazettes/63234_51897.pdf",
+      "content_type": "application/pdf",
+      "bytes": 121376,
+      "sha256": "adaa80367d7be754c3145e06a4366584c717b2f740537bf3d66667fcca83f960",
+      "attempts": 1,
+      "artifact_path": "artifacts\\BD_VAT_AMENDMENT_ORDINANCE_38_2026-2c61c3eed9a4a370ad7a41d8.pdf"
+    }
+  ],
+  "failed_host_transport_diagnostics": {
+    "bdlaws.minlaw.gov.bd": {
+      "host": "bdlaws.minlaw.gov.bd",
+      "https_proxy_configured": false,
+      "https_proxy_host": null,
+      "dns_addresses": [
+        "114.130.118.50"
+      ],
+      "tls_reachable": false,
+      "transport_error": "<urlopen error [WinError 10054] An existing connection was forcibly closed by the remote host>"
+    },
+    "www.bida.gov.bd": {
+      "host": "www.bida.gov.bd",
+      "https_proxy_configured": false,
+      "https_proxy_host": null,
+      "dns_addresses": [
+        "198.202.211.1"
+      ],
+      "tls_reachable": false,
+      "transport_error": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:1006)>"
+    }
+  },
+  "limitations": [
+    "Host transport diagnostics use a non-content HEAD request and are never accepted as source artifacts or hashes.",
+    "A SHA-256 proves byte integrity only; it does not prove issuer authenticity or legal validity.",
+    "A consolidated issuer webpage is not represented as an original Gazette unless the artifact itself is the Gazette.",
+    "The register's candidate source inventory may be incomplete; missing amendment or commencement sources are not discovered by this acquisition pass.",
+    "No operative interval, provision mapping, legal interpretation or product-owner disposition is approved by this tool."
+  ]
+}

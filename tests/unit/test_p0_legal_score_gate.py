@@ -16,7 +16,7 @@ from app.services.compliance_service import _applied_score_impacts
 from app.services.pdf_report_service import _verified_flag_score, build_compliance_report_html
 
 
-def _engine_flag(rule_id="AUD-003", severity=Severity.BLACK, black=True):
+def _engine_flag(rule_id="AGM-001", severity=Severity.BLACK, black=True):
     return EngineFlag(
         rule_id=rule_id,
         flag_code=rule_id,
@@ -44,12 +44,12 @@ def test_rule_outside_product_scoring_allowlist_cannot_force_zero(monkeypatch):
 
 
 def test_product_allowlisted_black_override_requires_explicit_override_authorisation(monkeypatch):
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-003"}))
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(
-        engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"AUD-003"})
+        engine_module, "AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset({"AGM-001"})
     )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-003"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     result = NLCRuleEngine(today=date(2026, 11, 5))._calculate_score(
         [_engine_flag()], CompanyProfile(company_id="x", company_name="Test")
     )
@@ -61,7 +61,7 @@ def test_product_allowlisted_black_override_requires_explicit_override_authorisa
 def test_rule_outside_product_allowlist_is_excluded_from_score_reconciliation(monkeypatch):
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset())
     flag = SimpleNamespace(
-        rule_id="AUD-003", severity="BLACK", score_impact=25,
+        rule_id="AGM-001", severity="BLACK", score_impact=25,
         state=RuleState.NON_COMPLIANT, resolved=False,
         conditional_applies=True, eval_state="VIOLATION",
         is_black_override=True,
@@ -73,9 +73,9 @@ def test_rule_outside_product_allowlist_is_excluded_from_score_reconciliation(mo
 
 def test_service_score_reconciliation_withholds_unverified_product_rule(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-003"}))
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset())
-    flag = _engine_flag(rule_id="AUD-003", severity=Severity.RED, black=False)
+    flag = _engine_flag(rule_id="AGM-001", severity=Severity.RED, black=False)
     assert _applied_score_impacts([flag]) == [
         {"applied": 0, "status": "LEGAL_SCORE_NOT_RELEASED"}
     ]
@@ -87,7 +87,7 @@ def test_pdf_score_reconciliation_ignores_rule_outside_product_allowlist(monkeyp
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
     monkeypatch.setattr(report_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"}))
     flag = SimpleNamespace(
-        rule_id="AUD-003", severity="BLACK", score_impact=25,
+        rule_id="AGM-002", severity="BLACK", score_impact=25,
         eval_state="VIOLATION",
     )
     assert engine_module.legal_score_is_released() is True
@@ -96,7 +96,7 @@ def test_pdf_score_reconciliation_ignores_rule_outside_product_allowlist(monkeyp
 
 def test_pdf_score_reconciliation_withholds_unverified_product_rules(monkeypatch):
     monkeypatch.setattr(
-        engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "AUD-003"})
+        engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001", "AGM-002"})
     )
     monkeypatch.setattr(
         report_module, "SCORE_DEDUCTION_RULE_IDS", frozenset({"AGM-001"})
@@ -107,7 +107,7 @@ def test_pdf_score_reconciliation_withholds_unverified_product_rules(monkeypatch
         rule_id="AGM-001", severity="RED", score_impact=15, eval_state="VIOLATION"
     )
     unapproved = SimpleNamespace(
-        rule_id="AUD-003", severity="BLACK", score_impact=25, eval_state="VIOLATION"
+        rule_id="AGM-002", severity="BLACK", score_impact=25, eval_state="VIOLATION"
     )
     assert report_module._legal_score_is_released() is False
     assert _verified_flag_score([approved, unapproved]) == (0, False)
@@ -154,15 +154,15 @@ def test_pdf_requires_explicit_authorisation_for_black_override(monkeypatch):
 
 def test_product_release_scores_only_source_verified_product_findings(monkeypatch):
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
-    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AUD-003"}))
-    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AUD-003"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
     result = NLCRuleEngine(today=date(2026, 11, 5))._calculate_score(
         [_engine_flag(severity=Severity.RED, black=False)],
         CompanyProfile(company_id="x", company_name="Test"),
     )
     assert engine_module.legal_score_is_released() is True
-    assert engine_module.VERIFIED_RULE_IDS == frozenset({"AUD-003"})
-    assert result.category_deductions["AUD"] == 25
+    assert engine_module.VERIFIED_RULE_IDS == frozenset({"AGM-001"})
+    assert result.category_deductions["AGM"] == 25
     assert result.final_score == 75
     assert result.override_applied is False
     assert result.black_flag_count == 0

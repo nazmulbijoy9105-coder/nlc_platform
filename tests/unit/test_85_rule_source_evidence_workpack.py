@@ -51,16 +51,11 @@ def test_85_rule_source_evidence_workpack_is_complete_as_an_inventory_and_fail_c
         assert source["reviewer_qualification"] is None
         assert source["reviewed_at"] is None
         assert source["reviewer_decision_reference"] is None
-        if rule["rule_id"] == "INC-006":
-            assert source.get("source_capture_sha256") is None
-            assert source["source_capture_status"] == "SOURCE_NOT_ARCHIVED"
-            missing_capture_ids.append(rule["rule_id"])
-        else:
-            capture_hash = source.get("source_capture_sha256")
-            assert isinstance(capture_hash, str) and len(capture_hash) == 64
-            assert all(character in "0123456789abcdef" for character in capture_hash)
-            assert source["source_capture_status"] == "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
-            captured_rule_ids.append(rule["rule_id"])
+        capture_hash = source.get("source_capture_sha256")
+        assert isinstance(capture_hash, str) and len(capture_hash) == 64
+        assert all(character in "0123456789abcdef" for character in capture_hash)
+        assert source["source_capture_status"] == "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+        captured_rule_ids.append(rule["rule_id"])
         assert source["historical_version_mapping_status"] == "NOT_VALIDATED"
         assert rule["statutory_chain"]["primary_instrument"]
         assert rule["statutory_chain"]["operative_interval"]["status"] == (
@@ -90,8 +85,8 @@ def test_85_rule_source_evidence_workpack_is_complete_as_an_inventory_and_fail_c
             assert role["collection_procedure"]
             assert role["verification_standard"]
 
-    assert missing_capture_ids == ["INC-006"]
-    assert len(captured_rule_ids) == 84
+    assert missing_capture_ids == []
+    assert len(captured_rule_ids) == 85
 
     # The archived Companies Act HTML is pinned to its checked-in SHA256SUMS.
     checksum_text = (ROOT / "capture/companies_act_1994/SHA256SUMS.txt").read_text(

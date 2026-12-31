@@ -3,7 +3,7 @@
 **Platform:** Render backend + Neon PostgreSQL + Vercel frontend.  
 **Status:** Operational procedures are being brought into line with the deployed infrastructure. Do not use the legacy Fly.io instructions.
 
-> **Current read-only update — 13 November 2026:** see [PRODUCTION_READ_ONLY_AUDIT_2026-11-13.md](docs/release/PRODUCTION_READ_ONLY_AUDIT_2026-11-13.md). Production is at Alembic revision `0111_rule_outcome_ledger`; the restored 7 November snapshot branch remains at `0042_dedup_key`. The three rescue/webhook evidence tables now exist but are empty schema-only reconstructions. The production snapshot schedule remains empty. The 8 November incident facts below are historical and must not be treated as current state.
+> **Current infrastructure update — 19 December 2026:** the selected Neon project is `winter-river-11333171`; its default production branch is `br-shy-dew-biwey3yz`. A read-only query found nine tables only in `neon_auth`, no `public.alembic_version`, and no public NLC application tables. The designated staging parent is `br-sweet-grass-bi0r2b5e`; the isolated rehearsal branch is `br-bitter-snow-biwv3hzg`. No NLC production migration, Render database cutover, or verified production backup-branch creation has been performed. Do not use the retired Neon project or its restored branch for current operations. The November 2026 audit and incident records below are historical evidence only.
 
 ## 1. Non-negotiable recovery rules
 
@@ -14,7 +14,7 @@
 5. Do not use git revert as a database rollback. Application rollback and database recovery are separate procedures.
 6. A backup is not verified until it has been restored into an isolated database and passed the documented integrity checks.
 
-## 2. Current incident facts (2026-11-08)
+## 2. Historical incident facts — retired Neon project (2026-11-08)
 
 The following are observed facts, not a statement that recovery is complete:
 

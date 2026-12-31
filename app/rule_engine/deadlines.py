@@ -9,6 +9,7 @@ from __future__ import annotations
 import calendar
 import hashlib
 import json
+<<<<<<< HEAD
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from enum import StrEnum
@@ -21,10 +22,50 @@ _ACTIVE_DEFINITIONS: tuple["DeadlineDefinition", ...] = ()
 
 
 def configure_deadline_registry(definitions: Iterable["DeadlineDefinition"]) -> None:
+=======
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
+from enum import StrEnum
+from typing import Iterable, Iterator
+from zoneinfo import ZoneInfo
+
+DEFAULT_TIMEZONE = "Asia/Dhaka"
+_ACTIVE_DEFINITIONS: tuple[DeadlineDefinition, ...] = ()
+
+
+def configure_deadline_registry(definitions: Iterable[DeadlineDefinition]) -> None:
+>>>>>>> origin/main
     """Install an immutable process-wide snapshot loaded from PostgreSQL at startup."""
     global _ACTIVE_DEFINITIONS
     _ACTIVE_DEFINITIONS = tuple(definitions)
 
+<<<<<<< HEAD
+=======
+_DEADLINE_REGISTRY_OVERRIDE: ContextVar[tuple[DeadlineDefinition, ...] | None] = (
+    ContextVar("nlc_deadline_registry_override", default=None)
+)
+
+
+@contextmanager
+def use_deadline_registry(
+    definitions: Iterable[DeadlineDefinition],
+) -> Iterator[None]:
+    """Temporarily override the deadline registry in the current context."""
+    token = _DEADLINE_REGISTRY_OVERRIDE.set(tuple(definitions))
+    try:
+        yield
+    finally:
+        _DEADLINE_REGISTRY_OVERRIDE.reset(token)
+
+
+def _current_deadline_definitions() -> tuple[DeadlineDefinition, ...]:
+    override = _DEADLINE_REGISTRY_OVERRIDE.get()
+    return _ACTIVE_DEFINITIONS if override is None else override
+
+
+>>>>>>> origin/main
 
 class DeadlineStatus(StrEnum):
     COMPLIANT = "COMPLIANT"
@@ -54,6 +95,12 @@ class DeadlineDefinition:
     holiday_source_citation: str | None = None
     holiday_dates_present: bool = False
     holiday_data_hash: str | None = None
+<<<<<<< HEAD
+=======
+    effective_from: date | None = None
+    effective_to: date | None = None
+    event_type: str = ""
+>>>>>>> origin/main
 
     def __post_init__(self) -> None:
         if not self.rule_id.strip():
@@ -62,7 +109,11 @@ class DeadlineDefinition:
             raise ValueError("deadline_days cannot be negative")
         if self.scope not in {"RJSC_PRIVATE_LTD", "RJSC_ONLY", "PARTIAL", "OUT_OF_SCOPE", "DISABLED"}:
             raise ValueError(f"unsupported deadline scope: {self.scope}")
+<<<<<<< HEAD
         if self.deadline_unit.upper() not in {"DAY", "DAYS", "MONTH", "MONTHS"}:
+=======
+        if self.deadline_unit.upper() not in {"DAY", "DAYS", "CLEAR_DAYS", "MONTH", "MONTHS", "YEAR", "YEARS"}:
+>>>>>>> origin/main
             raise ValueError(f"unsupported deadline unit: {self.deadline_unit}")
         if self.deadline_direction not in {"AFTER_EVENT", "BEFORE_EVENT"}:
             raise ValueError(f"unsupported deadline direction: {self.deadline_direction}")
@@ -131,6 +182,12 @@ def _add_calendar_months(value: date, months: int) -> date:
     return date(year, month, day)
 
 
+<<<<<<< HEAD
+=======
+add_calendar_months = _add_calendar_months
+
+
+>>>>>>> origin/main
 def deadline_due_date(
     definition: DeadlineDefinition,
     event_date: date | datetime,
@@ -159,6 +216,14 @@ def deadline_due_date(
         return local_event + timedelta(days=signed_value)
     if unit in {"MONTH", "MONTHS"}:
         return _add_calendar_months(local_event, signed_value)
+<<<<<<< HEAD
+=======
+    if unit in {"YEAR", "YEARS"}:
+        try:
+            return local_event.replace(year=local_event.year + signed_value)
+        except ValueError:
+            return local_event.replace(year=local_event.year + signed_value, day=28)
+>>>>>>> origin/main
     raise ValueError(f"unsupported deadline unit: {definition.deadline_unit}")
 
 
@@ -171,6 +236,10 @@ def evaluate(
     definitions: Iterable[DeadlineDefinition] | None = None,
     evaluation_timestamp: date | datetime | None = None,
     filing_absence_verified: bool = False,
+<<<<<<< HEAD
+=======
+    event_type: str | None = None,
+>>>>>>> origin/main
 ) -> DeadlineStatus:
     """Evaluate one rule using its persisted definition and an injected clock.
 
@@ -184,8 +253,17 @@ def evaluate(
         raise ValueError(
             f"{rule_id} is classified as a no-deadline rule; deadline evaluation is prohibited"
         )
+<<<<<<< HEAD
     active_definitions = _ACTIVE_DEFINITIONS if definitions is None else tuple(definitions)
     rows = [row for row in active_definitions if row.rule_id == rule_id]
+=======
+    active_definitions = _current_deadline_definitions() if definitions is None else tuple(definitions)
+    rows = [
+        row for row in active_definitions
+        if row.rule_id == rule_id
+        and _definition_applies(row, event_date, event_type, timezone)
+    ]
+>>>>>>> origin/main
     if len(rows) != 1:
         return DeadlineStatus.INSUFFICIENT_DATA
     definition = rows[0]
@@ -247,6 +325,7 @@ def validate_deadline_registry(
             "deadline definitions exist for rules classified with no deadline: "
             f"{invalid_no_deadline}"
         )
+<<<<<<< HEAD
     by_id: dict[str, list[DeadlineDefinition]] = {}
     for row in rows:
         by_id.setdefault(row.rule_id, []).append(row)
@@ -263,18 +342,97 @@ def get_deadline_definition(rule_id: str) -> DeadlineDefinition | None:
     """Return the unique loaded definition for a rule, including disabled candidates."""
     rows = [row for row in _ACTIVE_DEFINITIONS if row.rule_id == rule_id]
     return rows[0] if len(rows) == 1 else None
+=======
+    by_id: dict[tuple[str, str], list[DeadlineDefinition]] = {}
+    for row in rows:
+        by_id.setdefault((row.rule_id, row.event_type), []).append(row)
+    duplicates = sorted(
+        f"{rule_id}:{event_type}"
+        for (rule_id, event_type), matches in by_id.items()
+        if len(matches) != 1
+    )
+    if duplicates:
+        raise RuntimeError(
+            "deadline registry contains ambiguous duplicate rule/event definitions: "
+            f"{duplicates}"
+        )
+    # Missing definitions intentionally remain absent. evaluate() returns
+    # INSUFFICIENT_DATA for those rules, while startup remains available.
+
+
+def _matches_event_type(definition: DeadlineDefinition, event_type: str | None) -> bool:
+    return event_type is None or not definition.event_type or definition.event_type == event_type
+
+
+def _definition_applies(
+    definition: DeadlineDefinition,
+    event_date: date | datetime | None,
+    event_type: str | None,
+    timezone: str,
+) -> bool:
+    if not _matches_event_type(definition, event_type):
+        return False
+    if event_date is None:
+        return True
+    local_event = _local_date(event_date, timezone)
+    return bool(
+        (definition.effective_from is None or definition.effective_from <= local_event)
+        and (definition.effective_to is None or local_event <= definition.effective_to)
+    )
+
+
+def get_deadline_definition(
+    rule_id: str,
+    event_date: date | datetime | None = None,
+    *,
+    event_type: str | None = None,
+    timezone: str = DEFAULT_TIMEZONE,
+) -> DeadlineDefinition | None:
+    """Return the unique loaded definition matching rule, event and operative date."""
+    rows = [
+        row for row in _current_deadline_definitions()
+        if row.rule_id == rule_id and _definition_applies(row, event_date, event_type, timezone)
+    ]
+    if len(rows) == 1:
+        return rows[0]
+    if event_date is None and rows:
+        # Anchor discovery only: historical definitions may be inspected when
+        # they agree on the anchor. Actual evaluation still requires an
+        # event date and exactly one operative definition in evaluate().
+        anchors = {row.anchor_event for row in rows}
+        if len(anchors) == 1:
+            return min(
+                rows,
+                key=lambda row: (
+                    row.effective_from or date.min,
+                    row.effective_to or date.max,
+                    row.definition_version,
+                ),
+            )
+    return None
+>>>>>>> origin/main
 
 
 def deadline_due_date_for_rule(
     rule_id: str,
     event_date: date | datetime | None,
     *,
+<<<<<<< HEAD
+=======
+    event_type: str | None = None,
+>>>>>>> origin/main
     timezone: str = DEFAULT_TIMEZONE,
 ) -> date | None:
     """Return the due date from the active table snapshot; unresolved rows fail closed."""
     if event_date is None:
         return None
+<<<<<<< HEAD
     definition = get_deadline_definition(rule_id)
+=======
+    definition = get_deadline_definition(
+        rule_id, event_date, event_type=event_type, timezone=timezone
+    )
+>>>>>>> origin/main
     if definition is None:
         return None
     if (
@@ -291,13 +449,23 @@ def deadline_due_date_for_rule(
 
 def active_deadline_table_hash() -> str:
     """Hash the exact immutable deadline snapshot currently used by evaluation."""
+<<<<<<< HEAD
     return deadline_table_hash(_ACTIVE_DEFINITIONS)
+=======
+    return deadline_table_hash(_current_deadline_definitions())
+>>>>>>> origin/main
 
 
 def deadline_table_hash(definitions: Iterable[DeadlineDefinition]) -> str:
     payload = [
         {
             "rule_id": row.rule_id,
+<<<<<<< HEAD
+=======
+            "event_type": row.event_type,
+            "effective_from": row.effective_from.isoformat() if row.effective_from else None,
+            "effective_to": row.effective_to.isoformat() if row.effective_to else None,
+>>>>>>> origin/main
             "form": row.form,
             "anchor_event": row.anchor_event,
             "deadline_days": row.deadline_days,
@@ -318,7 +486,11 @@ def deadline_table_hash(definitions: Iterable[DeadlineDefinition]) -> str:
             "holiday_dates_present": row.holiday_dates_present,
             "holiday_data_hash": row.holiday_data_hash,
         }
+<<<<<<< HEAD
         for row in sorted(definitions, key=lambda item: item.rule_id)
+=======
+        for row in sorted(definitions, key=lambda item: (item.rule_id, item.event_type))
+>>>>>>> origin/main
     ]
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()

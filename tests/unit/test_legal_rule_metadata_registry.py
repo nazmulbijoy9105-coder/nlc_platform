@@ -74,10 +74,19 @@ def test_information_capture_never_requires_document_attachments() -> None:
             assert item.expected_issuer_class
 
 
-def test_missing_required_information_is_not_evaluated_and_never_releases_score() -> None:
+def test_unapproved_candidate_inputs_remain_conditional_and_never_release_score() -> None:
+    metadata = LEGAL_RULE_METADATA_REGISTRY["AGM-001"]
     result = validate_information_submission("AGM-001", {})
     assert result["status"] == "NOT_EVALUATED"
-    assert result["missing_required_inputs"]
+    # Candidate inputs are not mandatory until rule-specific requiredness is
+    # approved; an empty submission must not invent a statutory requirement.
+    assert result["missing_required_inputs"] == []
+    assert all(
+        not item.required_for_assessment and item.conditional_for_assessment
+        for item in metadata.fact_inputs
+    )
+    assert result["pending_evidence_role_mappings"]
+    assert result["pending_legal_authority"]
     assert result["file_upload_required"] is False
     assert result["scoring_release_eligible"] is False
     assert result["legal_compliance_conclusion"] is None
@@ -171,7 +180,13 @@ def test_official_source_urls_do_not_auto_approve_the_85_rules() -> None:
     assert companies.operative_interval_from is None
     assert companies.operative_interval_status == "UNRESOLVED_RULE_SPECIFIC_INTERVAL"
     assert companies.source_text_sha256 is None
+<<<<<<< HEAD
     assert companies.source_capture_sha256 == "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89"
+=======
+    assert companies.source_capture_sha256 is not None
+    assert len(companies.source_capture_sha256) == 64
+    assert all(char in "0123456789abcdef" for char in companies.source_capture_sha256)
+>>>>>>> origin/main
     assert companies.source_capture_status == "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     assert companies.source_verified_by is None
     assert companies.legal_validation_status == "SOURCE_AUTHENTICATION_PENDING"
@@ -242,8 +257,11 @@ def test_every_rule_fact_input_matches_the_runtime_company_profile_type() -> Non
         for item in metadata.fact_inputs:
             annotation = profile_types[item.key]
             args = get_args(annotation) or (annotation,)
-            origins = {get_origin(arg) for arg in args} | {get_origin(annotation)}
-            if origins.intersection({list, dict, set, tuple}):
+            origins = {get_origin(arg) for arg in args}
+            container_origins = {list, dict, set, tuple}
+            # Prefer the outer annotation origin so List[DirectorChange] (and similar
+            # generic collections) classify as JSON before element-type checks.
+            if get_origin(annotation) in container_origins or origins.intersection(container_origins):
                 expected = "JSON"
             elif bool in args:
                 expected = "BOOLEAN"

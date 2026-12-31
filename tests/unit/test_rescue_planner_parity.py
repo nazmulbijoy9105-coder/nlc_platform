@@ -57,8 +57,8 @@ PARITY_CASES = [
     (["AGM-001"], Severity.RED),
     (["AGM-002"], Severity.RED),
     (["AUD-001"], Severity.RED),
-    (["TR-005"], Severity.RED),
-    (["AGM-001", "AUD-001", "TR-005"], Severity.BLACK),
+    (["AR-002"], Severity.RED),
+    (["AGM-001", "AUD-001", "AR-002"], Severity.BLACK),
 ]
 
 
@@ -88,6 +88,13 @@ def test_engine_and_canonical_produce_same_step_count(rule_ids, band):
 
 
 
-@pytest.mark.parametrize("rule_id", ["ESC-001", "ESC-002", "TAX-004", "BSEC-001", "LBR-001"])
+@pytest.mark.parametrize(
+    "rule_id",
+    [
+        "ESC-001", "ESC-002", "TAX-004", "BSEC-001", "LBR-001",
+        "AUD-002", "AUD-003", "AGM-005",
+        "TR-001", "TR-004", "TR-005", "TR-006",
+    ],
+)
 def test_out_of_scope_rule_never_enters_rjsc_rescue_plan(rule_id):
     assert _engine_steps([_flag(rule_id)], Severity.BLACK) == []

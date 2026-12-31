@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="" />
+    <meta name="author" content="" />
+    <title>Foreign Investment and Financing Portal</title>
+    <!-- Favicon-->
+    <link rel="icon" type="image/x-icon" href="assets/favicon-32x32.ico" />
+    <!-- Bootstrap icons-->
+    <!--link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="fontawesome/css/all.css" rel="stylesheet">
+
+    <!-- DataTables CSS -->
+    <!--link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+
+    <!-- Include Bootstrap JS -->
+    <!--script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Include DataTables JS -->
+    <!--script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+
+
+
+    <!-- Bootstrap icons-->
+    <link rel="stylesheet" href="css/bootstrap-icons.css">
+    <link href="fontawesome/css/all.css" rel="stylesheet">
+
+    <!-- DataTables CSS -->
+<link rel="stylesheet" href="css/dataTables.bootstrap5.min.css">
+
+    <!-- Include Bootstrap JS -->
+    <script src="js/bootstrap.bundle.min.js"></script>
+
+    <!-- Include DataTables JS -->
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- Core theme CSS (includes Bootstrap)-->
+    <link rel="stylesheet" href="css/owl.carousel.min.css">
+    <link rel="stylesheet" href="css/owl.theme.default.min.css">
+    <link href="css/vertical.news.slider.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet" />
+    <link href="css/custom.css" rel="stylesheet" />
+    <style>
+	
+	@media (max-width: 768px) {
+        table {
+            width: 100%;
+            overflow-x: auto;
+            display: block;
+        }
+    }
+    .ull {
+        list-style: none;
+        padding: 0;
+        margin-left: 20px;
+    }
+
+    .lii {
+        margin-bottom: 15px;
+        padding-left: 30px;
+        position: relative;
+        line-height: 1.4;
+        color: #6c757d;
+        /* font-size: large; */
+        /* font-weight: 600; */
+        text-align: justify;
+
+        /* Black text color */
+    }
+
+    .lii::before {
+        font-family: 'Font Awesome 5 Free';
+        content: "\ffed";
+        /* Check icon */
+        color: green;
+        margin-right: 10px;
+        position: absolute;
+        left: 0;
+    }
+
+    .ul2 {
+        list-style: none;
+        padding: 0;
+        padding-top: 10px;
+        margin-left: 20px;
+    }
+
+    .li2 {
+        margin-bottom: 15px;
+        padding-left: 30px;
+        position: relative;
+        line-height: 1.4;
+        /* color: #757575; */
+        /* font-size: large; */
+        /* font-weight: 600; */
+        text-align: justify;
+
+        color: #6c757d;
+    }
+
+    .li2::before {
+        font-family: 'Font Awesome 5 Free';
+        content: "\27A3";
+        /* Check icon */
+        color: green;
+        margin-right: 10px;
+        position: absolute;
+        left: 0;
+    }
+
+    .hr-title {
+        width: 10%;
+        text-align: center;
+        height: 5px;
+        opacity: 1;
+        background-color: green !important;
+        margin: 0 auto;
+
+    }
+
+    .main_content {
+        border: 1px solid #BFBFBF;
+
+        padding-left: 20px;
+        padding-right: 20px;
+        padding-top: 40px;
+        padding-bottom: 70px;
+        box-shadow: 10px 10px 5px #aaaaaa;
+        margin: 25px;
+    }
+
+    .fdiheading {
+        font-size: 20px;
+
+
+
+
+    }
+
+    .fdiheading2 {
+        font-size: 18px;
+
+
+
+    }
+
+
+
+    @media only screen and (min-width: 600px) {
+
+        /* For tablets: */
+        .main_content {
+            border: 1px solid #BFBFBF;
+            width: 85%;
+            padding-left: 30px;
+            padding-right: 60px;
+            padding-top: 40px;
+            padding-bottom: 70px;
+            box-shadow: 10px 10px 5px #aaaaaa;
+            margin: 25px;
+        }
+
+
+
+    }
+
+    @media only screen and (min-width: 768px) {
+
+        /* For desktop: */
+        .main_content {
+            border: 1px solid #BFBFBF;
+            width: 85%;
+            padding-left: 30px;
+            padding-right: 60px;
+            padding-top: 40px;
+            padding-bottom: 70px;
+            box-shadow: 10px 10px 5px #aaaaaa;
+            margin: 25px;
+        }
+
+
+
+    }
+
+    #example_wrapper .table thead th {
+        background-color: #16814F;
+        color: white;
+        text-align: center;
+
+    }
+	    #example1_wrapper .table thead th {
+        background-color: #16814F;
+        color: white;
+        text-align: center;
+
+    }
+    #example2_wrapper .table thead th {
+        background-color: #16814F;
+        color: white;
+        text-align: center;
+
+    }
+
+
+    .dataTables_wrapper td {
+        border: 1px solid rgb(202, 200, 200);
+        /* Adjust the border color as needed */
+        padding: 10px;
+        text-align: justify;
+        color: black;
+    }
+
+    div.dataTables_length select option:hover {
+        background-color: green !important;
+        color: white !important;
+    }
+
+    #example tr:nth-child(odd) {
+        background-color: #e6f2e6;
+    }
+
+    #example tr:nth-child(even) {
+        background-color: white;
+    }
+
+    #example tr:hover {
+        background-color: #ddd;
+    }
+	  #example1 tr:nth-child(odd) {
+        background-color: #e6f2e6;
+    }
+
+    #example1 tr:nth-child(even) {
+        background-color: white;
+    }
+
+    #example1 tr:hover {
+        background-color: #ddd;
+    }
+	
+    #example2 tr:nth-child(odd) {
+        background-color: #e6f2e6;
+    }
+
+    #example2 tr:nth-child(even) {
+        background-color: white;
+    }
+
+    #example2 tr:hover {
+        background-color: #ddd;
+    }
+
+    .pagination {
+        --bs-pagination-active-bg: rgb(20, 136, 82);
+        --bs-pagination-color: #4a4948;
+        --bs-pagination-active-border-color: rgb(20, 136, 82);
+
+        --bs-pagination-hover-color: rgb(20, 136, 82);
+
+        --bs-pagination-focus-color: rgb(20, 136, 82);
+
+    }
+    </style>
+</head>
+
+<body class="d-flex flex-column h-100 bg-lgrn">
+    <main class="flex-shrink-0">
+        <!-- Navigation-->
+        <nav class="navbar navbar-expand-xl bg-light flex-column pt-2" id="topbar">
+            <div class="container">
+                <div class="col-lg-3 d-flex flex-row ps-5">
+                    <a class="navbar-brand" href="index.php">
+                        <img src="img/bbmono.gif" alt="Logo" height="65" class="d-inline-block align-top">
+                    </a>
+                    <div class="d-flex flex-column mt-2">
+                        <a class="navbar-brand fs-5 fw-bold text-success" href="index.php">Bangladesh Bank</a>
+                        <span class="text-success fst-italic fs-6">Central Bank of Bangladesh</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-9 navbar-brand fs-5 me-5 px-5">
+                    <p class="fs-4 fw-bold pt-3 text-success fst-italic">Foreign Investment and Financing Portal</p>
+                </div>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
+
+            <div class="container">
+                <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link" href="aboutus.php">About</a></li>
+                        <li class="nav-item"><a class="nav-link" href="circulars.php">Circulars</a></li>
+                        <li class="nav-item"><a class="nav-link" href="guidelines.php">Laws and Regulations</a></li>
+                        <li class="nav-item"><a class="nav-link" href="faq.php">FAQ</a></li>
+                        <li class="nav-item"><a class="nav-link" href="helpdesk.php">Help Desk</a></li>
+                        <li class="nav-item"><a class="nav-link" href="contact.php">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Header-->
+
+
+
+
+   <!-- </main> -->	</main>
+
+    <div class="container pt-2">
+        <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='currentColor'/%3E%3C/svg%3E&#34;);"
+            aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item fw-bold"><a href="index.php">Home</a></li>
+                <li class="breadcrumb-item active fw-bold" aria-current="page">FDI</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- About section one-->
+    <section class="py-2 bg-light" id="scroll-target">
+        <div class="d-flex flex-column align-items-center">
+            <div class="main_content">
+                <h3 class="fw-bolder pb-2 pt-2 text-center">Foreign Direct Investment (FDI)
+                </h3>
+                <hr class="hr-title">
+                <br>
+                <br>
+                <span class="fdiheading"><strong>
+                        Legal Protection of Foreign Investment
+                    </strong></span>
+                <br>
+                <br>
+                <div class="description">
+                    <ul class="ull">
+                        <li class="lii">The Foreign Private Investment (Promotion & Protection) Act, 1980 ensures legal
+                            protection to foreign investment in
+                            Bangladesh against nationalization and expropriation.</li>
+                        <li class="lii">It guarantees non-discriminatory treatment between foreign and local investment.
+                        </li>
+
+                        <li class="lii">It guarantees repatriation of capital and return from it and the residual amount
+                            in the event of liquidation of
+                            industrial undertaking having such investment.</li>
+                        <li class="lii">It also guarantees repatriation of compensation in the event of losses of
+                            foreign investment owing to civil commotion,
+                            insurrection, riot etc.</li>
+
+                    </ul>
+                </div>
+
+
+                <br>
+
+                <span class="fdiheading"><strong>
+                        FDI through Setting up a Company
+                    </strong></span>
+                <br>
+                <br>
+                <div class="description">
+                    <ul class="ull">
+                        <li class="lii">Foreign investors can open Temporary Non-Resident Taka Account (NRTA) with an
+                            Authorized Dealer (AD) in the name of
+                            their proposed venture in Bangladesh.</li>
+                        <li class="lii">Temporary NRTA helps park foreign equity and make necessary preliminary
+                            expenditures before incorporation of the company.
+                        </li>
+
+                        <li class="lii">No prior permission of Bangladesh Bank (BB) is required.</li>
+                        <li class="lii">In case of non-formation of the proposed venture, the balance of that account
+                            are freely remittable abroad.</li>
+
+                    </ul>
+                </div>
+
+                <br>
+
+                <span class="fdiheading"><strong>
+                        FDI in an Existing Company (Issuance of Shares)
+                    </strong></span>
+                <br>
+                <br>
+                <div class="description">
+                    <ul class="ull">
+                        <li class="lii">Foreign investor can purchase shares against remittance received from abroad
+                            through
+                            formal banking channel and imported
+                            capital machinery in which payment is settled abroad by the investor.</li>
+                        <li class="lii">No prior permission of Bangladesh Bank (BB) is needed for issue of shares
+                            against
+                            foreign investment in Bangladesh.
+                            Before issuance of shares, remittance must be received and capital machinery must be cleared
+                            from the Bangladesh Customs.
+                        </li>
+
+                        <li class="lii">Encashment of foreign equity isn't mandatory if the share issuing companies are
+                            located in Bangladesh Export Processing
+                            Zones (BEPZ), Bangladesh Economic Zones (BEZ) and Bangladesh Hi-Tech Park (BHTP) areas. In
+                            addition, foreign equity
+                            (inward remittance) received by companies other than those specialized zones may be kept by
+                            opening foreign currency
+                            account (FCA) in the name of investee companies for a period of one year and balances can be
+                            used for meeting overseas
+                            capital expenditures.</li>
+                        <li class="lii">After issuance of shares in favor of non-resident investor and completing
+                            necessary
+                            formalities with the Registrar of
+                            Joint Companies and Firms (RJSC&F), Foreign Exchange Investment Department (FEID), BB must
+                            be
+                            informed through the
+                            concerned AD within 14 (fourteen) days [Guidelines for Foreign Exchange Transactions
+                            (GFET)-2018, Chapter-9, Para-2(A)].</li>
+
+                    </ul>
+                </div>
+
+                <br>
+
+                <span class="fdiheading"><strong>
+                        Transfer of Shares and Sale Proceeds
+                    </strong></span>
+                <br>
+                <br>
+                <span class="fdiheading2"><strong>
+                        (i) Resident to Non-resident:
+                    </strong></span>
+                <br>
+                <br>
+                <div class="description">
+                    <ul class="ull">
+                        <li class="lii">Prior permission of BB is not required for transfer of shares.</li>
+                        <li class="lii">Transfer is subject to share fair value of the target company.
+                        </li>
+
+                        <li class="lii">Valuation report (issued by a Merchant Banker licensed by Bangladesh Securities
+                            and Exchange Commission (BSEC) or a
+                            Chartered Accountant listed by BB and/or BSEC) is mandatory if deal value exceeds Tk. 1
+                            (one) million.</li>
+                        <li class="lii">Sale proceeds of shares must be credited to the bank account of the seller
+                            (resident) from abroad before transfer.</li>
+                        <li class="lii">Intimation to be made to FEID, BB within 14 (fourteen) days of such transfer
+                            through the concerned AD [GFET-2018,
+                            Chapter-9, Para-2(B)].</li>
+                    </ul>
+                </div>
+
+
+                <br>
+
+                <span class="fdiheading2"><strong>
+                        (ii) Non-resident to Non-resident:
+                    </strong></span>
+                <br>
+                <br>
+                <div class="description">
+                    <ul class="ull">
+                        <li class="lii">Prior permission of the BB is not required for transfer of shares.</li>
+                        <li class="lii">Transfer is subject to share fair value of the target company.
+                        </li>
+
+                        <li class="lii">Valuation report (issued by eligible valuer) is mandatory if deal value exceeds
+                            Tk. 1 (one) million.</li>
+                        <li class="lii">Intimation to be made to FEID, BB within 14 (fourteen) days of such transfer
+                            through the concerned AD [GFET-2018,
+                            Chapter-9, Para-2(B)].</li>
+
+                    </ul>
+                </div>
+                <br>
+                <span class="fdiheading2"><strong>
+                        (iii) Non-resident to Resident:
+                    </strong></span>
+                <br>
+                <br>
+                <div class="description">
+                    <ul class="ull">
+                        <li class="lii">Fair value of shares is repatriable without prior permission or with permission
+                            (selective cases) of BB.</li>
+                        <li class="lii">BB accepts fair value of the shares based on appropriate combination of three
+                            valuation approaches (viz. net asset value
+                            approach, market value approach and discounted cash flow approach) or on any of the suitable
+                            approaches depending on the
+                            nature of the company.
+                        </li>
+
+                        <li class="lii">No prior permission is required for transfer and repatriation of share sale
+                            proceeds abroad if-
+
+                            <ol type="a">
+                                <li>transfer/deal value per share doesn't exceed Net Asset Value (NAV) per share and
+                                    fulfill some other conditions (such as
+                                    no revaluation reserve, intangible assets, expenses/loss shown as asset etc.); no
+                                    amount limit, no valuation report.</li>
+                                <li>transfer value up to Tk. 10 (ten) million without valuation report.</li>
+                                <li>transfer value up to Tk. 100 (hundred) million with valuation report by eligible
+                                    valuer.</li>
+                            </ol>
+                        </li>
+
+                        <li class="lii">Otherwise, prior approval is required and necessary documents to be submitted
+                            with application through the concerned AD.</li>
+                        <li class="lii">Intimations related to shares acquired (through issuance or transfer) by
+                            non-resident must be completed as per
+                            GFET-2018, Chapter-9, Para-2(A) and Para-2(B).</li>
+                    </ul>
+                </div>
+                <br>
+                <span class="fdiheading"><strong>
+                        Remittance of Dividend
+                    </strong></span>
+                <br>
+                <br>
+                <div class="description">
+                    <ul class="ull">
+                        <li class="lii">No prior approval of BB is required for remitting cash dividend (net of tax) to
+                            non-resident shareholders.</li>
+                        <li class="lii">No post facto reporting of such remittance to BB.
+                        </li>
+
+                        <li class="lii">Dividend amount can be used for reinvestment in Bangladesh (i.e., further
+                            issuance of shares).</li>
+                        <li class="lii">Dividend amount can be credited to Foreign Currency Account (FCA) of
+                            non-resident shareholder maintained in any local
+                            bank.</li>
+                        <li class="lii">Encashment of money held in that FCA will be treated as inward remittances and
+                            may be used for FDI and other bonafide
+                            local disbursements.</li>
+                        <li class="lii">Dividend files are to be kept for eventual inspections by BB or other regulatory
+                            agencies.</li>
+
+                    </ul>
+                </div>
+
+                <br>
+                <span class="fdiheading"><strong>
+                        Residual Claims in Liquidation (Winding up)
+                    </strong></span>
+                <br>
+                <br>
+                <div class="description">
+                    <ul class="ull">
+                        <li class="lii">Upon liquidation of a company, money payable to non-resident shareholder after
+                            meeting all liabilities and expenses is
+                            repatriable abroad with prior permission of FEID, BB.</li>
+                        <li class="lii">Winding up a company may be happened voluntarily, by the Honorable Court and
+                            subject to supervision of the Court.
+                        </li>
+
+                        <li class="lii">Necessary documents to be submitted with application through an AD.</li>
+
+
+                    </ul>
+                </div>
+            </div>
+
+
+
+        </div>
+        <br>
+        <br>
+    </section>
+
+
+
+
+
+
+
+
+
+
+    <!-- Footer -->
+    <footer class="bg-success text-light py-4 border-top border-2">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6 text-center border-end">
+                <h4> Contact</h4>
+                <ul class="list-unstyled">
+                    <li>Foreign Exchange Investment Department</li>
+                    <li>Phone: +880-255665001-6/22401</li>
+                    <li>Bangladesh Bank, Motijheel, Dhaka</li>
+                    <li>Email: fdi.helpdesk@bb.org.bd</li>
+
+                </ul>
+
+            </div>
+           <div class="col-md-6 text-center text-white">
+          <h4>Quick Links</h4>
+          <ul class="list-unstyled">
+            <li><a href="https://www.bb.org.bd/">Bangladesh Bank</a></li>
+            <li>Investment Promotion Agencies (IPAs): <a href="https://bida.gov.bd/">BIDA</a> | <a
+                href="https://www.bepza.gov.bd/"> BEPZA</a> | <a href="https://beza.gov.bd/">BEZA</a> | <a
+                href="https://bhtpa.gov.bd/">BHTPA</a></li>
+            <li><a href="https://sec.gov.bd/home">Bangladesh Securities and Exchange Commission (BSEC)</a></li>
+            <li><a href="https://roc.gov.bd/">Registrar of Joint Stock Companies and Firms</a></li>
+
+            <li><a href="https://nbr.gov.bd/">National Board of Revenue, Bangladesh</a></li>
+            <li><a href="https://ficci.org.bd/">The Foreign Investors' Chamber of Commerce & Industry (FICCI)</a></li>
+
+            <!-- <li><a href="https://mof.gov.bd">Ministry of Finance, Bangladesh</a></li> -->
+          </ul>
+        </div>
+        </div>
+    </div>
+</footer>
+<!-- Footer-->
+<!-- <footer class="bg-dark py-4 mt-auto">
+            <div class="container px-5">
+                <div class="row align-items-center justify-content-between flex-column flex-sm-row">
+                    <div class="col-auto"><div class="small m-0 text-white">Copyright &copy; Your Website 2023</div></div>
+                    <div class="col-auto">
+                        <a class="link-light small" href="#!">Privacy</a>
+                        <span class="text-white mx-1">&middot;</span>
+                        <a class="link-light small" href="#!">Terms</a>
+                        <span class="text-white mx-1">&middot;</span>
+                        <a class="link-light small" href="#!">Contact</a>
+                    </div>
+                </div>
+            </div>
+        </footer> -->
+<!-- Bootstrap core JS-->
+<script src="js/bootstrap5.2.3.bundle.min.js"></script>
+<!-- Core theme JS-->
+
+<script src="js/jquery.min.js"></script>
+<script src="js/owl.carousel.min.js"></script>
+<script src="js/jquery.ticker.min.js"></script>
+<script src="js/scripts.js"></script>
+<script>
+$('.ticker').ticker();
+</script>
+<script>
+$(document).ready(function() {
+    $('.owl-carousel').owlCarousel({
+        items: 4,
+        autoplay: true,
+        autoplayTimeout: 3000,
+        loop: true,
+        nav: true,
+        navText: ['<i class="fa fa-chevron-left"></i>', '<i class="fa fa-chevron-right"></i>'],
+        responsive: {
+            0: {
+                items: 2
+            },
+            768: {
+                items: 4
+            }
+        }
+    });
+});
+</script>
+
+<!-- for investment card scroller -->
+<script>
+$(document).ready(function() {
+
+    $('.card').delay(1800).queue(function(next) {
+        $(this).removeClass('hover');
+        $('a.hover').removeClass('hover');
+        next();
+    });
+});
+</script>
+<script>
+$(document).ready(function() {
+    const pageUpBtn = $("#pageUpBtn");
+
+    $(window).scroll(function() {
+        if ($(this).scrollTop() > 300) { // Show the button after scrolling down 300px
+            pageUpBtn.fadeIn();
+        } else {
+            pageUpBtn.fadeOut();
+        }
+    });
+
+    // Scroll to top when the button is clicked
+    pageUpBtn.click(function(event) {
+        event.preventDefault();
+        $("html, body").animate({
+            scrollTop: 0
+        }, "slow");
+    });
+});
+</script>
+    </body>
+
+</html>

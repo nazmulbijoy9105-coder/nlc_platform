@@ -141,18 +141,68 @@ async def test_legacy_evaluation_insert_is_rejected_and_locked_runtime_insert_is
         )
 
     # This is the old-binary path: no snapshot-lock function was called.
+<<<<<<< HEAD
     with pytest.raises(DBAPIError):
+=======
+    with pytest.raises(DBAPIError, match="database-verified locked legal-proposition snapshot"):
+>>>>>>> origin/main
         async with db.begin_nested():
             await insert_evaluation_run()
 
     # A caller can set arbitrary custom GUC values. The database must reject
+<<<<<<< HEAD
     # a spoofed marker unless the SECURITY DEFINER snapshot function also holds
     # every required relation lock in this transaction.
+=======
+    # a spoofed marker and manually acquired global/per-rule advisory and relation
+    # locks still fail unless the protected helper registered this transaction.
+>>>>>>> origin/main
     with pytest.raises(DBAPIError):
         async with db.begin_nested():
             await db.execute(
                 text("SET LOCAL app.nlc_legal_proposition_runtime = '0145'")
             )
+<<<<<<< HEAD
+=======
+            await db.execute(text("SELECT pg_advisory_xact_lock_shared(918273645)"))
+            rule_ids = (
+                await db.execute(
+                    text("SELECT rule_id FROM public.legal_rules ORDER BY rule_id")
+                )
+            ).scalars().all()
+            for rule_id in rule_ids:
+                await db.execute(
+                    text("SELECT pg_advisory_xact_lock_shared(hashtextextended(:rule_id, 0))"),
+                    {"rule_id": rule_id},
+                )
+            await db.execute(
+                text(
+                    "LOCK TABLE public.legal_proposition_versions, "
+                    "public.legal_reviewer_qualification_registry, "
+                    "public.legal_sources, public.legal_source_authentications "
+                    "IN SHARE MODE"
+                )
+            )
+            await insert_evaluation_run()
+
+    # A privileged or compromised caller can also obtain the relation locks
+    # directly. Those locks plus a caller-controlled GUC are not the global
+    # runtime barrier: the advisory lock must independently be held.
+    with pytest.raises(DBAPIError):
+        async with db.begin_nested():
+            await db.execute(
+                text("SET LOCAL app.nlc_legal_proposition_runtime = '0145'")
+            )
+            await db.execute(
+                text("SELECT pg_advisory_xact_lock_shared(918273645)")
+            )
+            await db.execute(text(
+                "LOCK TABLE public.legal_proposition_versions, "
+                "public.legal_reviewer_qualification_registry, "
+                "public.legal_sources, "
+                "public.legal_source_authentications IN SHARE MODE"
+            ))
+>>>>>>> origin/main
             await insert_evaluation_run()
 
     # This is the upgraded path: the database lock function sets the marker
@@ -182,3 +232,77 @@ async def test_source_authentication_registry_is_forced_rls_and_append_only(db):
     assert row["relrowsecurity"] is True
     assert row["relforcerowsecurity"] is True
     assert row["append_only"] is True
+<<<<<<< HEAD
+=======
+
+@pytest.mark.asyncio
+async def test_rescue_tables_require_database_runtime_fence(db, db_company):
+    expected = {
+        "rescue_plans": "rescue_plans_require_runtime_fence",
+        "rescue_steps": "rescue_steps_require_runtime_fence",
+    }
+    for table, trigger in expected.items():
+        present = await db.scalar(
+            text(
+                "SELECT EXISTS (SELECT 1 FROM pg_trigger t "
+                "JOIN pg_class c ON c.oid = t.tgrelid "
+                "JOIN pg_namespace n ON n.oid = c.relnamespace "
+                "WHERE n.nspname = 'public' AND c.relname = :table "
+                "AND t.tgname = :trigger AND NOT t.tgisinternal)"
+            ),
+            {"table": table, "trigger": trigger},
+        )
+        assert present is True
+
+    # A caller-controlled marker is not authorization. A direct SQL write
+    # without the transaction-held advisory lock must be rejected.
+    await db.execute(
+        text("SELECT set_config('app.nlc_rescue_runtime', '0145', true)")
+    )
+    with pytest.raises(DBAPIError):
+        async with db.begin_nested():
+            await db.execute(
+                text(
+                    "INSERT INTO public.rescue_plans "
+                    "(company_id, plan_name, revenue_tier, initial_risk_band, "
+                    "workflow_mode, source_rule_ids, years_in_default, is_active, "
+                    "total_steps, completed_steps, blocked_steps, completion_percentage) "
+                    "VALUES (:company_id, 'fence regression', 'CORPORATE_RESCUE', "
+                    "'NOT_EVALUATED', 'STATUTORY_ACTION_AUTHORIZED', "
+                    "'[]'::jsonb, 0, false, 0, 0, 0, 0)"
+                ),
+                {"company_id": db_company.id},
+            )
+
+
+@pytest.mark.asyncio
+async def test_legal_authority_revocation_triggers_global_score_invalidation(db):
+    expected = {
+        "legal_proposition_versions",
+        "legal_sources",
+        "legal_reviewer_qualification_registry",
+        "legal_source_authentications",
+    }
+    rows = await db.execute(
+        text(
+            "SELECT c.relname, t.tgname "
+            "FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid "
+            "JOIN pg_namespace n ON n.oid = c.relnamespace "
+            "WHERE n.nspname = 'public' AND NOT t.tgisinternal "
+            "AND t.tgname = c.relname || '_invalidate_company_scores'"
+        )
+    )
+    installed = {row[0] for row in rows.all()}
+    assert installed == expected
+
+    function_definition = await db.scalar(
+        text(
+            "SELECT pg_get_functiondef(p.oid) FROM pg_proc p "
+            "JOIN pg_namespace n ON n.oid = p.pronamespace "
+            "WHERE n.nspname = 'public' "
+            "AND p.proname = 'nlc_invalidate_scores_after_legal_authority_change'"
+        )
+    )
+    assert "UPDATE public.companies" in function_definition
+    assert "SET updated_at = clock_timestamp()" in function_definition
+>>>>>>> origin/main
