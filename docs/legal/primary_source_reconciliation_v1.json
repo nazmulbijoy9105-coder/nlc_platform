@@ -85,11 +85,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -226,11 +232,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -359,11 +371,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -502,11 +520,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -703,11 +727,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -1072,11 +1102,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -1337,11 +1373,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -1591,11 +1633,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -1986,11 +2034,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -2126,11 +2180,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -2218,11 +2278,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -2353,11 +2419,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -2462,11 +2534,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -2571,11 +2649,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -2696,11 +2780,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -2815,11 +2905,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -2986,11 +3082,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -3155,11 +3257,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -3272,11 +3380,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -3380,11 +3494,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "COMPANY_CASE_SPECIFIC"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Banking/financial-regulator obligations outside RJSC assessment scope.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -3462,11 +3582,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "COMPANY_CASE_SPECIFIC"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Banking/financial-regulator obligations outside RJSC assessment scope.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -3544,11 +3670,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "COMPANY_CASE_SPECIFIC"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Banking/financial-regulator obligations outside RJSC assessment scope.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -3659,11 +3791,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -3800,11 +3938,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -3941,11 +4085,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -4054,7 +4204,13 @@
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "OUT_OF_SCOPE",
+        "scope_rationale": "BSEC listing/securities/corporate-governance obligations, not RJSC assessment scope.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -4163,7 +4319,13 @@
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "OUT_OF_SCOPE",
+        "scope_rationale": "BSEC listing/securities/corporate-governance obligations, not RJSC assessment scope.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -4272,7 +4434,13 @@
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "OUT_OF_SCOPE",
+        "scope_rationale": "BSEC listing/securities/corporate-governance obligations, not RJSC assessment scope.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -4381,7 +4549,13 @@
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "OUT_OF_SCOPE",
+        "scope_rationale": "BSEC listing/securities/corporate-governance obligations, not RJSC assessment scope.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -4538,11 +4712,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -4804,11 +4984,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -5076,11 +5262,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -5243,11 +5435,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -5428,11 +5626,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -5710,11 +5914,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -5965,11 +6175,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -6125,11 +6341,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -6338,11 +6560,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -6554,11 +6782,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -6896,11 +7130,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -7114,11 +7354,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -7196,11 +7442,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -7327,11 +7579,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -7676,11 +7934,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -7809,11 +8073,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -7976,11 +8246,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Internal escalation/control signal, not an independent RJSC statutory duty.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -8180,11 +8456,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Internal escalation/control signal, not an independent RJSC statutory duty.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -8369,11 +8651,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Internal escalation/control signal, not an independent RJSC statutory duty.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -8529,11 +8817,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "COMPANY_CASE_SPECIFIC"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Internal escalation/control signal, not an independent RJSC statutory duty.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -8611,11 +8905,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "COMPANY_CASE_SPECIFIC"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Internal escalation/control signal, not an independent RJSC statutory duty.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -8697,7 +8997,13 @@
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "OUT_OF_SCOPE",
+        "scope_rationale": "Foreign-exchange obligations administered by Bangladesh Bank/AD banks, not RJSC.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -8811,11 +9117,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -9040,11 +9352,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -9234,11 +9552,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -9369,11 +9693,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "OUT_OF_RJSC_SCOPE",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Foreign-exchange/remittance and AD-bank evidence; not an RJSC-administered filing or registry obligation.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -9478,11 +9808,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "OUT_OF_RJSC_SCOPE",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "BIDA investment/work-permit screening; not an RJSC-administered filing or registry obligation.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -9633,11 +9969,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "PUBLIC_LIMITED_ONLY_IF_PROSPECTUS"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -9911,7 +10253,13 @@
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "OUT_OF_SCOPE",
+        "scope_rationale": "Labour licensing/establishment obligations administered outside RJSC.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -10263,7 +10611,13 @@
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "OUT_OF_SCOPE",
+        "scope_rationale": "Labour licensing/establishment obligations administered outside RJSC.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -10605,7 +10959,13 @@
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "OUT_OF_SCOPE",
+        "scope_rationale": "Labour licensing/establishment obligations administered outside RJSC.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -10708,11 +11068,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -10842,11 +11208,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -11001,11 +11373,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -11184,11 +11562,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -11386,11 +11770,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -11529,11 +11919,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "COMPANY_WITH_SHARE_CAPITAL"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -11646,11 +12042,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "COMPANY_WITH_SHARE_CAPITAL"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -11763,11 +12165,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "COMPANY_WITH_SHARE_CAPITAL"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -11905,11 +12313,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -12073,11 +12487,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -12233,11 +12653,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "IN_SCOPE_RJSC",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "IN_SCOPE_RJSC",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -12372,7 +12798,13 @@
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "OUT_OF_SCOPE",
+        "scope_rationale": "Tax/VAT obligations administered outside RJSC.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -12497,7 +12929,13 @@
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "OUT_OF_SCOPE",
+        "scope_rationale": "Tax/VAT obligations administered outside RJSC.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -12606,7 +13044,13 @@
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "OUT_OF_SCOPE",
+        "scope_rationale": "Tax/VAT obligations administered outside RJSC.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -12717,7 +13161,13 @@
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "OUT_OF_SCOPE",
+        "scope_rationale": "Tax/VAT obligations administered outside RJSC.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -12877,7 +13327,13 @@
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "OUT_OF_SCOPE",
+        "scope_rationale": "Local-authority trade licensing, not an RJSC filing or registry obligation.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -12959,7 +13415,13 @@
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "OUT_OF_SCOPE",
+        "scope_rationale": "Local-authority trade licensing, not an RJSC filing or registry obligation.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -13073,11 +13535,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -13263,11 +13731,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "OUT_OF_RJSC_SCOPE",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -13484,11 +13958,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -13656,11 +14136,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -13878,11 +14364,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -14073,11 +14565,17 @@
         "status": "UNRESOLVED_NO_RULE_SPECIFIC_EFFECTIVE_INTERVAL"
       },
       "company_type_applicability": {
-        "product_scope_disposition": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+        "product_scope_disposition": "PARTIAL_CONDITIONAL",
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "PARTIAL",
+        "scope_rationale": "Companies Act corporate constitution, governance, accounts, audit, annual-return, capital, director, member, share, charge, registered-office, statutory-register or RJSC filing/record obligation. Rule-specific legal applicability and statutory validity remain separate review gates.",
+        "scope_boundary": "COMPANIES_ACT_RJSC_FACING_OR_REQUIRED_CORPORATE_RECORD",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -14186,7 +14684,13 @@
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "OUT_OF_SCOPE",
+        "scope_rationale": "Tax/VAT obligations administered outside RJSC.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -14295,7 +14799,13 @@
         "candidate_company_types": [
           "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
         ],
-        "status": "PRODUCT_SCOPE_SCREEN_ONLY_NOT_LEGAL_APPLICABILITY_APPROVAL"
+        "status": "SCOPE_CLASS_IMPORTED_NOT_LEGAL_APPLICABILITY_APPROVAL",
+        "scope_registry_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+        "scope_class": "OUT_OF_SCOPE",
+        "scope_rationale": "Tax/VAT obligations administered outside RJSC.",
+        "scope_boundary": "NON_RJSC_EXTERNAL_REGULATORY",
+        "scope_review_status": "PENDING_INDEPENDENT_LEGAL_REVIEW",
+        "scope_review_evidence": null
       },
       "fact_evidence_protocols": [
         {
@@ -14847,5 +15357,17 @@
     "protocol_status": "PROTOCOLS_DEFINED_FOR_ALL_CANDIDATE_FACTS; SOURCE_AND_ISSUER_AUTHENTICATION_PENDING",
     "verified_fact_evidence_mappings": 0,
     "note": "Each candidate fact has one or more candidate evidence links plus an evidence type, expected issuer class, collection procedure and verification standard. No client-specific evidence or issuer authenticity is implied."
+  },
+  "scope_reconciliation": {
+    "source_registry": "canonical_architecture/rjsc_scope_registry_v1.json",
+    "scope_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
+    "expected_rule_count": 85,
+    "counts": {
+      "IN_SCOPE_RJSC": 28,
+      "PARTIAL": 41,
+      "OUT_OF_SCOPE": 16
+    },
+    "legal_applicability_verified": false,
+    "note": "Scope classes are imported from the existing product boundary registry. PARTIAL is conditional, not blanket applicability. OUT_OF_SCOPE is a product-boundary disposition, not a finding that the company has no duties under the external law."
   }
 }
