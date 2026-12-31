@@ -16159,8 +16159,8 @@
       "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
     },
     {
-      "source_id": "SRC-https://www.bida.gov.bd/storage/app/media/pdf/Guideline2023.pdf",
-      "title": "BIDA updated Procedure 2023 (29-May-2023, Memo No. 03.219.344.00.00.1142.2019-849)",
+      "source_id": "BD_BIDA_GUIDELINE_2023",
+      "title": "BIDA Guidelines 2023 for foreign commercial offices and work permits",
       "source_type": "OFFICIAL_AMENDMENT_CANDIDATE",
       "url": "https://www.bida.gov.bd/storage/app/media/pdf/Guideline2023.pdf",
       "capture_date": "2027-01-01",
