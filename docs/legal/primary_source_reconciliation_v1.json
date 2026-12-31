@@ -14503,6 +14503,123 @@
       "capture_date": "2027-01-01",
       "sha256": null,
       "capture_status": "OFFICIAL_RJSC_ONLINE_FORM_LOCATED_NOT_BYTE_HASHED"
+    },
+    {
+      "source_id": "RJSC_FORM_I",
+      "title": "Form I — Declaration on Registration of Company",
+      "source_type": "OFFICIAL_RJSC_FORM_OR_GUIDANCE",
+      "url": "https://roc.gov.bd/sites/default/files/files/roc.portal.gov.bd/forms/6ad39f2f_1cd0_4910_acce_7f477f3def68/RJSC%20%20Form-I%20%284%29.pdf",
+      "capture_date": "2027-01-01",
+      "sha256": null,
+      "capture_status": "LOCATOR_FOUND_BYTES_PENDING"
+    },
+    {
+      "source_id": "RJSC_FORM_IX",
+      "title": "Form IX — Consent of Director to Act",
+      "source_type": "OFFICIAL_RJSC_FORM_OR_GUIDANCE",
+      "url": "https://roc.gov.bd/sites/default/files/files/roc.portal.gov.bd/forms/6ad39f2f_1cd0_4910_acce_7f477f3def68/FORM%20IX%20%282%29.pdf",
+      "capture_date": "2027-01-01",
+      "sha256": null,
+      "capture_status": "LOCATOR_FOUND_BYTES_PENDING"
+    },
+    {
+      "source_id": "RJSC_FORM_X",
+      "title": "Form X — List of Persons Consenting to be Directors",
+      "source_type": "OFFICIAL_RJSC_FORM_OR_GUIDANCE",
+      "url": "https://roc.gov.bd/sites/default/files/files/roc.portal.gov.bd/forms/6ad39f2f_1cd0_4910_acce_7f477f3def68/FORM%20X%20%281%29.pdf",
+      "capture_date": "2027-01-01",
+      "sha256": null,
+      "capture_status": "LOCATOR_FOUND_BYTES_PENDING"
+    },
+    {
+      "source_id": "RJSC_FORM_XII",
+      "title": "Form XII — Particulars of Directors, Manager and Managing Agents",
+      "source_type": "OFFICIAL_RJSC_FORM_OR_GUIDANCE",
+      "url": "https://roc.gov.bd/sites/default/files/files/roc.portal.gov.bd/forms/6ad39f2f_1cd0_4910_acce_7f477f3def68/FORM%20XII%20%283%29.pdf",
+      "capture_date": "2027-01-01",
+      "sha256": null,
+      "capture_status": "LOCATOR_FOUND_BYTES_PENDING"
+    },
+    {
+      "source_id": "RJSC_FORM_VI",
+      "title": "Form VI — Notice of Situation of Registered Office or Change",
+      "source_type": "OFFICIAL_RJSC_FORM_OR_GUIDANCE",
+      "url": "https://app.roc.gov.bd/Guidlines/Download/Form%20VI.htm",
+      "capture_date": "2027-01-01",
+      "sha256": null,
+      "capture_status": "LOCATOR_FOUND_BYTES_PENDING"
+    },
+    {
+      "source_id": "RJSC_FORM_XVIII",
+      "title": "Form XVIII — Particulars of Mortgages or Charges",
+      "source_type": "OFFICIAL_RJSC_FORM_OR_GUIDANCE",
+      "url": "https://app1.roc.gov.bd/Guidlines/Download/rf_form_xviii.html",
+      "capture_date": "2027-01-01",
+      "sha256": null,
+      "capture_status": "LOCATOR_FOUND_BYTES_PENDING"
+    },
+    {
+      "source_id": "RJSC_FORM_XIX",
+      "title": "Form XIX — Particulars of Modification of Mortgage or Charge",
+      "source_type": "OFFICIAL_RJSC_FORM_OR_GUIDANCE",
+      "url": "https://app1.roc.gov.bd/Guidlines/Download/rf_form_xix.html",
+      "capture_date": "2027-01-01",
+      "sha256": null,
+      "capture_status": "LOCATOR_FOUND_BYTES_PENDING"
+    },
+    {
+      "source_id": "RJSC_FORM_XXVIII",
+      "title": "Form XXVIII — Memorandum of Satisfaction of Mortgage Charge",
+      "source_type": "OFFICIAL_RJSC_FORM_OR_GUIDANCE",
+      "url": "https://app.roc.gov.bd/Guidlines/Download/rf_form_xxviii.html",
+      "capture_date": "2027-01-01",
+      "sha256": null,
+      "capture_status": "LOCATOR_FOUND_BYTES_PENDING"
+    },
+    {
+      "source_id": "RJSC_FORM_XV_ONLINE",
+      "title": "Form XV — Return of Allotment online form",
+      "source_type": "OFFICIAL_RJSC_FORM_OR_GUIDANCE",
+      "url": "https://app1.roc.gov.bd/psp/rf_form_xv_inp",
+      "capture_date": "2027-01-01",
+      "sha256": null,
+      "capture_status": "LOCATOR_FOUND_BYTES_PENDING"
+    },
+    {
+      "source_id": "RJSC_SCHEDULE_X",
+      "title": "Schedule X — Annual return form",
+      "source_type": "OFFICIAL_RJSC_FORM_OR_GUIDANCE",
+      "url": "https://roc.gov.bd/sites/default/files/files/roc.portal.gov.bd/forms/6ad39f2f_1cd0_4910_acce_7f477f3def68/RJSC_Schedule%20X.pdf",
+      "capture_date": "2027-01-01",
+      "sha256": null,
+      "capture_status": "LOCATOR_FOUND_BYTES_PENDING"
+    },
+    {
+      "source_id": "RJSC_EBRS_FAQ",
+      "title": "RJSC eBRS official FAQs",
+      "source_type": "OFFICIAL_RJSC_FORM_OR_GUIDANCE",
+      "url": "https://ebrs.roc.gov.bd/public/faqs",
+      "capture_date": "2027-01-01",
+      "sha256": null,
+      "capture_status": "LOCATOR_FOUND_BYTES_PENDING"
+    },
+    {
+      "source_id": "RJSC_EBRS_DOWNLOADS",
+      "title": "RJSC eBRS official forms and downloads catalogue",
+      "source_type": "OFFICIAL_RJSC_FORM_OR_GUIDANCE",
+      "url": "https://ebrs.roc.gov.bd/public/downloads",
+      "capture_date": "2027-01-01",
+      "sha256": null,
+      "capture_status": "LOCATOR_FOUND_BYTES_PENDING"
+    },
+    {
+      "source_id": "RJSC_OLDER_FEE_BRIEF",
+      "title": "RJSC older business-process fee guidance",
+      "source_type": "OFFICIAL_RJSC_FORM_OR_GUIDANCE",
+      "url": "https://app1.roc.gov.bd/psp/RJSC_Fees",
+      "capture_date": "2027-01-01",
+      "sha256": null,
+      "capture_status": "LOCATOR_FOUND_BYTES_PENDING"
     }
   ],
   "provision_extracts": [

@@ -31,6 +31,9 @@ ALLOWED_HOSTS = {
     "bb.org.bd", "www.bb.org.bd", "bangladesh-bank.org",
     "www.bangladesh-bank.org", "nbr.gov.bd", "www.nbr.gov.bd",
     "bida.gov.bd", "www.bida.gov.bd", "scs.ssd.gov.bd",
+    "roc.gov.bd", "www.roc.gov.bd", "app.roc.gov.bd", "app1.roc.gov.bd",
+    "ebrs.roc.gov.bd", "rjsc.gov.bd", "www.rjsc.gov.bd",
+    "docs.rjsc.gov.bd",
 }
 MAX_BYTES = 50 * 1024 * 1024
 TIMEOUT_SECONDS = 20
