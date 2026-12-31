@@ -50,7 +50,7 @@ def test_atomic_release_chain_is_explicitly_bounded_by_workflow_and_rehearsals()
 
     for source in (workflow, upgrade, fresh):
         assert "0148_director_event_date_provenance" in source
-        assert "0152_immutable_rjsc_filing_verification" in source
+        assert "0153_merge_traceability_and_rjsc_filing_heads" in source
     assert "env -u NLC_ATOMIC_MIGRATION_CHAIN alembic upgrade head" in workflow
     assert 'os.environ["NLC_ATOMIC_MIGRATION_CHAIN"] = "0"' in upgrade
     assert 'os.environ["NLC_ATOMIC_MIGRATION_CHAIN"] = "0"' in fresh
@@ -65,7 +65,7 @@ def test_migration_graph_has_one_head_and_merges_both_0150_branches():
     config = Config(str(ROOT / "alembic.ini"))
     script = ScriptDirectory.from_config(config)
 
-    assert script.get_heads() == ["0152_immutable_rjsc_filing_verification"]
+    assert script.get_heads() == ["0153_merge_traceability_and_rjsc_filing_heads"]
 
     merge = script.get_revision("0150_merge_rescue_and_rjsc_filing_heads")
     assert set(merge.down_revision) == {
@@ -76,3 +76,8 @@ def test_migration_graph_has_one_head_and_merges_both_0150_branches():
         script.get_revision("0151_sync_register_and_director_rule_metadata").down_revision
         == "0150_merge_rescue_and_rjsc_filing_heads"
     )
+    head_merge = script.get_revision("0153_merge_traceability_and_rjsc_filing_heads")
+    assert set(head_merge.down_revision) == {
+        "0151_legal_traceability_hardening",
+        "0152_immutable_rjsc_filing_verification",
+    }

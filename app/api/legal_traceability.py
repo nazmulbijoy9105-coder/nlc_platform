@@ -6,6 +6,7 @@ amendment events. Records are append-only; creation never implies legal approval
 from __future__ import annotations
 
 import hashlib
+import json
 from datetime import date
 from typing import Any, Literal
 from uuid import UUID
@@ -13,6 +14,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.legal_provenance import _append_event
@@ -20,6 +22,7 @@ from app.core.dependencies import get_current_user, get_db_for_user, require_rol
 from app.models.legal_provenance import (
     LegalProvisionAmendment,
     LegalRuleProvision,
+    LegalRuleReleaseEvent,
     LegalSource,
 )
 from app.models.rules import LegalRule, LegalRuleIdentity
@@ -47,12 +50,35 @@ PredicateOperator = Literal[
     "EXISTS", "NOT_EXISTS", "DATE_BEFORE", "DATE_AFTER",
 ]
 
+# Operators that are evaluated on fact presence alone and therefore must not
+# carry an expected value, and operators that can only be evaluated against a
+# list of alternatives.
+_PREDICATE_OPERATORS_WITHOUT_VALUE = frozenset({"EXISTS", "NOT_EXISTS"})
+_PREDICATE_OPERATORS_WITH_LIST_VALUE = frozenset({"IN", "NOT_IN"})
+
+
+def _validate_predicate_value(operator: str, expected_value: Any) -> None:
+    """Reject operator/expected_value pairs that can never be evaluated."""
+    if operator in _PREDICATE_OPERATORS_WITHOUT_VALUE:
+        if expected_value is not None:
+            raise ValueError(f"{operator} must not supply an expected_value")
+    elif operator in _PREDICATE_OPERATORS_WITH_LIST_VALUE:
+        if not isinstance(expected_value, list) or not expected_value:
+            raise ValueError(f"{operator} requires a non-empty list expected_value")
+    elif expected_value is None:
+        raise ValueError(f"{operator} requires a non-null expected_value")
+
 
 class ApplicabilityCondition(BaseModel):
     fact_key: str = Field(min_length=2, max_length=120)
     operator: PredicateOperator
     expected_value: Any = None
     rationale: str = Field(min_length=5, max_length=1000)
+
+    @model_validator(mode="after")
+    def validate_expected_value_for_operator(self):
+        _validate_predicate_value(self.operator, self.expected_value)
+        return self
 
 
 class ExceptionCondition(BaseModel):
@@ -61,6 +87,11 @@ class ExceptionCondition(BaseModel):
     expected_value: Any = None
     effect: Literal["NOT_APPLICABLE", "EXEMPT", "MODIFIES_DUTY", "REQUIRES_REVIEW"]
     rationale: str = Field(min_length=5, max_length=1000)
+
+    @model_validator(mode="after")
+    def validate_expected_value_for_operator(self):
+        _validate_predicate_value(self.operator, self.expected_value)
+        return self
 
 
 class ProvisionCreate(BaseModel):
@@ -127,6 +158,34 @@ def _source_evidence_state(source: LegalSource) -> str:
     return "OFFICIAL_REFERENCE_ONLY"
 
 
+def _require_bd_source(
+    source: LegalSource | None, source_id: UUID, purpose: str
+) -> LegalSource:
+    """Only BD-jurisdiction sources may back a Bangladesh canonical rule.
+
+    Existence of the registered source is not enough: a foreign instrument
+    must never appear as the legal basis of a BD rule.
+    """
+    if source is None:
+        raise HTTPException(404, f"{purpose} legal source not found")
+    if source.jurisdiction != "BD":
+        raise HTTPException(
+            422,
+            f"{purpose} legal source {source_id} has jurisdiction "
+            f"{source.jurisdiction!r}; only BD sources may be linked to "
+            "Bangladesh canonical rules",
+        )
+    return source
+
+
+def _idempotency_key(payload: dict[str, Any]) -> str:
+    """Derive the replay key of a request from its full canonical payload."""
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        .encode("utf-8")
+    ).hexdigest()
+
+
 @router.post(
     "/provisions",
     status_code=201,
@@ -157,11 +216,15 @@ async def create_rule_provision(
     if rule is None:
         raise HTTPException(409, "Canonical identity has no matching event-ledger rule key")
 
-    source = (
-        await db.execute(select(LegalSource).where(LegalSource.id == body.source_id))
-    ).scalar_one_or_none()
-    if source is None:
-        raise HTTPException(404, "Registered legal source not found")
+    source = _require_bd_source(
+        (
+            await db.execute(
+                select(LegalSource).where(LegalSource.id == body.source_id)
+            )
+        ).scalar_one_or_none(),
+        body.source_id,
+        "Registered",
+    )
 
     if body.supersedes_provision_id is not None:
         previous = (
@@ -175,16 +238,74 @@ async def create_rule_provision(
             raise HTTPException(422, "Superseded provision must belong to the same canonical rule")
 
     text_hash = hashlib.sha256(body.exact_text.encode("utf-8")).hexdigest()
+    idempotency_key = _idempotency_key(
+        {
+            **body.model_dump(mode="json", exclude={"exact_text"}),
+            "exact_text_sha256": text_hash,
+        }
+    )
+    replayed = (
+        await db.execute(
+            select(LegalRuleProvision).where(
+                LegalRuleProvision.idempotency_key_sha256 == idempotency_key
+            )
+        )
+    ).scalar_one_or_none()
+    if replayed is not None:
+        # A retry of an already committed request replays the original result
+        # instead of duplicating provision and ledger evidence.
+        original_event = (
+            await db.execute(
+                select(LegalRuleReleaseEvent)
+                .where(
+                    LegalRuleReleaseEvent.event_type == "RULE_PROVISION_MAPPED",
+                    LegalRuleReleaseEvent.rule_id == body.rule_id,
+                    LegalRuleReleaseEvent.event_metadata["provision_id"].astext
+                    == str(replayed.id),
+                )
+                .order_by(LegalRuleReleaseEvent.sequence_no.desc())
+                .limit(1)
+            )
+        ).scalar_one_or_none()
+        if original_event is None:
+            raise HTTPException(
+                409,
+                "An identical provision exists without a replayable ledger "
+                "event; refusing to duplicate evidence",
+            )
+        return {
+            "provision_id": str(replayed.id),
+            "rule_id": replayed.rule_id,
+            "source_id": str(replayed.source_id),
+            "source_version": source.version_label,
+            "exact_text_sha256": replayed.exact_text_sha256,
+            "source_evidence_state": _source_evidence_state(source),
+            "legal_status": replayed.legal_status,
+            "event_id": str(original_event.id),
+            "event_hash": original_event.event_hash,
+            "legal_approval_created": False,
+            "scoring_configuration_changed": False,
+            "idempotent_replay": True,
+        }
+
     provision = LegalRuleProvision(
         **body.model_dump(exclude={"exact_text"}),
         canonical_rule_identity_id=identity.id,
         exact_text=body.exact_text,
         exact_text_sha256=text_hash,
+        idempotency_key_sha256=idempotency_key,
         legal_status="UNRESOLVED",
         created_by=current_user.id,
     )
     db.add(provision)
-    await db.flush()
+    try:
+        await db.flush()
+    except IntegrityError as error:
+        raise HTTPException(
+            409,
+            "An identical provision was recorded concurrently; retry the "
+            "request to receive the original record",
+        ) from error
 
     event = await _append_event(
         db,
@@ -215,6 +336,7 @@ async def create_rule_provision(
         "event_hash": event.event_hash,
         "legal_approval_created": False,
         "scoring_configuration_changed": False,
+        "idempotent_replay": False,
     }
 
 
@@ -237,26 +359,85 @@ async def add_provision_amendment(
     if provision is None:
         raise HTTPException(404, "Mapped legal provision not found")
 
-    amendment_source = (
-        await db.execute(
-            select(LegalSource).where(LegalSource.id == body.amendment_source_id)
-        )
-    ).scalar_one_or_none()
-    if amendment_source is None:
-        raise HTTPException(404, "Amendment instrument source not found")
+    amendment_source = _require_bd_source(
+        (
+            await db.execute(
+                select(LegalSource).where(
+                    LegalSource.id == body.amendment_source_id
+                )
+            )
+        ).scalar_one_or_none(),
+        body.amendment_source_id,
+        "Amendment instrument",
+    )
 
     amended_hash = (
         hashlib.sha256(body.amended_text.encode("utf-8")).hexdigest()
         if body.amended_text is not None else None
     )
+    idempotency_key = _idempotency_key(
+        {**body.model_dump(mode="json"), "provision_id": str(provision.id)}
+    )
+    replayed = (
+        await db.execute(
+            select(LegalProvisionAmendment).where(
+                LegalProvisionAmendment.idempotency_key_sha256 == idempotency_key
+            )
+        )
+    ).scalar_one_or_none()
+    if replayed is not None:
+        # A retry of an already committed request replays the original result
+        # instead of duplicating amendment and ledger evidence.
+        original_event = (
+            await db.execute(
+                select(LegalRuleReleaseEvent)
+                .where(
+                    LegalRuleReleaseEvent.event_type == "PROVISION_AMENDMENT_RECORDED",
+                    LegalRuleReleaseEvent.rule_id == provision.rule_id,
+                    LegalRuleReleaseEvent.event_metadata["amendment_id"].astext
+                    == str(replayed.id),
+                )
+                .order_by(LegalRuleReleaseEvent.sequence_no.desc())
+                .limit(1)
+            )
+        ).scalar_one_or_none()
+        if original_event is None:
+            raise HTTPException(
+                409,
+                "An identical amendment exists without a replayable ledger "
+                "event; refusing to duplicate evidence",
+            )
+        return {
+            "amendment_id": str(replayed.id),
+            "provision_id": str(replayed.provision_id),
+            "rule_id": provision.rule_id,
+            "amendment_type": replayed.amendment_type,
+            "effective_from": (
+                replayed.effective_from.isoformat() if replayed.effective_from else None
+            ),
+            "source_evidence_state": _source_evidence_state(amendment_source),
+            "event_id": str(original_event.id),
+            "event_hash": original_event.event_hash,
+            "legal_status_changed": False,
+            "idempotent_replay": True,
+        }
+
     amendment = LegalProvisionAmendment(
         provision_id=provision.id,
         **body.model_dump(),
         amended_text_sha256=amended_hash,
+        idempotency_key_sha256=idempotency_key,
         created_by=current_user.id,
     )
     db.add(amendment)
-    await db.flush()
+    try:
+        await db.flush()
+    except IntegrityError as error:
+        raise HTTPException(
+            409,
+            "An identical amendment was recorded concurrently; retry the "
+            "request to receive the original record",
+        ) from error
 
     event = await _append_event(
         db,
@@ -287,6 +468,7 @@ async def add_provision_amendment(
         "event_id": str(event.id),
         "event_hash": event.event_hash,
         "legal_status_changed": False,
+        "idempotent_replay": False,
     }
 
 
@@ -311,7 +493,10 @@ async def get_rule_traceability(
         await db.execute(
             select(LegalRuleProvision)
             .where(LegalRuleProvision.canonical_rule_identity_id == identity.id)
-            .order_by(LegalRuleProvision.created_at.asc())
+            # sequence_no is the table's own monotonic insert-order key, so
+            # the response is deterministic even when created_at collides and
+            # never diverges from the event-ledger chronology.
+            .order_by(LegalRuleProvision.sequence_no.asc())
         )
     ).scalars().all()
     provision_ids = [item.id for item in provisions]
@@ -321,7 +506,7 @@ async def get_rule_traceability(
             await db.execute(
                 select(LegalProvisionAmendment)
                 .where(LegalProvisionAmendment.provision_id.in_(provision_ids))
-                .order_by(LegalProvisionAmendment.created_at.asc())
+                .order_by(LegalProvisionAmendment.sequence_no.asc())
             )
         ).scalars().all()
 

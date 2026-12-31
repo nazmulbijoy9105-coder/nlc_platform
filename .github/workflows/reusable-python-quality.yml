@@ -20,11 +20,21 @@ on:
         description: Test command
         required: true
         type: string
-      cache-dependency-path:
-        description: Dependency lock or requirements files used by setup-python cache
+      build-command:
+        description: Optional production build command
         required: false
         type: string
-        default: "requirements*.txt"
+        default: ""
+      cache:
+        description: Dependency cache to enable (pip); empty disables caching for callers without dependency files
+        required: false
+        type: string
+        default: "pip"
+      cache-dependency-path:
+        description: Dependency files for the pip cache key; empty lets setup-python auto-detect its dependency files (requirements.txt or pyproject.toml)
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -41,7 +51,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ inputs.python-version }}
-          cache: pip
+          cache: ${{ inputs.cache }}
           cache-dependency-path: ${{ inputs.cache-dependency-path }}
 
       - name: Install dependencies
@@ -55,3 +65,8 @@ jobs:
       - name: Test
         shell: bash
         run: ${{ inputs.test-command }}
+
+      - name: Build
+        if: ${{ inputs.build-command != '' }}
+        shell: bash
+        run: ${{ inputs.build-command }}
