@@ -16411,11 +16411,11 @@
     {
       "issue_id": "SRC-CONFLICT-DIR-007-FORM-IX",
       "rule_id": "DIR-007",
-      "status": "UNRESOLVED",
-      "subject": "Form IX section 92 consent versus section 93(2) post-appointment 30-day consent",
-      "rjsc_reference": "The official Form IX PDF is titled Consent of Director to Act, says See section 92 and expressly cites section 92(1)(Ka). The eBRS FAQ says Form IX is section 92 and separately states a 30-day-after-appointment filing interval.",
-      "act_candidate": "Official BDLaws section 92(1)(Ka) concerns written consent filed before registration/articles or prospectus-related appointment. Section 93(1)-(2) separately requires consent of a candidate to be filed with the company and a further signed consent to the Registrar within 30 days after appointment. The available evidence indicates distinct legal stages; RJSC's Form IX/30-day description may conflate them. Counsel must reconcile exact form and operational process before deadline scoring.",
-      "effect": "BLOCK_DEADLINE_AND_SCORING",
+      "status": "UNRESOLVED_FORM_MAPPING",
+      "subject": "RJSC Form IX under section 92 versus separate section 93(2) post-appointment consent",
+      "rjsc_reference": "The official Form IX PDF expressly says 'See sec. 92' and cites section 92(1)(ক). The eBRS FAQ associates Form IX with a 30-day-after-appointment filing instruction. This appears to conflate two distinct statutory consent stages.",
+      "act_candidate": "BDLaws section 92(1)(ক) requires written consent filed before the relevant registration/prospectus stage. Section 93(1) requires a candidate's signed consent to the company; section 93(2) separately requires the appointed director's signed written consent to be filed with the Registrar within 30 days after appointment. The statutory distinction is now source-text confirmed; the prescribed form and current RJSC process for section 93(2) remain unresolved.",
+      "effect": "BLOCK_DEADLINE_AND_SCORING_UNTIL_FORM_MAPPING_REVIEW",
       "deadline_enabled": false,
       "score_eligible": false
     },
