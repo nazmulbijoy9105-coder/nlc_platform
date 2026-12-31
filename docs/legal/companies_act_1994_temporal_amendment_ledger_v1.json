@@ -1,0 +1,266 @@
+{
+  "schema": "nlc.bd.companies_act_1994.temporal_amendment_ledger",
+  "version": "1.0.0",
+  "jurisdiction": "BD",
+  "as_of": "2027-01-01",
+  "authority_note": "Bengali Gazette text controls. This ledger records the retrieved source findings and unresolved checks; it is not a legal approval register.",
+  "entries": [
+    {
+      "id": "CA1994-COMMENCEMENT",
+      "instrument": "Companies Act 1994 (Act XVIII of 1994)",
+      "provision": "s.1(1)-(2)",
+      "enactment_or_publication_date": "1994-09-12",
+      "commencement_instrument": "S.R.O. No. 321-Law/94",
+      "notification_date": "1994-11-10",
+      "gazette_issue_date": "1994-11-14",
+      "effective_from": "1994-12-01",
+      "operative_scope": "All provisions subject to Gazette-appointed commencement.",
+      "exceptions_dependencies": [
+        "Enactment/publication date and commencement date are separate events."
+      ],
+      "source_ids": [
+        "BD_BDLAWS_COMPANIES_ACT_1994",
+        "BD_DPP_SRO_321_LAW_1994"
+      ],
+      "remaining_verification": [
+        "Original Act XVIII/1994 promulgation Gazette page/bytes dated 12 September 1994 remain unrecovered."
+      ],
+      "status": "COMMENCEMENT_CONFIRMED_PROMULGATION_GAZETTE_OPEN"
+    },
+    {
+      "id": "CA1994-S81",
+      "instrument": "Companies Act 1994",
+      "provision": "s.81(1)-(2)",
+      "amending_instrument": null,
+      "enactment_or_publication_date": "1994-09-12",
+      "effective_from": "1994-12-01",
+      "clause_level_change": "No specific amendment identified in the examined amendment instruments; amendment negative-check is not exhaustive.",
+      "operative_scope": "Annual general meeting in each English calendar year; interval between successive AGMs not more than 15 months; first AGM within 18 months from incorporation.",
+      "exceptions_dependencies": [
+        "For the first AGM, if held within 18 months, no other AGM is required in the incorporation year or following year.",
+        "For a subsequent AGM, Registrar extension requires application within 30 days after the prescribed time; extension is limited to 90 days or 31 December of the relevant year, whichever is earlier.",
+        "Court power under s.81(2) is a separate pathway."
+      ],
+      "source_ids": [
+        "BD_BDLAWS_COMPANIES_ACT_1994",
+        "BD_DPP_SRO_321_LAW_1994"
+      ],
+      "remaining_verification": [
+        "Full Gazette amendment-index sweep and rule-specific Registrar/court order handling."
+      ],
+      "status": "PROVISION_TEXT_CONFIRMED_AMENDMENT_NEGATIVE_CHECK_OPEN",
+      "implementation_note": "Use calendar-year and calendar-month arithmetic; do not approximate 15 calendar months as 456 or 548 days."
+    },
+    {
+      "id": "CA1994-S85-2020-ACT24",
+      "instrument": "Companies Act 1994",
+      "provision": "s.85(1)(a)-(b),(f)-(h)",
+      "amending_instrument": "Companies (Second Amendment) Act 2020, Act No.24 of 2020, s.5",
+      "enactment_or_publication_date": "2020-11-26",
+      "effective_from": "2020-11-26",
+      "clause_level_change": "Section 5(a) replaces fourteen days with twenty-one days; s.5(b) changes notice content; s.5(c) inserts clauses (f),(g),(h).",
+      "operative_scope": "AGM notice baseline is 21 days from 26 November 2020.",
+      "exceptions_dependencies": [
+        "Short notice for AGM remains subject to all-member written consent.",
+        "Other general meetings have a separate 95% short-notice threshold.",
+        "Retain accidental-omission/non-receipt saving clause; missing notice evidence alone does not prove invalid service."
+      ],
+      "source_ids": [
+        "BD_BDLAWS_COMPANIES_ACT_1994",
+        "BD_DPP_COMPANIES_SECOND_AMENDMENT_2020_ACT_24"
+      ],
+      "remaining_verification": [
+        "Confirm exact notice-service method against Schedule I, the company's Articles and any later applicable instruments."
+      ],
+      "status": "AMENDMENT_GAZETTE_BYTES_CAPTURED_CLAUSE_LEVEL_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CA1994-S85-2020-ACT7",
+      "instrument": "Companies Act 1994",
+      "provision": "s.85(2)(c)",
+      "amending_instrument": "Companies (Amendment) Act 2020, Act No.7 of 2020, s.8",
+      "enactment_or_publication_date": "2020-02-25",
+      "effective_from": "2020-02-25",
+      "clause_level_change": "Deletes wording relating to company seal in s.85(2)(c).",
+      "operative_scope": "Seal-related execution wording only; it does not change the 14-to-21-day AGM notice period.",
+      "exceptions_dependencies": [
+        "Do not conflate Act No.7 of 2020 s.8 with Act No.24 of 2020 s.5."
+      ],
+      "source_ids": [
+        "BD_BDLAWS_COMPANIES_ACT_1994",
+        "BD_DPP_COMPANIES_AMENDMENT_2020_ACT_7"
+      ],
+      "remaining_verification": [
+        "Reconcile clause lettering against authoritative Bengali text; available English reproduction numbering differs."
+      ],
+      "status": "AMENDMENT_GAZETTE_BYTES_CAPTURED_BENGALI_CLAUSE_CONCORDANCE_OPEN"
+    },
+    {
+      "id": "CA1994-S183",
+      "instrument": "Companies Act 1994",
+      "provision": "s.183(1)-(6)",
+      "amending_instrument": null,
+      "enactment_or_publication_date": "1994-09-12",
+      "effective_from": "1994-12-01",
+      "clause_level_change": "No specific amendment identified in examined amendment instruments; amendment negative-check is not exhaustive.",
+      "operative_scope": "Board lays accounts before AGM; first/subsequent accounting periods; foreign business/interest 12-month variant; Registrar extension; audit; 15-month maximum financial year or 18 months with special permission.",
+      "exceptions_dependencies": [
+        "s.183(4) extension and s.81 AGM extension are distinct.",
+        "Special permission must be evidenced."
+      ],
+      "source_ids": [
+        "BD_BDLAWS_COMPANIES_ACT_1994",
+        "BD_DPP_SRO_321_LAW_1994"
+      ],
+      "remaining_verification": [
+        "Line-by-line official Bengali extraction and Gazette amendment-index sweep."
+      ],
+      "status": "PROVISION_TEXT_CONFIRMED_AMENDMENT_NEGATIVE_CHECK_OPEN"
+    },
+    {
+      "id": "CA1994-S190-BASELINE",
+      "instrument": "Companies Act 1994",
+      "provision": "s.190(1)-(2)",
+      "amending_instrument": null,
+      "enactment_or_publication_date": "1994-09-12",
+      "effective_from": "1994-12-01",
+      "clause_level_change": "Baseline filing duty.",
+      "operative_scope": "Three copies of balance sheet and profit-and-loss/income-and-expenditure account with required attachments within 30 days after accounts are laid at AGM; if no AGM, within 30 days after the latest lawful date by which AGM ought to have been held.",
+      "exceptions_dependencies": [
+        "s.190(2) non-adoption and reasons statement is a separate duty.",
+        "Deadline anchor is AGM presentation date or latest lawful AGM date, not a generic AGM date in every case."
+      ],
+      "source_ids": [
+        "BD_BDLAWS_COMPANIES_ACT_1994",
+        "BD_DPP_SRO_321_LAW_1994"
+      ],
+      "remaining_verification": [
+        "Confirm complete current Bengali clause and applicable RJSC filing format."
+      ],
+      "status": "BASELINE_TEXT_CONFIRMED"
+    },
+    {
+      "id": "CA1994-S190-1A-FRA2015",
+      "instrument": "Companies Act 1994",
+      "provision": "s.190(1A)",
+      "amending_instrument": "Financial Reporting Act 2015, Act No.16 of 2015, s.62(b)",
+      "enactment_or_publication_date": "2015-09-09",
+      "effective_from": "2015-09-09",
+      "clause_level_change": "Inserted s.190(1A): PIE financial statements cannot be furnished unless FRC s.40 standards are followed.",
+      "operative_scope": "Public-interest entities only.",
+      "exceptions_dependencies": [
+        "PIE status must be independently established under FRA s.2(8) and applicable FRC Gazette thresholds.",
+        "Not a blanket rule for all private companies."
+      ],
+      "source_ids": [
+        "BD_DPP_FINANCIAL_REPORTING_ACT_2015_ACT_16",
+        "BD_BDLAWS_COMPANIES_ACT_1994"
+      ],
+      "remaining_verification": [
+        "Current PIE criteria/threshold Gazette chain and period-specific status."
+      ],
+      "status": "AMENDMENT_GAZETTE_BYTES_CAPTURED_PIE_CLASSIFICATION_REQUIRED"
+    },
+    {
+      "id": "CA1994-S185-FRA2015",
+      "instrument": "Companies Act 1994",
+      "provision": "s.185(1A)-(1B)",
+      "amending_instrument": "Financial Reporting Act 2015, Act No.16 of 2015, s.62(a)",
+      "enactment_or_publication_date": "2015-09-09",
+      "effective_from": "2015-09-09",
+      "clause_level_change": "Inserted PIE presentation and listed-auditor requirements.",
+      "operative_scope": "PIE only.",
+      "exceptions_dependencies": [
+        "Keep accounts preparation/presentation distinct from s.190 filing.",
+        "PIE threshold and FRC standards version must be established for the relevant period."
+      ],
+      "source_ids": [
+        "BD_DPP_FINANCIAL_REPORTING_ACT_2015_ACT_16"
+      ],
+      "remaining_verification": [
+        "Current PIE threshold and FRC standards instruments."
+      ],
+      "status": "AMENDMENT_GAZETTE_BYTES_CAPTURED_PIE_CLASSIFICATION_AND_THRESHOLD_OPEN"
+    },
+    {
+      "id": "CA1994-S212-FRA2015",
+      "instrument": "Companies Act 1994",
+      "provision": "s.212(5)",
+      "amending_instrument": "Financial Reporting Act 2015, Act No.16 of 2015, s.62(c)",
+      "enactment_or_publication_date": "2015-09-09",
+      "effective_from": "2015-09-09",
+      "clause_level_change": "Inserted PIE auditor eligibility requirement: auditor must be enlisted by FRC under FRA s.31.",
+      "operative_scope": "PIE audit only.",
+      "exceptions_dependencies": [
+        "Auditor eligibility is separate from evidence that accounts were filed."
+      ],
+      "source_ids": [
+        "BD_DPP_FINANCIAL_REPORTING_ACT_2015_ACT_16"
+      ],
+      "remaining_verification": [
+        "Current FRC auditor enlistment register and later changes."
+      ],
+      "status": "AMENDMENT_GAZETTE_BYTES_CAPTURED_PIE_CLASSIFICATION_REQUIRED"
+    },
+    {
+      "id": "CA1994-S220-FRA2015",
+      "instrument": "Companies Act 1994",
+      "provision": "s.220(4)",
+      "amending_instrument": "Financial Reporting Act 2015, Act No.16 of 2015, s.62(d)",
+      "enactment_or_publication_date": "2015-09-09",
+      "effective_from": "2015-09-09",
+      "clause_level_change": "Inserted corresponding PIE auditor eligibility requirement.",
+      "operative_scope": "PIE audit only.",
+      "exceptions_dependencies": [
+        "Do not merge s.212 and s.220 without mapping their distinct auditor functions."
+      ],
+      "source_ids": [
+        "BD_DPP_FINANCIAL_REPORTING_ACT_2015_ACT_16"
+      ],
+      "remaining_verification": [
+        "Current FRC auditor enlistment register and later changes."
+      ],
+      "status": "AMENDMENT_GAZETTE_BYTES_CAPTURED_PIE_CLASSIFICATION_REQUIRED"
+    },
+    {
+      "id": "FRA2015-PIE-FRAMEWORK",
+      "instrument": "Financial Reporting Act 2015, Act No.16 of 2015",
+      "provision": "ss.1(2), 2(8), 40, 44",
+      "amending_instrument": "Financial Reporting Act 2015",
+      "enactment_or_publication_date": "2015-09-09",
+      "effective_from": "2015-09-09",
+      "clause_level_change": "PIE definition; FRC standards powers; PIE observance duty.",
+      "operative_scope": "PIE definition includes enumerated regulated entities and entities meeting prescribed revenue/size/employment criteria; public enterprises, statutory authorities and NGOs etc. under s.2(8)(b).",
+      "exceptions_dependencies": [
+        "Thresholds and category inclusion can change by Gazette/regulation; freeze period-specific version."
+      ],
+      "source_ids": [
+        "BD_DPP_FINANCIAL_REPORTING_ACT_2015_ACT_16"
+      ],
+      "remaining_verification": [
+        "Obtain all operative Gazette notices prescribing PIE thresholds and subsequent amendments."
+      ],
+      "status": "FRAMEWORK_TEXT_CONFIRMED_THRESHOLD_HISTORY_OPEN"
+    }
+  ],
+  "open_issues": [
+    {
+      "issue_id": "ORIGINAL_ACT_PROMULGATION_GAZETTE_MISSING",
+      "source_id": "BD_DPP_COMPANIES_ACT_1994_PROMULGATION_GAZETTE",
+      "status": "UNRESOLVED",
+      "effect": "Do not describe the SRO commencement notice or consolidated BDLaws text as the original Act promulgation Gazette."
+    },
+    {
+      "issue_id": "PIE_THRESHOLD_HISTORY",
+      "source_id": "BD_DPP_FINANCIAL_REPORTING_ACT_2015_ACT_16",
+      "status": "UNRESOLVED",
+      "effect": "Do not apply PIE-specific sections 185, 190, 212 or 220 without company-specific PIE classification and period-specific thresholds."
+    },
+    {
+      "issue_id": "COMPANIES_ACT_AMENDMENT_NEGATIVE_SWEEP",
+      "source_id": "BD_BDLAWS_COMPANIES_ACT_1994",
+      "status": "OPEN",
+      "effect": "No-amendment claims for s81 and s183 are limited to instruments examined; a full historical Gazette amendment-index sweep remains required."
+    }
+  ]
+}
