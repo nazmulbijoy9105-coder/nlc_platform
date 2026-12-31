@@ -11,8 +11,88 @@ def save(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
+<<<<<<< HEAD
 def records_by_url(manifest):
     return {r["url"]: r for r in manifest.get("records", []) if r.get("sha256")}
+=======
+CAPTURED_BYTES = "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+
+
+def records_by_url(manifest, capture_dir):
+    records = {}
+    used_paths = set()
+    root = (capture_dir / "artifacts").resolve()
+    for row in manifest.get("records", []):
+        url = row["url"]
+        if url in records:
+            raise ValueError(f"Duplicate source capture URL: {url}")
+        records[url] = None
+        digest = row.get("sha256")
+        if not digest and row.get("status") != CAPTURED_BYTES:
+            continue
+        if row.get("status") != CAPTURED_BYTES or not re.fullmatch(r"[0-9a-f]{64}", digest or ""):
+            raise ValueError(f"Invalid success status or digest for {url}")
+        path = (capture_dir / row.get("artifact_path", "")).resolve()
+        size = row.get("bytes")
+        if not path.is_relative_to(root) or path in used_paths:
+            raise ValueError(f"Invalid or shared capture path for {url}")
+        if type(size) is not int or not 0 < size <= 50 * 1024 * 1024 or path.stat().st_size != size:
+            raise ValueError(f"Capture size mismatch for {url}")
+        with path.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                raise ValueError(f"Capture checksum mismatch for {url}")
+        records[url] = row
+        used_paths.add(path)
+    return {url: row for url, row in records.items() if row is not None}
+
+
+def by_rule(register):
+    indexed = {}
+    for row in register.get("rules", []):
+        key = row.get("rule_id")
+        if not key or key in indexed:
+            raise ValueError(f"Missing or duplicate rule ID: {key!r}")
+        indexed[key] = row
+    return indexed
+
+
+def rule_source_mapping_by_id(register, expected_rule_ids):
+    """Read canonical source-hash rows encoded as [rule_id, source_id] pairs."""
+    rows = register.get("rules")
+    if not isinstance(rows, list):
+        raise ValueError("Source-hash register rules must be a list of [rule_id, source_id] pairs")
+    indexed = {}
+    for row in rows:
+        if not isinstance(row, list) or len(row) != 2:
+            raise ValueError(f"Malformed source-hash mapping row: {row!r}")
+        rule_id, source_id = row
+        if not isinstance(rule_id, str) or not rule_id:
+            raise ValueError(f"Invalid source-hash rule ID: {rule_id!r}")
+        if source_id is not None and (not isinstance(source_id, str) or not source_id):
+            raise ValueError(f"Invalid source ID for {rule_id}: {source_id!r}")
+        if rule_id in indexed:
+            raise ValueError(f"Duplicate source-hash mapping for rule ID: {rule_id}")
+        indexed[rule_id] = source_id
+    if set(indexed) != set(expected_rule_ids) or len(indexed) != 85:
+        raise ValueError("Source-hash register must contain exactly one pair for each canonical rule ID")
+    return indexed
+
+
+def primary_capture_url(rule_id, interval_row, workpack_row, authority_row, urls):
+    primary = interval_row.get("primary_instrument") or {}
+    authority = authority_row.get("authority") or {}
+    declared = (workpack_row.get("source_validation") or {}).get("primary_source_url")
+    authority_url = (authority.get("source_validation") or {}).get("primary_source_url")
+    source_fields = ("url", "official_document_url", "official_text_url", "gazette_artifact_url", "gazette_pdf_url", "primary_source_url")
+    if not declared or declared != authority_url or not any(primary.get(key) == declared for key in source_fields):
+        return None, "PRIMARY_SOURCE_DECLARATIONS_DO_NOT_MATCH"
+    record = urls.get(declared)
+    if record is None:
+        return None, "DECLARED_PRIMARY_SOURCE_NOT_CAPTURED"
+    if rule_id not in record.get("primary_rule_ids", []):
+        return None, "URL_NOT_CAPTURED_AS_PRIMARY_FOR_THIS_RULE"
+    return declared, None
+>>>>>>> 7f5a60493 (fix(ci): reconcile source mappings and verify AGM-002 history)
 
 def attach(obj, urls, key_names):
     if not isinstance(obj, dict):
@@ -62,6 +142,35 @@ def main():
     manifest=load(a.manifest); urls=records_by_url(manifest)
     interval=load(a.interval_register); workpack=load(a.workpack); authority=load(a.authority_register)
     hash_register=load(a.hash_register)
+<<<<<<< HEAD
+=======
+    interval_by_rule, workpack_by_rule, authority_by_rule = map(by_rule, (interval, workpack, authority))
+    if len(workpack_by_rule) != 85 or workpack_by_rule.keys() != interval_by_rule.keys() or workpack_by_rule.keys() != authority_by_rule.keys():
+        raise ValueError("The three source registers must contain the same 85 unique rule IDs")
+    previous_rule_mappings = rule_source_mapping_by_id(
+        hash_register, set(workpack_by_rule)
+    )
+    reconciliation = hash_register.get("current_rule_mapping_reconciliation") or {}
+    held_rule_ids = reconciliation.get("unmapped_rule_ids", [])
+    if not isinstance(held_rule_ids, list) or any(
+        not isinstance(rid, str) or rid not in workpack_by_rule for rid in held_rule_ids
+    ):
+        raise ValueError("Invalid rule IDs in the explicit source-mapping reconciliation hold")
+    # INC-006 remains held until its exact declared Guideline2023.pdf bytes
+    # are acquired and reconciled; another BIDA Gazette is not a substitute.
+    held_rule_ids = set(held_rule_ids) | {"INC-006"}
+    primary_urls = {}
+    mapping_blocks = {}
+    for rid, row in workpack_by_rule.items():
+        if rid in held_rule_ids:
+            mapping_blocks[rid] = "SOURCE_MAPPING_REQUIRES_DOCUMENT_RECONCILIATION"
+            continue
+        url, reason = primary_capture_url(rid, interval_by_rule[rid], row, authority_by_rule[rid], urls)
+        if reason:
+            mapping_blocks[rid] = reason
+        elif url:
+            primary_urls[rid] = url
+>>>>>>> 7f5a60493 (fix(ci): reconcile source mappings and verify AGM-002 history)
     # Prevent hashes from a prior run being mistaken for hashes captured in
     # this run. Previous values remain in explicit historical_* fields.
     reset_capture_markers(interval)
@@ -159,11 +268,6 @@ def main():
             "source_roles": record.get("source_roles", []),
         }
 
-    previous_rule_mappings = {
-        pair[0]: pair[1]
-        for pair in hash_register.get("rules", [])
-        if isinstance(pair, list) and len(pair) == 2
-    }
     hash_register["historical_rule_source_mappings"] = [
         [rule_id, source_id]
         for rule_id, source_id in sorted(previous_rule_mappings.items())

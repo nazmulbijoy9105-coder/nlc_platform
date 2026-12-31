@@ -2409,20 +2409,35 @@ class NLCRuleEngine:
         else:
             court_order_held_rules = set()
 
-        if not self._agm_history_is_verified(c) and "AGM-001" not in court_order_held_rules:
-            self._add_flag(ComplianceFlag(
-                rule_id="AGM-001",
-                flag_code="AGM_HISTORY_REQUIRES_VERIFICATION",
-                severity=Severity.NOT_EVALUATED,
-                score_impact=0,
-                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description="AGM history has not been independently verified; no first- or subsequent-AGM default is inferred.",
-                statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
-                detail={"agm_count": c.agm_count, "last_agm_date": str(c.last_agm_date) if c.last_agm_date else None},
-                state=RuleState.UNKNOWN,
-                eval_state="UNKNOWN",
-            ))
-        if self._agm_history_is_verified(c):
+        agm_history_verified = self._agm_history_is_verified(c)
+        if not agm_history_verified:
+            if "AGM-001" not in court_order_held_rules:
+                self._add_flag(ComplianceFlag(
+                    rule_id="AGM-001",
+                    flag_code="AGM_HISTORY_REQUIRES_VERIFICATION",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description="AGM history has not been independently verified; no first- or subsequent-AGM default is inferred.",
+                    statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
+                    detail={"agm_count": c.agm_count, "last_agm_date": str(c.last_agm_date) if c.last_agm_date else None},
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                ))
+            if (c.agm_count is None or c.agm_count > 0) and "AGM-002" not in court_order_held_rules:
+                self._add_flag(ComplianceFlag(
+                    rule_id="AGM-002",
+                    flag_code="AGM_HISTORY_REQUIRES_VERIFICATION",
+                    severity=Severity.NOT_EVALUATED,
+                    score_impact=0,
+                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                    description="A subsequent-AGM deadline cannot be determined until the AGM count and latest preceding AGM event are independently verified.",
+                    statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
+                    detail={"agm_count": c.agm_count, "last_agm_date": str(c.last_agm_date) if c.last_agm_date else None},
+                    state=RuleState.UNKNOWN,
+                    eval_state="UNKNOWN",
+                ))
+        if agm_history_verified:
             if c.agm_count is None and "AGM-001" not in court_order_held_rules:
                 self._add_flag(ComplianceFlag(
                     rule_id="AGM-001", flag_code="AGM_COUNT_UNKNOWN",
@@ -2576,14 +2591,18 @@ class NLCRuleEngine:
                         statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
                         state=RuleState.UNKNOWN, eval_state="UNKNOWN",
                     ))
-                elif c.agm_held_this_cycle is None:
+                elif (
+                    c.agm_held_this_cycle is None
+                    or "agm_held_this_cycle" not in verified_keys
+                    or not self._fact_has_evidence_context(c, "agm_held_this_cycle")
+                ):
                     self._add_flag(ComplianceFlag(
                         rule_id="AGM-002",
-                        flag_code="CURRENT_YEAR_AGM_STATUS_UNKNOWN",
+                        flag_code="CURRENT_YEAR_AGM_STATUS_REQUIRES_VERIFICATION",
                         severity=Severity.NOT_EVALUATED,
                         score_impact=0,
                         revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                        description="Whether an AGM was held in the current calendar year is not verified; no subsequent-AGM default is inferred.",
+                        description="Whether an AGM was held in the current calendar year lacks independently verified, fact-bound evidence; no subsequent-AGM default is inferred.",
                         statutory_basis="Section 81(1), Companies Act 1994 (Bangladesh)",
                         state=RuleState.UNKNOWN,
                         eval_state="UNKNOWN",
