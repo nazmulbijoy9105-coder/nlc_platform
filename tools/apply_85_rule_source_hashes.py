@@ -59,6 +59,28 @@ def by_rule(register):
     return indexed
 
 
+def rule_source_mapping_by_id(register, expected_rule_ids):
+    """Read canonical source-hash rows encoded as [rule_id, source_id] pairs."""
+    rows = register.get("rules")
+    if not isinstance(rows, list):
+        raise ValueError("Source-hash register rules must be a list of [rule_id, source_id] pairs")
+    indexed = {}
+    for row in rows:
+        if not isinstance(row, list) or len(row) != 2:
+            raise ValueError(f"Malformed source-hash mapping row: {row!r}")
+        rule_id, source_id = row
+        if not isinstance(rule_id, str) or not rule_id:
+            raise ValueError(f"Invalid source-hash rule ID: {rule_id!r}")
+        if source_id is not None and (not isinstance(source_id, str) or not source_id):
+            raise ValueError(f"Invalid source ID for {rule_id}: {source_id!r}")
+        if rule_id in indexed:
+            raise ValueError(f"Duplicate source-hash mapping for rule ID: {rule_id}")
+        indexed[rule_id] = source_id
+    if set(indexed) != set(expected_rule_ids) or len(indexed) != 85:
+        raise ValueError("Source-hash register must contain exactly one pair for each canonical rule ID")
+    return indexed
+
+
 def primary_capture_url(rule_id, interval_row, workpack_row, authority_row, urls):
     primary = interval_row.get("primary_instrument") or {}
     authority = authority_row.get("authority") or {}
@@ -125,12 +147,18 @@ def main():
     interval_by_rule, workpack_by_rule, authority_by_rule = map(by_rule, (interval, workpack, authority))
     if len(workpack_by_rule) != 85 or workpack_by_rule.keys() != interval_by_rule.keys() or workpack_by_rule.keys() != authority_by_rule.keys():
         raise ValueError("The three source registers must contain the same 85 unique rule IDs")
+    previous_rule_mappings = rule_source_mapping_by_id(
+        hash_register, set(workpack_by_rule)
+    )
     reconciliation = hash_register.get("current_rule_mapping_reconciliation") or {}
     held_rule_ids = reconciliation.get("unmapped_rule_ids", [])
     if not isinstance(held_rule_ids, list) or any(
         not isinstance(rid, str) or rid not in workpack_by_rule for rid in held_rule_ids
     ):
         raise ValueError("Invalid rule IDs in the explicit source-mapping reconciliation hold")
+    # INC-006 remains held until its exact declared Guideline2023.pdf bytes
+    # are acquired and reconciled; another BIDA Gazette is not a substitute.
+    held_rule_ids = set(held_rule_ids) | {"INC-006"}
     primary_urls = {}
     mapping_blocks = {}
     for rid, row in workpack_by_rule.items():
@@ -243,11 +271,6 @@ def main():
             "source_roles": record.get("source_roles", []),
         }
 
-    previous_rule_mappings = {
-        pair[0]: pair[1]
-        for pair in hash_register.get("rules", [])
-        if isinstance(pair, list) and len(pair) == 2
-    }
     hash_register["historical_rule_source_mappings"] = [
         [rule_id, source_id]
         for rule_id, source_id in sorted(previous_rule_mappings.items())

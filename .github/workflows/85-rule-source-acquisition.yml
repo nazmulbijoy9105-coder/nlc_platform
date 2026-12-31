@@ -59,6 +59,7 @@ jobs:
             --manifest artifacts/85-rule-source-capture/acquisition_manifest.json \
             --report artifacts/85-rule-source-hash-register-updates/hash_application_report.json \
             --scope-registry canonical_architecture/rjsc_scope_registry_v1.json \
+            --hash-register artifacts/85-rule-source-hash-register-updates/85_rule_source_hash_register_v1.json \
             --acquisition-outcome "$ACQUISITION_OUTCOME"
       - name: Retain original bytes, acquisition manifest, and hash-register updates
         if: always()
