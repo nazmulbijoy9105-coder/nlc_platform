@@ -7,8 +7,16 @@ not source-code snippets.
 from __future__ import annotations
 
 import json
+from datetime import datetime
 
 from sqlalchemy import text
+
+
+def _comparable(field, value):
+    """Compare timestamps as instants; the session time zone changes only their text."""
+    if field.endswith("_at") and value:
+        return datetime.fromisoformat(str(value))
+    return value
 
 
 LEGACY_BASIS = "Section 81, Companies Act 1994 (Bangladesh)"
@@ -116,7 +124,7 @@ async def test_0125_persists_complete_agm001_before_image_and_version(migration_
     assert before["rule_version"] == history["version"]
 
     for field in sorted(BEFORE_IMAGE_FIELDS - MIGRATION_MUTATED_FIELDS):
-        assert before[field] == current[field], field
+        assert _comparable(field, before[field]) == _comparable(field, current[field]), field
 
     # 0125 records the pre-migration version; its current catalogue version
     # is one increment later. 0128 then records that complete intermediate
@@ -153,7 +161,7 @@ async def test_0125_persists_complete_agm001_before_image_and_version(migration_
     assert before_0128["rule_version"] == version_after_0125
     assert before_0128["statutory_basis"] == CANONICAL_BASIS
     for field in sorted(BEFORE_IMAGE_FIELDS - MIGRATION_MUTATED_FIELDS):
-        assert before_0128[field] == current[field], field
+        assert _comparable(field, before_0128[field]) == _comparable(field, current[field]), field
     assert before_0128["description"] == before["description"]
     assert before_0128["rule_condition"] == before["rule_condition"]
 

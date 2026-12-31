@@ -10,7 +10,7 @@ from datetime import date
 from hashlib import sha256
 import json
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, Sequence
 
 APPROVED = "APPROVED"
 REQUIRED_CASES = frozenset(
@@ -199,7 +199,7 @@ def assess_rule(
 
 
 def score_rules(
-    rules: list[Mapping[str, Any]],
+    rules: Sequence[Mapping[str, Any]],
     facts_date: str | Mapping[str, str],
     evaluator: Callable[[Mapping[str, Any], date], str],
     *,

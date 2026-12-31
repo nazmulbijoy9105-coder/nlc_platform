@@ -5945,10 +5945,12 @@ class NLCRuleEngine:
         reason = (
             None
             if release_authorized
+            else "LEGAL_SCORE_RELEASE_GATE_CLOSED"
+            if not release_switch_open
             else "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
             if not persisted_approval_complete
             else "SCORING_GUARD_INCOMPLETE"
-            if release_switch_open and not scoring_guard_complete
+            if not scoring_guard_complete
             else "LEGAL_SCORE_RELEASE_GATE_CLOSED"
         )
         final: int | None = raw if release_authorized else None
