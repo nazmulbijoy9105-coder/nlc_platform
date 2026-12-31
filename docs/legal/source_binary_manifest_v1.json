@@ -1,0 +1,51 @@
+{
+  "schema": "nlc.bd.primary_source_binary_manifest",
+  "version": "1.0.0",
+  "archive_id": "869218b8e4ed2e68214e97028236f01d58c9b6ed",
+  "capture_archive_date": "2026-12-18",
+  "recovered_manifest_file": "source_binary_manifest.json",
+  "provenance_note": "Manifest recovered from the user's Library. Four PDF hashes are preserved from the prior archive manifest but their PDF bytes were not materialized for re-hashing in this turn. The Companies Act historical HTML file was materialized and its SHA-256 recomputed in this turn.",
+  "files": [
+    {
+      "source_id": "BD_DPP_COMPANIES_AMENDMENT_2020_ACT_7",
+      "filename": "BD_ACT_7_2020.pdf",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/35376_90868.pdf",
+      "bytes": 107115,
+      "sha256": "e77a7a1d045cdb7d8d234aa0be7acf70055181b8e666c709d808462c8f60dfb5",
+      "verification_status": "PRIOR_MANIFEST_HASH_NOT_RECOMPUTED_CURRENT_TURN"
+    },
+    {
+      "source_id": "BD_DPP_COMPANIES_SECOND_AMENDMENT_2020_ACT_24",
+      "filename": "BD_ACT_24_2020.pdf",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+      "bytes": 205042,
+      "sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
+      "verification_status": "PRIOR_MANIFEST_HASH_NOT_RECOMPUTED_CURRENT_TURN"
+    },
+    {
+      "source_id": "BD_DPP_FINANCIAL_REPORTING_ACT_2015_ACT_16",
+      "filename": "BD_ACT_16_2015_FINANCIAL_REPORTING.pdf",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/14042_23447.pdf",
+      "bytes": 252664,
+      "sha256": "4521930145d4d1af972f12bce4e16d7b9c92393ef1993578f3270c3940e66242",
+      "verification_status": "PRIOR_MANIFEST_HASH_NOT_RECOMPUTED_CURRENT_TURN"
+    },
+    {
+      "source_id": "BD_DPP_SRO_321_LAW_1994",
+      "filename": "BD_DPP_SRO_321_LAW_1994.pdf",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+      "bytes": 73337,
+      "sha256": "d6635802c5a1c18623cd3641d2e9905e81b4acdd57685ad1b56eeba3c3bc21ba",
+      "verification_status": "PRIOR_MANIFEST_HASH_NOT_RECOMPUTED_CURRENT_TURN"
+    },
+    {
+      "source_id": "BD_BDLAWS_COMPANIES_ACT_1994_HISTORICAL_2026_12_11",
+      "filename": "Companies_Act_1994_historical_c383e1154a5a1e5.html",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "bytes": 2030544,
+      "sha256": "c383e1154a5a1e5bc2cce000116068b6ea58f151f9c1ff44eb0c3d65d300de3f",
+      "verification_status": "RECOMPUTED_FROM_MATERIALIZED_LIBRARY_BYTES_2027-01-01"
+    }
+  ],
+  "missing_original_source": "Companies Act XVIII of 1994 original promulgation Gazette dated 12 September 1994 was not present in the recovered archive. SRO 321-Law/94 is only the commencement notice, not the original Act Gazette."
+}
