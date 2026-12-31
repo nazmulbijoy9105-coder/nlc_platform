@@ -955,6 +955,21 @@
         "Capture original response bytes, final URL, content type, retrieval timestamp and SHA-256 before treating this source artifact as captured.",
         "Form instructions are administrative evidence and do not replace the Act or Gazette legal anchor."
       ]
+    },
+    {
+      "source_id": "RJSC_EBRS_PUBLIC_FEES",
+      "instrument": "RJSC eBRS current public fee schedule",
+      "instrument_type": "OFFICIAL_RJSC_ADMINISTRATIVE_FEE_GUIDANCE",
+      "issuer": "Registrar of Joint Stock Companies and Firms, Bangladesh",
+      "url": "https://ebrs.roc.gov.bd/public/fees",
+      "document_authentication_status": "OFFICIAL_LOCATOR_FOUND; ORIGINAL_RESPONSE_BYTES_NOT_YET_CAPTURED_OR_HASHED",
+      "artifact_sha256": null,
+      "record_evidence": [
+        "Official eBRS fees page was retrieved during the source comparison."
+      ],
+      "limitations": [
+        "Fee category, delay period and current applicability must be reconciled with the current eBRS FAQ and older RJSC business-process brief."
+      ]
     }
   ],
   "interval_method": {

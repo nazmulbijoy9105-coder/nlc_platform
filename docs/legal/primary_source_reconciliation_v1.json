@@ -15895,6 +15895,15 @@
       "capture_date": "2027-01-01",
       "sha256": null,
       "capture_status": "LOCATOR_FOUND_BYTES_PENDING"
+    },
+    {
+      "source_id": "RJSC_EBRS_PUBLIC_FEES",
+      "title": "RJSC eBRS current public fee schedule",
+      "source_type": "OFFICIAL_RJSC_ADMINISTRATIVE_FEE_GUIDANCE",
+      "url": "https://ebrs.roc.gov.bd/public/fees",
+      "capture_date": "2027-01-01",
+      "sha256": null,
+      "capture_status": "OFFICIAL_PAGE_RENDERED; ORIGINAL_RESPONSE_BYTES_NOT_HASHED"
     }
   ],
   "provision_extracts": [
@@ -15932,9 +15941,10 @@
   "late_fee_policy": {
     "enabled": false,
     "status": "DISABLED_SOURCE_CONFLICT",
-    "reason": "Current official eBRS FAQ says BDT 2/day capped at BDT 1,000 per document; older official RJSC Business Process Brief says BDT 500/day capped at BDT 1,000. No formula may be selected without reconciliation to the currently operative fee instrument and effective date.",
+    "reason": "Three official RJSC-hosted sources require reconciliation: the current eBRS FAQ reports BDT 2/day capped at BDT 1,000 per document; the eBRS fees page presents a different delay schedule (including annual/part-year bands); the older RJSC Business Process Brief reports BDT 500/day capped at BDT 1,000. The service category, delay band, effective date and governing fee instrument must be reconciled before any amount is calculated or quoted.",
     "sources": [
       "RJSC_EBRS_PUBLIC_FAQ",
+      "RJSC_EBRS_PUBLIC_FEES",
       "RJSC_OLDER_BUSINESS_PROCESS_BRIEF_FEES"
     ],
     "prohibit_customer_quote": true
