@@ -81,6 +81,15 @@ def primary_source_register_ready_for_scoring() -> bool:
         if len(rule_ids) != 85:
             return False
 
+        source_gaps = register.get("source_gaps", [])
+        if not isinstance(source_gaps, list):
+            return False
+        if any(
+            not isinstance(gap, dict) or gap.get("status") != "RESOLVED"
+            for gap in source_gaps
+        ):
+            return False
+
         artifacts = register.get("source_artifacts")
         if not isinstance(artifacts, list) or not artifacts:
             return False
