@@ -194,15 +194,20 @@ def test_live_dependency_audit_writes_fresh_report_and_passes(repo, monkeypatch)
     report = {"dependencies": [{"name": "example", "version": "1.0", "vulns": []}], "fixes": []}
     monkeypatch.setattr(closure, "REQUIREMENTS_PATH", requirements)
     monkeypatch.setattr(closure, "CURRENT_AUDIT_REPORT", report_path)
-    monkeypatch.setattr(
-        closure.subprocess,
-        "run",
-        lambda *args, **kwargs: SimpleNamespace(returncode=0, stdout=json.dumps(report), stderr=""),
-    )
+    calls = []
+
+    def fake_run(*args, **kwargs):
+        calls.append((args, kwargs))
+        return SimpleNamespace(returncode=0, stdout=json.dumps(report), stderr="")
+
+    monkeypatch.setattr(closure.subprocess, "run", fake_run)
 
     ok, message = _AUDIT_CURRENT_DEPENDENCIES()
 
     assert ok is True
+    command = calls[0][0][0]
+    assert "--ignore-vuln" not in command
+    assert "CVE-2026-137940" not in command
     assert "packages=1" in message
     assert json.loads(report_path.read_text(encoding="utf-8")) == report
 
