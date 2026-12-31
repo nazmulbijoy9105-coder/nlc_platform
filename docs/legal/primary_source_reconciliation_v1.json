@@ -99,7 +99,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -250,7 +255,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -393,7 +403,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -546,7 +561,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -757,7 +777,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -1136,7 +1161,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -1411,7 +1441,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -1675,7 +1710,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -2080,7 +2120,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -2230,7 +2275,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -2332,7 +2382,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -2477,7 +2532,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -2596,7 +2656,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -2715,7 +2780,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -2850,7 +2920,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -2979,7 +3054,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -3160,7 +3240,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -3339,7 +3424,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -3466,7 +3556,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -3584,7 +3679,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -3676,7 +3776,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -3768,7 +3873,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -3893,7 +4003,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -4044,7 +4159,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -4195,7 +4315,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -4314,7 +4439,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -4433,7 +4563,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -4552,7 +4687,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -4671,7 +4811,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -4842,7 +4987,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -5118,7 +5268,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -5400,7 +5555,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -5577,7 +5737,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -5772,7 +5937,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -6064,7 +6234,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -6329,7 +6504,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -6499,7 +6679,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -6722,7 +6907,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -6948,7 +7138,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -7300,7 +7495,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -7528,7 +7728,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -7620,7 +7825,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -7761,7 +7971,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -8120,7 +8335,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -8263,7 +8483,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -8440,7 +8665,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -8654,7 +8884,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -8853,7 +9088,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -9023,7 +9263,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -9115,7 +9360,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -9207,7 +9457,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -9335,7 +9590,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -9574,7 +9834,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -9778,7 +10043,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -9923,7 +10193,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -10042,7 +10317,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -10207,7 +10487,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -10491,7 +10776,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -10853,7 +11143,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -11205,7 +11500,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -11322,7 +11622,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -11466,7 +11771,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -11635,7 +11945,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -11828,7 +12143,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -12040,7 +12360,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -12193,7 +12518,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -12320,7 +12650,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -12447,7 +12782,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -12599,7 +12939,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -12777,7 +13122,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -12947,7 +13297,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -13092,7 +13447,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -13227,7 +13587,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -13346,7 +13711,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -13467,7 +13837,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -13637,7 +14012,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -13729,7 +14109,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -13857,7 +14242,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -14057,7 +14447,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -14288,7 +14683,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -14470,7 +14870,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -14702,7 +15107,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -14907,7 +15317,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -15026,7 +15441,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {
@@ -15145,7 +15565,12 @@
         "scope_review_reviewer_id": null,
         "scope_review_reviewer_qualification": null,
         "scope_reviewed_at": null,
-        "scope_reviewed_payload_sha256": null
+        "scope_reviewed_payload_sha256": null,
+        "conditional_applicability_status": "PENDING",
+        "verified_condition_keys": [],
+        "applicability_reviewer_id": null,
+        "applicability_reviewed_at": null,
+        "applicability_reviewed_payload_sha256": null
       },
       "fact_evidence_protocols": [
         {

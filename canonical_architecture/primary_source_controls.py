@@ -136,6 +136,15 @@ def primary_source_register_ready_for_scoring() -> bool:
                 or scope_class not in {"IN_SCOPE_RJSC", "PARTIAL"}
             ):
                 return False
+            if scope_class == "PARTIAL":
+                if (
+                    disposition != "APPROVED_CONDITIONAL"
+                    or applicability.get("conditional_applicability_status") != "VERIFIED"
+                    or not applicability.get("verified_condition_keys")
+                ):
+                    return False
+            elif disposition != "APPROVED_APPLICABLE":
+                return False
             if (
                 not isinstance(source_capture.get("sha256"), str)
                 or not SHA256_RE.fullmatch(source_capture["sha256"])
