@@ -2,6 +2,8 @@
 
 from datetime import date
 
+import pytest
+
 from app.rule_engine.engine import CompanyProfile, NLCRuleEngine, Severity
 
 
@@ -20,42 +22,25 @@ def _flags(output, rule_id):
     return [flag for flag in output.flags if flag.rule_id == rule_id]
 
 
-def test_public_company_with_unknown_listing_status_does_not_silently_skip_bsec():
-    output = _evaluate(company_type="PUBLIC_LIMITED", bsec_listed=None)
-    for rule_id in ("BSEC-001", "BSEC-002", "BSEC-003", "BSEC-004"):
-        findings = _flags(output, rule_id)
-        assert len(findings) == 1
-        assert findings[0].flag_code == "BSEC_LISTED_ISSUER_APPLICABILITY_UNKNOWN"
-        assert findings[0].severity == Severity.NOT_EVALUATED
-        assert findings[0].eval_state == "UNKNOWN"
-        assert findings[0].score_impact == 0
-
-
-def test_private_company_is_not_given_listed_issuer_bsec_findings():
-    output = _evaluate(company_type="PRIVATE_LIMITED", bsec_listed=None)
-    assert not any(flag.rule_id.startswith("BSEC-") for flag in output.flags)
-
-
-def test_public_company_confirmed_unlisted_is_not_subject_to_listed_issuer_code():
-    output = _evaluate(company_type="PUBLIC_LIMITED", bsec_listed=False)
-    assert not any(flag.rule_id.startswith("BSEC-") for flag in output.flags)
-
-
-def test_listed_public_company_with_missing_condition_status_gets_review_not_breach():
+@pytest.mark.parametrize("bsec_listed", [None, False, True])
+def test_public_company_is_outside_rjsc_assessment_regardless_of_listing(bsec_listed):
     output = _evaluate(
         company_type="PUBLIC_LIMITED",
-        bsec_listed=True,
+        bsec_listed=bsec_listed,
         bsec_quarterly_report_filed=None,
         cg_certificate_obtained=None,
         board_independent_director=None,
         audit_committee_established=None,
     )
-    for rule_id in ("BSEC-001", "BSEC-002", "BSEC-003", "BSEC-004"):
-        findings = _flags(output, rule_id)
-        assert len(findings) == 1
-        assert findings[0].severity == Severity.NOT_EVALUATED
-        assert findings[0].eval_state == "UNKNOWN"
-        assert findings[0].score_impact == 0
+    assert output.flags == []
+    assert output.rescue_sequence == []
+    assert output.score_breakdown.override_reason == "COMPANY_TYPE_OUT_OF_SCOPE"
+    assert output.score_breakdown.final_score is None
+
+
+def test_private_company_is_not_given_listed_issuer_bsec_findings():
+    output = _evaluate(company_type="PRIVATE_LIMITED", bsec_listed=None)
+    assert not any(flag.rule_id.startswith("BSEC-") for flag in output.flags)
 
 
 def test_labour_licence_scope_is_unknown_regardless_of_manufacturing_status():

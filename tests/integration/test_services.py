@@ -389,7 +389,7 @@ class TestComplianceService:
         # release pause withholds the score; counsel review is tracked separately.
         assert result["score"] is None
         assert result["risk_band"] == "NOT_EVALUATED"
-        assert result["legal_evaluation_status"] == "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
+        assert result["legal_evaluation_status"] == "NOT_EVALUATED_APPLICABILITY_UNRESOLVED"
         assert len(result["review_findings"]) == 1
         assert result["review_findings"][0]["rule_id"] == "AGM-001"
 
@@ -435,6 +435,7 @@ class TestComplianceService:
             "score": None,
             "risk_band": "NOT_EVALUATED",
             "scoring_data": "WITHHELD",
+            "legal_evaluation_status": "NOT_EVALUATED_PRODUCT_SCORING_DISABLED",
             "engine_version": "test-engine-v1",
             "rjsc_scope_version": RJSC_SCOPE_VERSION,
             "scoring_spec_version": SCORING_SPEC_VERSION,
@@ -1472,6 +1473,14 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
             "status": "AUTHORIZED", "authorized": True, "reason": "SYNTHETIC_TEST_FIXTURE"
         },
     )
+    # The evaluator's score test uses a synthetic persisted-source snapshot.
+    # Keep the production source-verification predicate fail-closed; this
+    # narrowly scoped mock supplies the test-only database loader result.
+    monkeypatch.setattr(
+        legal_proposition,
+        "nlc_rule_has_source",
+        lambda rule_id, proposition: rule_id == "AUD-001" and proposition is not None,
+    )
     monkeypatch.setattr(
         legal_proposition,
         "temporal_resolution_for_company_evaluation",
@@ -1486,6 +1495,24 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
         "assess_proposition_application",
         lambda *_args, **_kwargs: {"status": "READY_FOR_RULE_EVALUATION"},
     )
+    # This test isolates the evaluator's downstream path with a synthetic
+    # applicability approval. It does not modify the production registry or
+    # establish a real legal conclusion for AUD-001.
+    from canonical_architecture import private_limited_applicability
+    monkeypatch.setattr(
+        private_limited_applicability,
+        "private_limited_rule_applicability",
+        lambda rule_id: {
+            "rule_id": rule_id,
+            "private_limited_applicability_status": "VERIFIED_APPLICABLE",
+            "assessment_eligible": rule_id == "AUD-001",
+        },
+    )
+    monkeypatch.setattr(
+        private_limited_applicability,
+        "is_private_limited_rule_assessment_eligible",
+        lambda rule_id: rule_id == "AUD-001",
+    )
     profile = engine_module.CompanyProfile(
         company_id="integration-counsel-gate",
         company_name="Counsel Gate Integration Ltd",
@@ -1496,12 +1523,23 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
         first_auditor_appointment_verified_at=date(2026, 11, 1),
         first_auditor_appointment_verified_by="integration-reviewer",
         verified_fact_keys=frozenset({"incorporation_date", "first_auditor_appointed"}),
+        verified_fact_context={
+            "incorporation_date": {
+                "document_id": "AUD-001-INCORPORATION-RECORD",
+                "source_reference": "TEST-AUD-001-INCORPORATION",
+            },
+            "first_auditor_appointed": {
+                "document_id": "AUD-001-APPOINTMENT-RECORD",
+                "source_reference": "TEST-AUD-001-APPOINTMENT",
+            },
+        },
         # This test's patched gate represents a synthetic persisted revision;
         # supply its proposition object explicitly rather than relying on the
         # in-process candidate fallback.
         legal_proposition_registry={
             "AUD-001": legal_proposition.QUALIFIED_LEGAL_PROPOSITION_REGISTRY["AUD-001"]
         },
+        qualified_legal_reviewer_ids=frozenset({"integration-reviewer"}),
     )
     from app.rule_engine.deadlines import DeadlineDefinition, use_deadline_registry
 

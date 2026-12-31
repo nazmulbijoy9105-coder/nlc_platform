@@ -32,8 +32,8 @@ def test_unresolved_workpack_source_clears_all_capture_and_url_metadata():
     validation = rule["source_validation"]
     assert validation["source_capture_status"] == UNRESOLVED
     assert validation["source_url_mismatch"] is False
+    assert validation["source_capture_sha256"] is None
     for key in (
-        "source_capture_sha256",
         "source_capture_url",
         "source_capture_bytes",
         "source_capture_content_type",
@@ -93,8 +93,8 @@ def test_unresolved_authority_source_clears_nested_mirrors():
     assert authority_rule["source_hash_status"] == UNRESOLVED
     nested = authority_rule["source_references"]
     assert nested["source_capture_status"] == UNRESOLVED
+    assert nested["source_capture_sha256"] is None
     for key in (
-        "source_capture_sha256",
         "source_capture_url",
         "source_capture_bytes",
         "source_capture_content_type",

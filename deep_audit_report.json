@@ -1,0 +1,1391 @@
+{
+  "root": "E:\\NLC-FULL\\nlc_platform",
+  "generated_utc_note": "run on the user's machine; timestamps use local clock",
+  "rule_inventory": {
+    "register": [
+      "ACC-001",
+      "ACC-002",
+      "ACC-003",
+      "AGM-001",
+      "AGM-002",
+      "AGM-003",
+      "AGM-004",
+      "AGM-005",
+      "AGM-006",
+      "AGM-007",
+      "AR-001",
+      "AR-002",
+      "AR-003",
+      "AR-004",
+      "AUD-001",
+      "AUD-002",
+      "AUD-003",
+      "AUD-004",
+      "AUD-005",
+      "BNK-001",
+      "BNK-002",
+      "BNK-003",
+      "BOD-001",
+      "BOD-002",
+      "BOD-003",
+      "BSEC-001",
+      "BSEC-002",
+      "BSEC-003",
+      "BSEC-004",
+      "CAP-001",
+      "CAP-002",
+      "CAP-003",
+      "CAP-004",
+      "CHG-001",
+      "DEF-001",
+      "DEF-002",
+      "DIR-001",
+      "DIR-002",
+      "DIR-003",
+      "DIR-004",
+      "DIR-005",
+      "DIR-006",
+      "DIR-007",
+      "DIR-008",
+      "DIR-010",
+      "ESC-001",
+      "ESC-002",
+      "ESC-003",
+      "ESC-004",
+      "ESC-005",
+      "FX-001",
+      "INC-001",
+      "INC-003",
+      "INC-004",
+      "INC-005",
+      "INC-006",
+      "INC-007",
+      "LBR-001",
+      "LBR-002",
+      "LBR-003",
+      "MEM-001",
+      "OFF-001",
+      "REG-001",
+      "REG-002",
+      "REG-003",
+      "SH-001",
+      "SH-002",
+      "SH-003",
+      "STR-001",
+      "STR-002",
+      "STR-003",
+      "TAX-001",
+      "TAX-002",
+      "TAX-003",
+      "TAX-004",
+      "TL-001",
+      "TL-002",
+      "TR-001",
+      "TR-002",
+      "TR-003",
+      "TR-004",
+      "TR-005",
+      "TR-006",
+      "VAT-002",
+      "VAT-003"
+    ],
+    "workpack": [
+      "ACC-001",
+      "ACC-002",
+      "ACC-003",
+      "AGM-001",
+      "AGM-002",
+      "AGM-003",
+      "AGM-004",
+      "AGM-005",
+      "AGM-006",
+      "AGM-007",
+      "AR-001",
+      "AR-002",
+      "AR-003",
+      "AR-004",
+      "AUD-001",
+      "AUD-002",
+      "AUD-003",
+      "AUD-004",
+      "AUD-005",
+      "BNK-001",
+      "BNK-002",
+      "BNK-003",
+      "BOD-001",
+      "BOD-002",
+      "BOD-003",
+      "BSEC-001",
+      "BSEC-002",
+      "BSEC-003",
+      "BSEC-004",
+      "CAP-001",
+      "CAP-002",
+      "CAP-003",
+      "CAP-004",
+      "CHG-001",
+      "DEF-001",
+      "DEF-002",
+      "DIR-001",
+      "DIR-002",
+      "DIR-003",
+      "DIR-004",
+      "DIR-005",
+      "DIR-006",
+      "DIR-007",
+      "DIR-008",
+      "DIR-010",
+      "ESC-001",
+      "ESC-002",
+      "ESC-003",
+      "ESC-004",
+      "ESC-005",
+      "FX-001",
+      "INC-001",
+      "INC-003",
+      "INC-004",
+      "INC-005",
+      "INC-006",
+      "INC-007",
+      "LBR-001",
+      "LBR-002",
+      "LBR-003",
+      "MEM-001",
+      "OFF-001",
+      "REG-001",
+      "REG-002",
+      "REG-003",
+      "SH-001",
+      "SH-002",
+      "SH-003",
+      "STR-001",
+      "STR-002",
+      "STR-003",
+      "TAX-001",
+      "TAX-002",
+      "TAX-003",
+      "TAX-004",
+      "TL-001",
+      "TL-002",
+      "TR-001",
+      "TR-002",
+      "TR-003",
+      "TR-004",
+      "TR-005",
+      "TR-006",
+      "VAT-002",
+      "VAT-003"
+    ],
+    "hash_register": [
+      "ACC-001",
+      "ACC-002",
+      "ACC-003",
+      "AGM-001",
+      "AGM-002",
+      "AGM-003",
+      "AGM-004",
+      "AGM-005",
+      "AGM-006",
+      "AGM-007",
+      "AR-001",
+      "AR-002",
+      "AR-003",
+      "AR-004",
+      "AUD-001",
+      "AUD-002",
+      "AUD-003",
+      "AUD-004",
+      "AUD-005",
+      "BNK-001",
+      "BNK-002",
+      "BNK-003",
+      "BOD-001",
+      "BOD-002",
+      "BOD-003",
+      "BSEC-001",
+      "BSEC-002",
+      "BSEC-003",
+      "BSEC-004",
+      "CAP-001",
+      "CAP-002",
+      "CAP-003",
+      "CAP-004",
+      "CHG-001",
+      "DEF-001",
+      "DEF-002",
+      "DIR-001",
+      "DIR-002",
+      "DIR-003",
+      "DIR-004",
+      "DIR-005",
+      "DIR-006",
+      "DIR-007",
+      "DIR-008",
+      "DIR-010",
+      "ESC-001",
+      "ESC-002",
+      "ESC-003",
+      "ESC-004",
+      "ESC-005",
+      "FX-001",
+      "INC-001",
+      "INC-003",
+      "INC-004",
+      "INC-005",
+      "INC-006",
+      "INC-007",
+      "LBR-001",
+      "LBR-002",
+      "LBR-003",
+      "MEM-001",
+      "OFF-001",
+      "REG-001",
+      "REG-002",
+      "REG-003",
+      "SH-001",
+      "SH-002",
+      "SH-003",
+      "STR-001",
+      "STR-002",
+      "STR-003",
+      "TAX-001",
+      "TAX-002",
+      "TAX-003",
+      "TAX-004",
+      "TL-001",
+      "TL-002",
+      "TR-001",
+      "TR-002",
+      "TR-003",
+      "TR-004",
+      "TR-005",
+      "TR-006",
+      "VAT-002",
+      "VAT-003"
+    ]
+  },
+  "distinct_captures": {
+    "ACC-001": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "ACC-002": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "ACC-003": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "AGM-001": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "AGM-002": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "AGM-003": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "AGM-004": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "AGM-005": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "AGM-006": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "AGM-007": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "AR-001": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "AR-002": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "AR-003": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "AR-004": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "AUD-001": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "AUD-002": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "AUD-003": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "AUD-004": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "AUD-005": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "BNK-001": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "BNK-002": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "BNK-003": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "BOD-001": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "BOD-002": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "BOD-003": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "BSEC-001": {
+      "source_id": "SRC-794eff44a6487e87",
+      "url": "https://sec.gov.bd/storage/laws/Gazette_Notification_on_Financial_Reporting_and_Disclosure_08.08.2018.pdf",
+      "sha256": "72ae5382fa965d5515a880727f56c9f06811bce8bebc30669cb8794abdf96ab9",
+      "artifact": "artifacts/SRC-794eff44a6487e87.pdf"
+    },
+    "BSEC-002": {
+      "source_id": "BD_BSEC_CGC_2018",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+      "sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
+      "artifact": "artifacts/BD_BSEC_CGC_2018.pdf"
+    },
+    "BSEC-003": {
+      "source_id": "BD_BSEC_CGC_2018",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+      "sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
+      "artifact": "artifacts/BD_BSEC_CGC_2018.pdf"
+    },
+    "BSEC-004": {
+      "source_id": "BD_BSEC_CGC_2018",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/26317_79581.pdf",
+      "sha256": "d57cc282ab771c1caa34883a8ebe737ac98ff66c06608fd44a03c766a2ed5ed4",
+      "artifact": "artifacts/BD_BSEC_CGC_2018.pdf"
+    },
+    "CAP-001": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "CAP-002": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "CAP-003": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "CAP-004": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "CHG-001": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "DEF-001": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "DEF-002": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "DIR-001": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "DIR-002": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "DIR-003": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "DIR-004": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "DIR-005": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "DIR-006": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "DIR-007": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "DIR-008": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "DIR-010": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "ESC-001": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "ESC-002": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "ESC-003": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "ESC-004": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "ESC-005": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "FX-001": {
+      "source_id": "SRC-e047ceec82f33a01",
+      "url": "https://bdlaws.minlaw.gov.bd/act-218.html",
+      "sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54",
+      "artifact": "artifacts/SRC-e047ceec82f33a01.html"
+    },
+    "INC-001": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "INC-003": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "INC-004": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "INC-005": {
+      "source_id": "SRC-8bfb709675d8b51b",
+      "url": "https://www.bb.org.bd/mediaroom/circulars/fepd/mar042018fepd08e.pdf",
+      "sha256": "23dd3f50cfe1ea67747fc933e890f55f0230d8b104dc3e8db63a000ae5eee59f",
+      "artifact": "artifacts/SRC-8bfb709675d8b51b.pdf"
+    },
+    "INC-006": {
+      "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
+      "sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
+      "artifact": "artifacts/BD_BIDA_PROCEDURE_2023_29_MAY.pdf"
+    },
+    "INC-007": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "LBR-001": {
+      "source_id": "SRC-b93cacbb37271cae",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
+      "sha256": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07",
+      "artifact": "artifacts/SRC-b93cacbb37271cae.html"
+    },
+    "LBR-002": {
+      "source_id": "SRC-b93cacbb37271cae",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
+      "sha256": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07",
+      "artifact": "artifacts/SRC-b93cacbb37271cae.html"
+    },
+    "LBR-003": {
+      "source_id": "SRC-b93cacbb37271cae",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-952.html",
+      "sha256": "b22fa1b57681ff79e11b6efb9edfd8b000c15db23aafd512a92d7179ed5cee07",
+      "artifact": "artifacts/SRC-b93cacbb37271cae.html"
+    },
+    "MEM-001": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "OFF-001": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "REG-001": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "REG-002": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "REG-003": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "SH-001": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "SH-002": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "SH-003": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "STR-001": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "STR-002": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "STR-003": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "TAX-001": {
+      "source_id": "SRC-67c0507d721695c4",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
+      "sha256": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612",
+      "artifact": "artifacts/SRC-67c0507d721695c4.html"
+    },
+    "TAX-002": {
+      "source_id": "SRC-1f6cd87d2e789c4a",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
+      "sha256": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
+      "artifact": "artifacts/SRC-1f6cd87d2e789c4a.html"
+    },
+    "TAX-003": {
+      "source_id": "SRC-67c0507d721695c4",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
+      "sha256": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612",
+      "artifact": "artifacts/SRC-67c0507d721695c4.html"
+    },
+    "TAX-004": {
+      "source_id": "SRC-67c0507d721695c4",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1429.html",
+      "sha256": "c32439e8ba7def011bb5bb0f6e3aaf7e62d2e533862cd720eef40341390b2612",
+      "artifact": "artifacts/SRC-67c0507d721695c4.html"
+    },
+    "TL-001": {
+      "source_id": "SRC-b82b72d0e1d0f1a4",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
+      "sha256": "e268a2d84222ee969c56899e4a6cef451641849dd36fdaeba344e1572a44633b",
+      "artifact": "artifacts/SRC-b82b72d0e1d0f1a4.html"
+    },
+    "TL-002": {
+      "source_id": "SRC-b82b72d0e1d0f1a4",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
+      "sha256": "e268a2d84222ee969c56899e4a6cef451641849dd36fdaeba344e1572a44633b",
+      "artifact": "artifacts/SRC-b82b72d0e1d0f1a4.html"
+    },
+    "TR-001": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "TR-002": {
+      "source_id": "BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf",
+      "sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
+      "artifact": "artifacts/BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE.pdf"
+    },
+    "TR-003": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "TR-004": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "TR-005": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "TR-006": {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "artifact": "artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    "VAT-002": {
+      "source_id": "SRC-1f6cd87d2e789c4a",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
+      "sha256": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
+      "artifact": "artifacts/SRC-1f6cd87d2e789c4a.html"
+    },
+    "VAT-003": {
+      "source_id": "SRC-1f6cd87d2e789c4a",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
+      "sha256": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
+      "artifact": "artifacts/SRC-1f6cd87d2e789c4a.html"
+    }
+  },
+  "summary": {
+    "rules_in_register": 85,
+    "rules_in_workpack": 85,
+    "rules_in_hash_register": 85,
+    "errors": 85,
+    "warnings": 1,
+    "infos": 0
+  },
+  "findings": [
+    {
+      "file": "register",
+      "rule": "ACC-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "ACC-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "ACC-003",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "AGM-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "AGM-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "AGM-003",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "AGM-004",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "AGM-005",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "AGM-006",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "AGM-007",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "AR-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "AR-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "AR-003",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "AR-004",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "AUD-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "AUD-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "AUD-003",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "AUD-004",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "AUD-005",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "BNK-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "BNK-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "BNK-003",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "BOD-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "BOD-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "BOD-003",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "BSEC-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-794eff44a6487e87.pdf"
+    },
+    {
+      "file": "register",
+      "rule": "BSEC-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/BD_BSEC_CGC_2018.pdf"
+    },
+    {
+      "file": "register",
+      "rule": "BSEC-003",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/BD_BSEC_CGC_2018.pdf"
+    },
+    {
+      "file": "register",
+      "rule": "BSEC-004",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/BD_BSEC_CGC_2018.pdf"
+    },
+    {
+      "file": "register",
+      "rule": "CAP-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "CAP-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "CAP-003",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "CAP-004",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "CHG-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "DEF-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "DEF-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "DIR-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "DIR-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "DIR-003",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "DIR-004",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "DIR-005",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "DIR-006",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "DIR-007",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "DIR-008",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "DIR-010",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "ESC-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "ESC-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "ESC-003",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "ESC-004",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "ESC-005",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "FX-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-e047ceec82f33a01.html"
+    },
+    {
+      "file": "register",
+      "rule": "FX-001",
+      "code": "NON_PRINT_URL",
+      "severity": "WARNING",
+      "detail": "captured URL is not the act-print view: https://bdlaws.minlaw.gov.bd/act-218.html"
+    },
+    {
+      "file": "register",
+      "rule": "INC-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "INC-003",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "INC-004",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "INC-005",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-8bfb709675d8b51b.pdf"
+    },
+    {
+      "file": "register",
+      "rule": "INC-006",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/BD_BIDA_PROCEDURE_2023_29_MAY.pdf"
+    },
+    {
+      "file": "register",
+      "rule": "INC-007",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "LBR-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-b93cacbb37271cae.html"
+    },
+    {
+      "file": "register",
+      "rule": "LBR-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-b93cacbb37271cae.html"
+    },
+    {
+      "file": "register",
+      "rule": "LBR-003",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-b93cacbb37271cae.html"
+    },
+    {
+      "file": "register",
+      "rule": "MEM-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "OFF-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "REG-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "REG-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "REG-003",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "SH-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "SH-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "SH-003",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "STR-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "STR-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "STR-003",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "TAX-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-67c0507d721695c4.html"
+    },
+    {
+      "file": "register",
+      "rule": "TAX-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-1f6cd87d2e789c4a.html"
+    },
+    {
+      "file": "register",
+      "rule": "TAX-003",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-67c0507d721695c4.html"
+    },
+    {
+      "file": "register",
+      "rule": "TAX-004",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-67c0507d721695c4.html"
+    },
+    {
+      "file": "register",
+      "rule": "TL-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-b82b72d0e1d0f1a4.html"
+    },
+    {
+      "file": "register",
+      "rule": "TL-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-b82b72d0e1d0f1a4.html"
+    },
+    {
+      "file": "register",
+      "rule": "TR-001",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "TR-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/BD_FINANCE_ACT_13_2022_STAMP_SCHEDULE.pdf"
+    },
+    {
+      "file": "register",
+      "rule": "TR-003",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "TR-004",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "TR-005",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "TR-006",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-618b6f0bce839c6c.html"
+    },
+    {
+      "file": "register",
+      "rule": "VAT-002",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-1f6cd87d2e789c4a.html"
+    },
+    {
+      "file": "register",
+      "rule": "VAT-003",
+      "code": "ARTIFACT_MISSING",
+      "severity": "ERROR",
+      "detail": "artifact file not found: artifacts/SRC-1f6cd87d2e789c4a.html"
+    }
+  ]
+}

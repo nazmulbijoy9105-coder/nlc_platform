@@ -12,5 +12,7 @@ def test_dir_007_does_not_claim_universal_scope_or_verified_deadline():
     rule = APPLICABILITY_REGISTRY["DIR-007"]
     assert rule.applies_to == ("UNCONFIRMED_REQUIRES_COUNSEL_MAPPING",)
     assert rule.conditions == ("director_appointed",)
-    assert "UNRESOLVED" in rule.notes
-    assert "Do not infer a filing breach" in rule.notes
+    assert "unresolved" in rule.notes.casefold()
+    assert "authenticated text and persisted legal approval" in rule.notes
+    assert "Do not calculate a deadline or determine breach" in rule.notes
+    assert "retain UNKNOWN and zero impact" in rule.notes

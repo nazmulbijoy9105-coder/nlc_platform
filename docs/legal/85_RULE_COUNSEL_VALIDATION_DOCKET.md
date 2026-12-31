@@ -839,12 +839,12 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 - **Minimum negative tests:** wrong company class; unknown fact; missing document only; valid extension/condonation; timely filing; appeal/stay/order; inapplicable sector/listing; contradictory evidence.
 - **Counsel decision:** PENDING — reviewer, enrolment/chamber, review date, exact scope and next review required.
 
-### DIR-007 — Director Consent Not Filed Within 30 Days
+### DIR-007 — Director Consent Filing Legal Basis Unresolved
 
-- **Catalogue anchor:** Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review
-- **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review
+- **Catalogue anchor:** Companies Act 1994 (Bangladesh) — unresolved Section 92 / Section 93(2) proposition
+- **Current canonical provision candidate (unresolved):** UNRESOLVED CANDIDATE — Sections 92 / 93(2), Companies Act 1994 (Bangladesh)
 
-- **Source reconciliation (7 Nov 2026):** The Companies Act text distinguishes s.92 pre-appointment consent/eligibility requirements from s.93(2), which requires the signed consent to be filed with the Registrar within 30 days after appointment. The RJSC eBRS FAQ/Form IX materials label Form IX with s.92 while also describing a 30-day post-appointment filing. Do not collapse the form reference and statutory trigger into one unqualified citation. The current 30-day engine rule is provisionally anchored to s.93(2); a qualified Bangladesh legal reviewer must confirm the applicable form mapping and any transitional/current RJSC instructions before approval.
+- **Source reconciliation (30 Dec 2026):** The existing register records conflicting references: RJSC Form IX materials cross-reference section 92, while an earlier candidate mapping asserted section 93(2). The present record does not establish whether these references concern distinct duties, which provision governs the asserted filing obligation, or the operative trigger and period. Neither candidate is adopted as the statutory anchor. Do not calculate a deadline or infer breach until authenticated operative text, the applicable Form IX instructions, amendment/commencement history and a persisted qualified legal approval resolve the proposition.
 
 
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
@@ -1249,8 +1249,9 @@ This docket expands source triage into a traceable rule-by-rule review record fo
 
 ### REG-002 — Core Statutory Registers Missing
 
-- **Catalogue anchor:** Sections 34, 89, 174, Companies Act 1994 (Bangladesh)
-- **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Sections 34, 89, 174, Companies Act 1994 (Bangladesh)
+- **Catalogue anchor:** Sections 34, 89, 115(1), 174, Companies Act 1994 (Bangladesh)
+- **Current canonical provision candidate (unverified):** UNVERIFIED CANDIDATE — Sections 34, 89, 115(1), 174, Companies Act 1994 (Bangladesh)
+- **Review scope:** Assess the internal register of directors and managers separately from the Form XII particulars return under Section 115(2) (DIR-001). Filing Form XII is not evidence that the internal register is maintained.
 
 - **Current seed default severity / score impact / BLACK override:** NOT_EVALUATED / 0 / false (fail-closed pending source verification and qualified legal review)
 - **Catalogue scope:** UNCONFIRMED_REQUIRES_COUNSEL_MAPPING

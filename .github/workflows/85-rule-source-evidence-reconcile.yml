@@ -29,6 +29,7 @@ jobs:
         run: |
           python tools/acquire_85_rule_source_artifacts.py \
             --register docs/legal/85_rule_operating_interval_register_v1.json \
+            --scope-registry canonical_architecture/rjsc_scope_registry_v1.json \
             --out artifacts/85-rule-source-capture
       - name: Reconcile all legal registers and hash coverage
         id: apply
@@ -42,32 +43,6 @@ jobs:
             --hash-register docs/legal/85_rule_source_hash_register_v1.json \
             --workflow-run-id "$GITHUB_RUN_ID" \
             --out artifacts/85-rule-source-hash-register-updates
-      - name: Commit source evidence, including partial results
-        if: always() && steps.apply.outcome == 'success'
-        env:
-          TARGET_BRANCH: ${{ inputs.target_branch }}
-        run: |
-          cp artifacts/85-rule-source-hash-register-updates/85_rule_operating_interval_register_v1.json docs/legal/
-          cp artifacts/85-rule-source-hash-register-updates/85_rule_source_and_evidence_workpack_v1.json docs/legal/
-          cp artifacts/85-rule-source-hash-register-updates/85_rule_consolidated_authority_register_v1.json docs/legal/
-          cp artifacts/85-rule-source-hash-register-updates/85_rule_source_hash_register_v1.json docs/legal/
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/legal/85_rule_operating_interval_register_v1.json docs/legal/85_rule_source_and_evidence_workpack_v1.json docs/legal/85_rule_consolidated_authority_register_v1.json docs/legal/85_rule_source_hash_register_v1.json
-          if git diff --cached --quiet; then
-            echo "No source evidence changes."
-            exit 0
-          fi
-          git commit -m "Reconcile 85-rule source capture and hash evidence"
-          if ! [[ "$TARGET_BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]]; then
-            echo "Invalid target branch name."
-            exit 1
-          fi
-          if [ "$TARGET_BRANCH" = "main" ] || [ "$TARGET_BRANCH" = "master" ]; then
-            echo "Refusing to commit legal-source metadata directly to the production branch."
-            exit 1
-          fi
-          git push origin "HEAD:$TARGET_BRANCH"
       - name: Require complete primary-source and recorded-source capture
         if: always()
         env:
@@ -92,6 +67,37 @@ jobs:
               sys.exit(1)
           print("All 85 rule rows have captured primary-source SHA-256 values; legal authenticity and interval gates remain separate.")
           PY
+      - name: Commit complete source evidence to the selected PR branch
+        env:
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+        run: |
+          cp artifacts/85-rule-source-hash-register-updates/85_rule_operating_interval_register_v1.json docs/legal/
+          cp artifacts/85-rule-source-hash-register-updates/85_rule_source_and_evidence_workpack_v1.json docs/legal/
+          cp artifacts/85-rule-source-hash-register-updates/85_rule_consolidated_authority_register_v1.json docs/legal/
+          cp artifacts/85-rule-source-hash-register-updates/85_rule_source_hash_register_v1.json docs/legal/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/legal/85_rule_operating_interval_register_v1.json docs/legal/85_rule_source_and_evidence_workpack_v1.json docs/legal/85_rule_consolidated_authority_register_v1.json docs/legal/85_rule_source_hash_register_v1.json
+          if git diff --cached --quiet; then
+            echo "No source evidence changes."
+            exit 0
+          fi
+          git commit -m "Reconcile 85-rule source capture and hash evidence"
+          # Accept short branch names only. Reject fully-qualified refs so
+          # refs/heads/main cannot bypass the production-branch protection.
+          if [[ "$TARGET_BRANCH" == refs/* ]] || ! [[ "$TARGET_BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+            echo "Invalid target branch name; provide a short branch name, not a fully-qualified ref."
+            exit 1
+          fi
+          if ! git check-ref-format --branch "$TARGET_BRANCH" >/dev/null 2>&1; then
+            echo "Invalid Git branch name."
+            exit 1
+          fi
+          if [ "$TARGET_BRANCH" = "main" ] || [ "$TARGET_BRANCH" = "master" ]; then
+            echo "Refusing to commit legal-source metadata directly to the production branch."
+            exit 1
+          fi
+          git push origin "HEAD:refs/heads/$TARGET_BRANCH"
       - name: Retain source bytes and evidence manifest
         if: always()
         uses: actions/upload-artifact@v4

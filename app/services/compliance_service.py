@@ -1372,7 +1372,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 await rescue_svc.generate_rescue_plan(
                     company_id=company_id,
                     engine_output=output,
-                    **({"evaluation_run": evaluation_run} if evaluation_run is not None else {}),
+                    evaluation_run=evaluation_run,
                     assigned_staff_id=assigned_staff_id,
                     created_by=getattr(self, '_current_user_id', None),
                     engagement_id=None,  # RES-010: explicit linkage, populated by service
@@ -1501,8 +1501,11 @@ class ComplianceService(BaseService[ComplianceFlag]):
             else None
         )
 
-        # No remediation workflow may be triggered from a provisional, unreleased score.
-        rescue_required = bool(score_for_current is not None and _is_rescue_required(output))
+        # Rescue eligibility is independent of score publication. RescueService
+        # separately requires a unique, evidence-supported, temporally resolved
+        # RJSC finding and exact persisted evaluation lineage before it writes a plan.
+        # The score itself remains withheld unless the persisted legal release gate opens.
+        rescue_required = bool(_is_rescue_required(output))
         if rescue_required and not _has_rescue_output(output):
             logger.warning(
                 "rescue_required_but_no_sequence company=%s black=%s red=%s override=%s",

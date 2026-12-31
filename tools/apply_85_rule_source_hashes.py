@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
 """Apply acquired byte hashes to NLC legal source records without legal promotion."""
 from __future__ import annotations
-import argparse, hashlib, json
+import argparse, hashlib, json, re, sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.propagate_source_hashes import (  # noqa: E402
+    _populate_authority_rule,
+    _populate_workpack_rule,
+)
 
 def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
@@ -134,7 +141,7 @@ def main():
     p.add_argument("--workflow-run-id", default=None)
     p.add_argument("--out", required=True, type=Path)
     a=p.parse_args()
-    manifest=load(a.manifest); urls=records_by_url(manifest)
+    manifest=load(a.manifest); urls=records_by_url(manifest, a.manifest.parent)
     interval=load(a.interval_register); workpack=load(a.workpack); authority=load(a.authority_register)
     hash_register=load(a.hash_register)
     interval_by_rule, workpack_by_rule, authority_by_rule = map(by_rule, (interval, workpack, authority))
@@ -183,8 +190,7 @@ def main():
         chain=row.get("statutory_chain") or {}
         primary=chain.get("primary_instrument") or {}
         source=(row.get("source_validation") or {})
-        candidates=[source.get("primary_source_url"), primary.get("url"), primary.get("official_document_url"), primary.get("gazette"), primary.get("gazette_artifact_url")]
-        url=next((candidate for candidate in candidates if candidate in urls), None)
+        url = primary_urls.get(rid)
         if url:
             rec=urls[url]
             source["source_capture_sha256"]=rec["sha256"]
@@ -196,7 +202,8 @@ def main():
         else:
             report["rules_missing_primary_source_hash"].append(rid)
         row["source_validation"]=source
-        attach(primary,urls,("url","official_document_url","gazette_artifact_url","official_text_url"))
+        if url:
+            attach(primary, {url: urls[url]}, ("url", "official_document_url", "gazette_artifact_url", "official_text_url"))
         attach(chain.get("commencement_instrument"),urls,("gazette_pdf_url","official_document_url","url"))
         for ev in chain.get("amendment_events",[]):
             attach(ev,urls,("gazette_evidence_url","official_text_url","url","official_document_url"))
@@ -207,8 +214,7 @@ def main():
         auth=row.get("authority") or {}
         primary=auth.get("primary_instrument") or {}
         source=auth.get("source_validation") or {}
-        candidates=[source.get("primary_source_url"), primary.get("url"), primary.get("official_document_url"), primary.get("gazette"), primary.get("gazette_artifact_url")]
-        url=next((candidate for candidate in candidates if candidate in urls), None)
+        url = primary_urls.get(rid)
         if url:
             rec=urls[url]
             source["source_capture_sha256"]=rec["sha256"]
@@ -218,7 +224,8 @@ def main():
             source["source_capture_retrieved_at_utc"]=rec.get("retrieved_at_utc")
         auth["source_validation"]=source
         row["authority"]=auth
-        attach(primary,urls,("url","official_document_url","gazette_artifact_url","official_text_url"))
+        if url:
+            attach(primary, {url: urls[url]}, ("url", "official_document_url", "gazette_artifact_url", "official_text_url"))
         attach(auth.get("commencement_instrument"),urls,("gazette_pdf_url","official_document_url","url"))
         for ev in auth.get("amendment_events",[]):
             attach(ev,urls,("gazette_evidence_url","official_text_url","url","official_document_url"))
@@ -227,6 +234,7 @@ def main():
     # Keep row-level completeness count sourced from the consolidated 85-row register.
     report["rules_with_primary_source_hash_count"]=len(set(report["rules_with_primary_source_hash"]))
     report["rules_missing_primary_source_hash_count"]=85-report["rules_with_primary_source_hash_count"]
+    report["primary_source_mapping_blockers"] = mapping_blocks
     report["hashes_are_not_authenticity_or_legal_effect_approval"]=True
     report["legal_release_authorized"]=authority.get("legal_release_authorized",False)
     report["scoring_release_authorized"]=authority.get("scoring_release_authorized",False)
@@ -245,6 +253,9 @@ def main():
         if not record:
             continue
         source_id = record.get("source_id") or f"SRC-{hashlib.sha256(source_url.encode()).hexdigest()[:16]}"
+        previous = captured_primary_sources.get(source_id)
+        if previous is not None and previous["url"] != source_url:
+            raise ValueError(f"Primary source ID is bound to more than one URL: {source_id}")
         captured_primary_by_rule[rule_id] = source_id
         captured_primary_sources[source_id] = {
             "source_id": source_id,
@@ -263,7 +274,7 @@ def main():
     hash_register["historical_rule_source_mappings"] = [
         [rule_id, source_id]
         for rule_id, source_id in sorted(previous_rule_mappings.items())
-        if rule_id not in captured_primary_by_rule
+        if source_id and rule_id not in captured_primary_by_rule
     ]
     previous_related = {
         row.get("source_id"): row
@@ -286,10 +297,19 @@ def main():
     hash_register["related_sources"] = sorted(
         previous_related.values(), key=lambda row: row["source_id"]
     )
+    # One row per canonical rule. None means unmapped, never a dropped rule.
     hash_register["rules"] = [
-        [rule_id, captured_primary_by_rule[rule_id]]
-        for rule_id in sorted(captured_primary_by_rule)
+        [rule_id, captured_primary_by_rule.get(rule_id)]
+        for rule_id in sorted(workpack_by_rule)
     ]
+    # Refresh rule-level and nested capture fields from this run's mapping so
+    # that no digest from an earlier run survives at either level.
+    authority_rows = by_rule(authority)
+    for rule_id, row in workpack_by_rule.items():
+        source_id = captured_primary_by_rule.get(rule_id)
+        source_record = captured_primary_sources.get(source_id)
+        _populate_workpack_rule(row, source_id, source_record)
+        _populate_authority_rule(authority_rows[rule_id], source_id, source_record)
     hash_register["canonical_rule_count"] = 85
     hash_register["unique_primary_source_count"] = len(captured_primary_sources)
     hash_register["hash_coverage"] = (
