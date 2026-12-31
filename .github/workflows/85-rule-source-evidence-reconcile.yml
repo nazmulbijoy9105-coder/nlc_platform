@@ -83,15 +83,21 @@ jobs:
             exit 0
           fi
           git commit -m "Reconcile 85-rule source capture and hash evidence"
-          if ! [[ "$TARGET_BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]]; then
-            echo "Invalid target branch name."
+          # Accept short branch names only. Reject fully-qualified refs so
+          # refs/heads/main cannot bypass the production-branch protection.
+          if [[ "$TARGET_BRANCH" == refs/* ]] || ! [[ "$TARGET_BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+            echo "Invalid target branch name; provide a short branch name, not a fully-qualified ref."
+            exit 1
+          fi
+          if ! git check-ref-format --branch "$TARGET_BRANCH" >/dev/null 2>&1; then
+            echo "Invalid Git branch name."
             exit 1
           fi
           if [ "$TARGET_BRANCH" = "main" ] || [ "$TARGET_BRANCH" = "master" ]; then
             echo "Refusing to commit legal-source metadata directly to the production branch."
             exit 1
           fi
-          git push origin "HEAD:$TARGET_BRANCH"
+          git push origin "HEAD:refs/heads/$TARGET_BRANCH"
       - name: Retain source bytes and evidence manifest
         if: always()
         uses: actions/upload-artifact@v4
