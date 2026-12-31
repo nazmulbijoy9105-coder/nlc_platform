@@ -95,10 +95,32 @@ def primary_source_register_ready_for_scoring() -> bool:
         for row in rows:
             if not isinstance(row, dict):
                 return False
+            applicability = row.get("company_type_applicability") or {}
+            scope_class = applicability.get("scope_class")
+            if applicability.get("scope_review_status") != "VERIFIED":
+                return False
+            if (
+                not applicability.get("scope_review_evidence")
+                or not applicability.get("scope_review_reviewer_id")
+                or not applicability.get("scope_review_reviewer_qualification")
+                or not applicability.get("scope_reviewed_at")
+                or not SHA256_RE.fullmatch(
+                    str(applicability.get("scope_reviewed_payload_sha256") or "")
+                )
+            ):
+                return False
+            disposition = row.get("disposition")
+            if scope_class == "OUT_OF_SCOPE":
+                if disposition != "OUT_OF_RJSC_SCOPE":
+                    return False
+                # External-law merits are not required for a rule excluded from
+                # the RJSC-only product, but the exclusion itself needs review.
+                continue
+
             proposition = row.get("legal_proposition") or {}
             interval = row.get("operative_interval") or {}
-            applicability = row.get("company_type_applicability") or {}
             protocols = row.get("fact_evidence_protocols")
+            source_capture = row.get("source_capture") or {}
             if (
                 proposition.get("status") != "VERIFIED"
                 or not proposition.get("exact_bangla_text")
@@ -109,7 +131,15 @@ def primary_source_register_ready_for_scoring() -> bool:
                 or not interval.get("effective_from")
             ):
                 return False
-            if applicability.get("status") != "VERIFIED":
+            if (
+                applicability.get("status") != "VERIFIED"
+                or scope_class not in {"IN_SCOPE_RJSC", "PARTIAL"}
+            ):
+                return False
+            if (
+                not isinstance(source_capture.get("sha256"), str)
+                or not SHA256_RE.fullmatch(source_capture["sha256"])
+            ):
                 return False
             if not isinstance(protocols, list) or not protocols:
                 return False
@@ -119,11 +149,7 @@ def primary_source_register_ready_for_scoring() -> bool:
                 for item in protocols
             ):
                 return False
-            if row.get("disposition") not in {
-                "APPROVED_APPLICABLE",
-                "APPROVED_NOT_APPLICABLE",
-                "OUT_OF_RJSC_SCOPE",
-            }:
+            if disposition != "APPROVED_APPLICABLE":
                 return False
 
         forms = register.get("form_artifacts", [])
