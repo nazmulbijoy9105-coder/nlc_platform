@@ -2,13 +2,8 @@
   "register_type": "NLC_85_RULE_PRIMARY_SOURCE_HASH_REGISTER",
   "as_of_date": "2026-12-18",
   "canonical_rule_count": 85,
-<<<<<<< HEAD
-  "hash_coverage": "85/85 historical rule-to-source SHA-256 links recorded; latest acquisition run 48777592727 contains 84/85 current captures; INC-006 link is historical and requires byte-for-byte recapture.",
-  "unique_primary_source_count": 10,
-=======
   "hash_coverage": "85/85 rule rows have primary-source SHA-256 mappings; 49/50 recorded source URLs were captured in the 2026-12-18 run; source-capture completeness remains blocked.",
   "unique_primary_source_count": 11,
->>>>>>> origin/main
   "hash_semantics": "SHA-256 of exact bytes retrieved from the listed official issuer/Gazette URL; byte integrity only, not legal authenticity or legal-effect approval.",
   "sources": [
     {
@@ -78,15 +73,6 @@
       "source_id": "SRC-618b6f0bce839c6c",
       "title": "Companies Act, 1994 (Act XVIII of 1994)",
       "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
-<<<<<<< HEAD
-      "sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
-      "bytes": 2030544,
-      "content_type": "text/html;charset=UTF-8",
-      "retrieved_at_utc": "2026-12-14T01:51:45Z",
-      "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
-      "capture_note": "SHA-256 and byte count identify captured bytes only; issuer authenticity, exact provision mapping, amendment completeness, legal effect and operative interval require separate validation.",
-      "artifact_path": "capture/companies_act_1994/act-print-788.html"
-=======
       "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
       "bytes": 2030544,
       "content_type": "text/html;charset=UTF-8",
@@ -97,7 +83,6 @@
       "source_roles": [
         "RULE_PRIMARY_INSTRUMENT"
       ]
->>>>>>> origin/main
     },
     {
       "source_id": "SRC-67c0507d721695c4",
@@ -187,28 +172,9 @@
       "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "final_url": "https://bdlaws.minlaw.gov.bd/act-218.html",
       "artifact_path": "artifacts/SRC-e047ceec82f33a01.html",
-<<<<<<< HEAD
-      "capture_note": "SHA-256 and byte count identify captured bytes only; issuer authenticity, exact provision mapping, amendment completeness, legal effect and operative interval require separate validation."
-    },
-    {
-      "source_id": "BD_BIDA_PROCEDURE_2023_29_MAY",
-      "title": "BIDA Procedure 2023, Memo No. 03.219.344.00.00.1142.2019-849",
-      "url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
-      "sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
-      "bytes": 457812,
-      "content_type": "application/pdf",
-      "retrieved_at_utc": "2026-12-10T20:10:53.297518+00:00",
-      "capture_status": "HISTORICAL_HASH_RECORDED_NOT_RECAPTURED",
-      "latest_capture_status": "NOT_CAPTURED_IN_RUN_48777592727",
-      "historical_claimed_sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
-      "authentication_note": "Product-owner decision 2026-12-14. Sources: BDLaws consolidated Bengali Act, SRO 321-Law/1994 Gazette, Act 7/2020 Gazette, Act 24/2020 Gazette, 2005 TOC §§1-209.",
-      "historical_capture_status": "AUTHENTICATED_BY_PRODUCT_OWNER",
-      "hash_semantics": "Historical SHA-256 claim and byte count recorded 2026-12-10; not recomputed from the latest acquisition artifact. Do not treat as current recapture or legal authentication."
-=======
       "source_roles": [
         "RULE_PRIMARY_INSTRUMENT"
       ]
->>>>>>> origin/main
     }
   ],
   "rules": [
@@ -562,36 +528,6 @@
     "This register covers primary-source hashes per rule; amendment-chain completeness is a separate requirement.",
     "Rule-specific provisions, commencement, scope, operative intervals and legal/product-owner dispositions remain separate gates.",
     "FX-001 is OUT_OF_SCOPE for RJSC. Its Foreign Exchange Regulation Act 1947 source bytes are mapped for integrity only; the transaction-specific provision, scope and operative interval remain unverified.",
-<<<<<<< HEAD
-    "The 2026-12-11 automated apply report propagated hashes to 82/85 rules from an artifact containing 48/54 captured candidate URLs. Subsequent 2026-12-14 post-capture reconciliation matched FX-001 and TR-002 to captured official records, producing the current 84/85 mapping. INC-006 remains the sole rule without current primary-source bytes. Do not treat any historical 85/85 claim as current.",
-    "The latest capture artifact's 21-May BIDA PDF is titled as a 2018 Economic Zones visa/work-permit guideline, not the BIDA Procedure 2023. It must not be used as INC-006's primary source.",
-    "The 2026-12-14 post-capture reconciliation matched the official BDLaws Foreign Exchange Regulation Act 1947 page to FX-001 and propagated its hash. This establishes byte identity only; exact provision mapping, amendment completeness, legal applicability and operative interval remain unvalidated.",
-    "The latest capture artifact did not contain the BIDA Procedure 2023 DPP Gazette bytes or the Stamp Act 1899 BDLaws consolidated text. INC-006 therefore remains unarchived. TR-002 currently maps to the captured Finance Act 2022 Gazette Schedule I replacement, not a captured consolidated Stamp Act text; source-chain completeness and operative effect remain unverified.",
-    "INC-006 now has a rule-to-source link to the historically recorded BIDA Procedure 2023 hash (42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c; 457812 bytes; retrieved 2026-12-10). The latest capture artifact did not contain the PDF, so this is not counted as a current recapture and must be recomputed against preserved original bytes before claiming current byte-integrity verification."
-  ],
-  "latest_capture": {
-    "workflow_run_id": 48777592727,
-    "workflow_run_url": "https://github.com/nazmulbijoy9105-coder/nlc_platform/actions/runs/48777592727",
-    "artifact_id": 16519203795,
-    "artifact_name": "85-rule-source-capture-869218b8e4ed2e68214e97028236f01d58c9b6ed",
-    "artifact_zip_sha256": "3f57e81062e5a9cdcf49bb979cc1f6f7ad103715e9b4cceaf0781cac56e412cb",
-    "manifest_sha256": "95d5258372366c5a9b5bba14f7f2db13cf8bff5ee7dc35fe5b5a1242ac479c77",
-    "manifest_created_at_utc": "2026-12-11T12:03:02.138708+00:00",
-    "unique_recorded_source_urls": 54,
-    "captured_source_urls": 48,
-    "failed_or_rejected_source_urls": 6,
-    "rules_with_primary_source_hash_count": 84,
-    "rules_missing_primary_source_hash_count": 1,
-    "captured_artifact_hashes_recomputed_and_verified": 48,
-    "captured_artifact_size_checks_passed": 48,
-    "status": "PARTIAL — 84/85 PRIMARY SOURCE BYTES CAPTURED IN RUN 48777592727; INC-006 HISTORICAL HASH LINK RESTORED BUT NOT RECAPTURED",
-    "workflow_report_count": 82,
-    "missing_rule_ids": [
-      "INC-006"
-    ],
-    "post_capture_reconciliation_count": 84,
-    "post_capture_reconciliation_note": "The automated apply report was 82/85 because FX-001 and TR-002 primary-source URLs in the workpack did not match captured official records. The BDLaws Foreign Exchange Regulation Act text and Finance Act 2022 DPP Gazette bytes were independently matched to their current rule source URLs and SHA-256/size verified; both are now mapped to their respective rules."
-=======
     "The 2026-12-18 capture maps primary-source SHA-256 values to all 85 rule rows, but captured only 49 of 50 recorded source URLs. The remaining failed URL is the BIDA-hosted Guideline2023.pdf amendment-candidate URL for INC-006; the capture-completeness check failed. Do not describe source acquisition as complete.",
     "The 2026-12-18 artifact contains a separately identified DPP Gazette BIDA Procedure 2023 record dated 29 May 2023, mapped to INC-006. The failed BIDA-hosted Guideline2023.pdf URL is separately identified by Bangladesh Bank FEID Circular Letter No. 06. Do not assume the two documents are identical or substitute one for the other without document-level reconciliation.",
     "The official BDLaws Foreign Exchange Regulation Act 1947 page is mapped to FX-001. This establishes byte identity only; exact provision mapping, amendment completeness, legal applicability and operative interval remain unvalidated.",
@@ -629,7 +565,6 @@
         "note": "Bangladesh Bank FEID Circular Letter No. 06 dated 2023-10-17 identifies this BIDA-hosted URL and the 2023-05-29 notification. The retained artifact contains no bytes from this URL. The separately captured DPP Gazette BIDA Procedure record is not substituted for this distinct URL."
       }
     ]
->>>>>>> origin/main
   },
   "related_sources": [
     {
@@ -764,19 +699,6 @@
     "legal_source_authentication_status": "NOT_ESTABLISHED",
     "rule_level_legal_approval_count": 0
   },
-<<<<<<< HEAD
-  "supplemental_capture_reconciliation": {
-    "source_id": "SRC-618b6f0bce839c6c",
-    "artifact_path": "capture/companies_act_1994/act-print-788.html",
-    "checksum_manifest_path": "capture/companies_act_1994/SHA256SUMS.txt",
-    "sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
-    "bytes": 2030544,
-    "content_type": "text/html;charset=UTF-8",
-    "retrieved_at_utc": "2026-12-14T01:51:45Z",
-    "status": "BYTE_INTEGRITY_ONLY_NOT_LEGAL_AUTHENTICATION"
-  },
-  "unique_historical_source_count": 1
-=======
   "source_capture_integrity_review_reconciliation": {
     "recorded_at_utc": "2026-12-19",
     "note": "The preserved 2026-12-14 review is historical and predates the 2026-12-18 capture. The later capture recorded 49/50 URLs; one BIDA-hosted URL failed. This is not a review or legal authentication of the later capture."
@@ -797,5 +719,4 @@
     ],
     "note": "Both BDLaws text and DPP Gazette copies for the 2020 Companies Amendment Acts are indexed as distinct byte captures. They are not represented as authenticated legal instruments."
   }
->>>>>>> origin/main
 }

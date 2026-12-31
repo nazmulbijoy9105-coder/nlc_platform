@@ -220,23 +220,16 @@ def _qualified_legal_reviewer_adjudication(
         and re.fullmatch(r"[0-9a-fA-F]{64}", str(adjudication.get("reviewer_qualification_source_sha256") or ""))
         and adjudication.get("rationale")
         and adjudication.get("status") == "APPROVED"
-<<<<<<< HEAD
-=======
         and not adjudication.get("revoked_at")
         and str(adjudication.get("revocation_status") or "").upper()
             in {"", "ACTIVE", "NOT_REVOKED"}
->>>>>>> origin/main
         and adjudication.get("approval_reference")
         and adjudication.get("approved_rule_id") == rule_id
         and str(adjudication.get("approved_source_sha256") or "").lower() == str(source_sha256 or "").lower()
         and re.fullmatch(r"[0-9a-fA-F]{64}", str(adjudication.get("approved_source_sha256") or ""))
         and str(adjudication.get("approved_effective_from") or "") == (effective_from.isoformat() if effective_from else "")
         and adjudication.get("approved_effective_to_exclusive") == (effective_to_exclusive.isoformat() if effective_to_exclusive else None)
-<<<<<<< HEAD
-        and adjudication.get("approved_temporal_versions") == expected_versions
-=======
         and _plain_json_value(adjudication.get("approved_temporal_versions")) == expected_versions
->>>>>>> origin/main
         and approved_at.astimezone(UTC) <= datetime.now(UTC) < expires_at.astimezone(UTC)
     )
 
@@ -491,11 +484,6 @@ def _persisted_approval_is_current(
     ):
         return False
     approved_bindings = [_version_binding(item) for item in approved_versions]
-<<<<<<< HEAD
-    if (
-        any(item is None for item in approved_bindings)
-        or sorted(current_versions) != sorted(approved_bindings)
-=======
     if any(item is None for item in approved_bindings):
         return False
     # The None checks above establish complete five-string version bindings.
@@ -509,7 +497,6 @@ def _persisted_approval_is_current(
         len(current_complete) != len(current_versions)
         or len(approved_complete) != len(approved_bindings)
         or sorted(current_complete) != sorted(approved_complete)
->>>>>>> origin/main
     ):
         return False
 
@@ -685,11 +672,7 @@ def assess_proposition_application(
         proposition.adjudication,
         qualified_legal_reviewer_ids,
         rule_id=proposition.rule_id,
-<<<<<<< HEAD
-        source_sha256=proposition.authority.source_sha256,
-=======
         source_sha256=str(proposition.authority.source_sha256 or ""),
->>>>>>> origin/main
         effective_from=proposition.temporal.effective_from,
         effective_to_exclusive=proposition.temporal.effective_to_exclusive,
         temporal_versions=proposition.temporal_versions,

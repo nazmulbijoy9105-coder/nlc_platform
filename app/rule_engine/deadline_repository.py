@@ -3,13 +3,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-<<<<<<< HEAD
-from datetime import date
-from sqlalchemy import or_, select
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.models import LegalDeadlineDefinition, LegalRule, LegalRuleSourceMapping, LegalSource
-=======
 from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -24,7 +17,6 @@ from app.models import (
     LegalSource,
     LegalSourceAuthentication,
 )
->>>>>>> origin/main
 from app.models.enums import RuleType
 from canonical_architecture.rjsc_scope import (
     RJSC_DEADLINE_RULE_IDS,
@@ -39,8 +31,6 @@ from .deadlines import (
 )
 
 
-<<<<<<< HEAD
-=======
 _DHAKA = ZoneInfo("Asia/Dhaka")
 
 
@@ -132,31 +122,11 @@ def _deadline_definition_has_current_approval(
     )
 
 
->>>>>>> origin/main
 async def load_deadline_registry(
     session: AsyncSession,
     *,
     as_of: date,
 ) -> tuple[DeadlineDefinition, ...]:
-<<<<<<< HEAD
-    """Load the active-period deadline rows and fail if an in-scope deadline is absent.
-
-    The legal deadline table remains authoritative. A missing normalized period,
-    disabled scope, unresolved counting convention or unverified holiday policy
-    causes evaluation to return INSUFFICIENT_DATA; missing rows fail startup.
-    """
-    active_result = await session.execute(
-        select(LegalRule.rule_id).where(LegalRule.is_active.is_(True))
-    )
-    active_rule_ids = set(active_result.scalars().all())
-    missing_catalogue_rules = set(RJSC_DEADLINE_RULE_IDS) - active_rule_ids
-    if missing_catalogue_rules:
-        raise RuntimeError(
-            "deadline tracker rules are missing or inactive in the legal catalogue: "
-            f"{sorted(missing_catalogue_rules)}"
-        )
-
-=======
     """Load effective deadline rows without making registry completeness a startup gate.
 
     Missing, disabled, unresolved, or unsupported definitions remain unavailable
@@ -165,7 +135,6 @@ async def load_deadline_registry(
     """
     # Missing/inactive catalogue entries remain unavailable to evaluation;
     # they must not prevent API or worker startup.
->>>>>>> origin/main
     rule_result = await session.execute(
         select(LegalRule.rule_id).where(
             LegalRule.rule_type == RuleType.DEADLINE,
@@ -207,17 +176,6 @@ async def load_deadline_registry(
         )
     )
 
-<<<<<<< HEAD
-    definitions: list[DeadlineDefinition] = []
-    for definition, source, mapping in result.all():
-        unit = (definition.unit or "DAY").upper()
-        days = definition.deadline_days
-        if days is None and unit in {"DAY", "DAYS"}:
-            days = definition.offset
-        definitions.append(
-            DeadlineDefinition(
-                rule_id=definition.rule_id,
-=======
     rows = result.all()
     definition_ids = [definition.id for definition, _source, _mapping in rows]
     source_ids = {source.id for _definition, source, _mapping in rows}
@@ -282,23 +240,15 @@ async def load_deadline_registry(
             DeadlineDefinition(
                 rule_id=definition.rule_id,
                 event_type=definition.event_type,
->>>>>>> origin/main
                 form=definition.form or "UNRESOLVED",
                 anchor_event=definition.anchor_event or "UNRESOLVED",
                 deadline_days=days,
                 deadline_unit=unit,
                 deadline_value=(
-<<<<<<< HEAD
-                    definition.offset if unit in {"MONTH", "MONTHS"} else None
-                ),
-                deadline_direction=definition.deadline_direction,
-                counting_convention=definition.counting_convention,
-=======
                     definition.offset if unit in {"MONTH", "MONTHS", "YEAR", "YEARS"} else None
                 ),
                 deadline_direction=direction,
                 counting_convention=convention,
->>>>>>> origin/main
                 adjustment=definition.adjustment,
                 exclude_trigger_day=definition.exclude_trigger_day,
                 holiday_calendar_version=definition.holiday_calendar_version,
@@ -322,15 +272,10 @@ async def load_deadline_registry(
                     f"{definition.effective_from.isoformat()}:"
                     f"{definition.effective_to.isoformat() if definition.effective_to else 'open'}"
                 ),
-<<<<<<< HEAD
-                enabled=definition.enabled,
-                source_sha256=source.artifact_sha256,
-=======
                 enabled=approved,
                 source_sha256=source.artifact_sha256,
                 effective_from=definition.effective_from,
                 effective_to=definition.effective_to,
->>>>>>> origin/main
             )
         )
 

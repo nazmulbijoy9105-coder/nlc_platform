@@ -302,13 +302,6 @@ def verify_worker_runtime_security(**kwargs: Any) -> dict[str, Any]:
         from datetime import datetime
         from zoneinfo import ZoneInfo
 
-<<<<<<< HEAD
-    async def _verify_and_dispose() -> None:
-        from datetime import datetime
-        from zoneinfo import ZoneInfo
-
-=======
->>>>>>> origin/main
         from app.models.database import (
             AsyncSessionLocal,
             dispose_engine,
@@ -324,12 +317,6 @@ def verify_worker_runtime_security(**kwargs: Any) -> dict[str, Any]:
             # principal must not silently produce an empty registry.
             async with AsyncSessionLocal() as session:
                 await set_catalog_context(session)
-<<<<<<< HEAD
-                await load_deadline_registry(
-                    session,
-                    as_of=datetime.now(ZoneInfo("Asia/Dhaka")).date(),
-                )
-=======
                 definitions = await load_deadline_registry(
                     session,
                     as_of=datetime.now(ZoneInfo("Asia/Dhaka")).date(),
@@ -340,7 +327,6 @@ def verify_worker_runtime_security(**kwargs: Any) -> dict[str, Any]:
                     "active_rule_ids": sorted({definition.rule_id for definition in definitions}),
                     "runtime_source": "PERSISTED_DATABASE_DEADLINE_REGISTRY",
                 }
->>>>>>> origin/main
         finally:
             # The verification/registry connections must not be inherited by
             # later task event loops or retained across their lifecycle.

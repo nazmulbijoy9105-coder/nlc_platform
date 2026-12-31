@@ -1,10 +1,7 @@
 """Legal provenance governance: no runtime shortcut may self-approve a rule."""
 
-<<<<<<< HEAD
-=======
 import inspect
 from pathlib import Path
->>>>>>> origin/main
 import uuid
 from copy import deepcopy
 from datetime import date
@@ -445,8 +442,6 @@ def test_legal_proposition_approval_endpoint_is_super_admin_only():
         for dependency in route.dependant.dependencies
     )
 
-<<<<<<< HEAD
-=======
 def test_qualified_legal_reviewer_adjudication_rejects_revoked_metadata():
     from canonical_architecture.legal_proposition import (
         _qualified_legal_reviewer_adjudication,
@@ -489,7 +484,6 @@ def test_qualified_legal_reviewer_adjudication_rejects_revoked_metadata():
     ) is False
 
 
->>>>>>> origin/main
 def test_legal_proposition_approval_revocation_requires_reason():
     assert LegalPropositionApprovalRevocationCreate(
         reason="Revoked after a source authenticity or legal interpretation issue was identified."
@@ -510,8 +504,6 @@ def test_legal_proposition_approval_revocation_endpoint_is_super_admin_only():
         or "require_roles" in getattr(dependency.call, "__qualname__", "")
         for dependency in route.dependant.dependencies
     )
-<<<<<<< HEAD
-=======
 
 def test_legal_proposition_approval_writer_takes_exclusive_barrier_first():
     from app.api.legal_provenance import record_legal_proposition_approval
@@ -566,4 +558,3 @@ def test_authentication_append_sequence_is_assigned_after_writer_barrier():
         ROOT / "app" / "models" / "legal_provenance.py"
     ).read_text(encoding="utf-8")
 
->>>>>>> origin/main

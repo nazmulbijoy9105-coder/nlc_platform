@@ -287,11 +287,8 @@ def _fully_adjudicated_proposition(**overrides):
             "reviewer_qualification_source_sha256": "b" * 64,
             "approved_rule_id": "AGM-001",
             "approved_by": "counsel-1",
-<<<<<<< HEAD
-=======
             "approved_mapping_id": "MAP-AGM-001",
             "approved_provision_citation": "Synthetic s.1",
->>>>>>> origin/main
             "approved_source_sha256": "a" * 64,
             "approved_effective_from": "1994-12-01",
             "approved_effective_to_exclusive": None,
@@ -804,8 +801,6 @@ def test_persisted_approval_cannot_be_reused_for_changed_rule_source_or_interval
             require_persisted=True,
         )
         assert result["authorized"] is False, mutation
-<<<<<<< HEAD
-=======
 
 
 
@@ -838,4 +833,3 @@ def test_shared_authorization_uses_real_qualified_internal_reviewer_without_exte
         require_persisted=False,
     )
     assert unqualified["authorized"] is False
->>>>>>> origin/main

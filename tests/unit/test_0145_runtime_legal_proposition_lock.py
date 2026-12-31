@@ -19,8 +19,6 @@ def test_runtime_approval_revision_lock_migration_is_append_only_and_serialized(
     assert "IN SHARE MODE" in source
     assert "pg_catalog.pg_locks" in source
     assert "count(DISTINCT relation)" in source
-<<<<<<< HEAD
-=======
     assert "locktype = 'advisory'" in source
     assert "classid = 0" in source
     assert "objid = 918273645" in source
@@ -34,7 +32,6 @@ def test_runtime_approval_revision_lock_migration_is_append_only_and_serialized(
     assert "rescue_steps_require_runtime_fence" in source
     assert "objid = 918273646" in source
     assert "current_setting('app.nlc_rescue_runtime', true)" in source
->>>>>>> origin/main
     assert "IN ACCESS EXCLUSIVE MODE" in source
     assert "nlc_invalidate_scores_after_legal_authority_change" in source
     assert "SET updated_at = clock_timestamp()" in source
@@ -51,10 +48,6 @@ def test_runtime_approval_revision_lock_migration_is_append_only_and_serialized(
     assert "set_config('lock_timeout', '5s', true)" in source
     assert "set_config('lock_timeout', previous_lock_timeout, true)" in source
     assert "DROP FUNCTION IF EXISTS public.nlc_lock_runtime_legal_propositions()" in source
-<<<<<<< HEAD
-    assert "DROP TABLE" not in source
-    assert "DELETE FROM" not in source
-=======
     assert "nlc_runtime_snapshot_guards" in source
     assert "guard_kind = 'LEGAL_SNAPSHOT'" in source
     assert "guard_kind = 'LEGAL_SNAPSHOT_TIMEOUT'" in source
@@ -66,7 +59,6 @@ def test_runtime_approval_revision_lock_migration_is_append_only_and_serialized(
     assert "DELETE FROM public." not in source
     assert "DROP TABLE IF EXISTS nlc_internal.nlc_runtime_snapshot_guards" in source
     assert "DROP SCHEMA IF EXISTS nlc_internal" in source
->>>>>>> origin/main
 
 
 def test_database_rejects_legacy_evaluation_runs_in_same_migration_as_runtime_lock():
@@ -111,8 +103,6 @@ def test_database_persists_and_enforces_the_complete_rjsc_scope_registry():
     assert "ENABLE ROW LEVEL SECURITY" in source
     assert "FORCE ROW LEVEL SECURITY" in source
     assert "GRANT SELECT ON public.legal_rule_assessment_scope TO nlc_app_role" in source
-<<<<<<< HEAD
-=======
 
 
 def test_0145_has_one_downgrade_and_removes_rescue_write_fence():
@@ -131,4 +121,3 @@ def test_rescue_service_acquires_database_fence_for_every_mutation_path():
     assert "nlc_acquire_rescue_write_fence" in source
     assert "pg_advisory_xact_lock(918273646)" not in source
     assert "set_config('app.nlc_rescue_runtime', '0145', true)" not in source
->>>>>>> origin/main

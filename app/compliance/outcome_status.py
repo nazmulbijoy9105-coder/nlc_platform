@@ -26,11 +26,7 @@ def _has_supporting_evidence(flag) -> bool:
     detail = getattr(flag, "detail", None)
     if not isinstance(detail, dict):
         return False
-<<<<<<< HEAD
-    stack = [detail]
-=======
     stack: list[Any] = [detail]
->>>>>>> origin/main
     evidence_keys = {"evidence_ref", "source_reference", "document_id", "evidence_id"}
     while stack:
         current = stack.pop()
@@ -78,15 +74,9 @@ def derive_compliance_outcome(flag, *, legal_review_verified: bool) -> str:
     if state == "NON_COMPLIANT" and evaluation in {"VIOLATION", "NON_COMPLIANT", "FAILED", "FAIL"}:
         return "NON_COMPLIANT" if justification_verified else "REVIEW_REQUIRED"
     if state == "VERIFIED_ABSENT" and evaluation in {"VIOLATION", "NON_COMPLIANT", "FAILED", "FAIL"}:
-<<<<<<< HEAD
-        return "NON_COMPLIANT" if legal_review_verified else "REVIEW_REQUIRED"
-    if state == "NOT_APPLICABLE":
-        return "NOT_APPLICABLE" if legal_review_verified else "REVIEW_REQUIRED"
-=======
         return "NON_COMPLIANT" if justification_verified else "REVIEW_REQUIRED"
     if state == "NOT_APPLICABLE":
         return "NOT_APPLICABLE" if justification_verified else "REVIEW_REQUIRED"
->>>>>>> origin/main
     if getattr(flag, "resolved", False):
         return "RESOLVED"
     if state == "COMPLIANT" and evaluation in {"COMPLIANT", "PASS", "PASSED"}:

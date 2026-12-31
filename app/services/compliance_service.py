@@ -801,23 +801,11 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # Load the latest persisted legal-proposition revisions and the
         # independently verified reviewer register for this evaluation. The
         # module-level registry remains candidate-only and cannot authorize.
-<<<<<<< HEAD
-        from app.services.legal_proposition_runtime import (
-            acquire_runtime_legal_proposition_snapshot,
-            load_runtime_legal_propositions,
-        )
-        # Acquire the DB barrier and compatibility marker before the SAVEPOINT.
-=======
         # The snapshot barrier was acquired before the company row lock.
->>>>>>> origin/main
         # A pre-upgrade process never calls this function; the database rejects
         # its immutable evaluation-run INSERT, rolling back all its result writes.
         # Keep the lock outside the SAVEPOINT so a failed proposition SELECT can
         # still be recorded as a fail-closed NOT_EVALUATED run.
-<<<<<<< HEAD
-        snapshot_acquired = await acquire_runtime_legal_proposition_snapshot(self.db)
-=======
->>>>>>> origin/main
         if snapshot_acquired:
             try:
                 # Isolate an unavailable/malformed approval SELECT in a SAVEPOINT.
@@ -888,16 +876,6 @@ class ComplianceService(BaseService[ComplianceFlag]):
         # ── Step 2: Run rule engine ────────────────────────────────
         # Explicit injection supports deterministic tests and controlled
         # evaluation runs. Production callers retain the canonical engine.
-<<<<<<< HEAD
-        engine = rule_engine if rule_engine is not None else get_rule_engine()
-        # Refresh the effective-dated deadline snapshot for this evaluation date.
-        # The registry is process-local, so load and evaluate without an intervening
-        # await; this prevents another task from swapping the snapshot mid-evaluation.
-        from app.rule_engine.deadline_repository import load_deadline_registry
-        from app.rule_engine.deadlines import configure_deadline_registry
-        try:
-            await load_deadline_registry(self.db, as_of=evaluation_date)
-=======
         # Refresh the effective-dated deadline snapshot for this evaluation date.
         # The registry is process-local, so load and evaluate without an intervening
         # await; this prevents another task from swapping the snapshot mid-evaluation.
@@ -915,17 +893,12 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     await load_deadline_registry(
                         catalogue_session, as_of=evaluation_date
                     )
->>>>>>> origin/main
         except Exception:
             # Never reuse a prior-day or stale registry after a refresh failure.
             configure_deadline_registry(())
             logger.exception(
                 "Deadline registry refresh failed; deadline findings remain NOT_EVALUATED"
             )
-<<<<<<< HEAD
-        output = engine.evaluate(profile)
-        from canonical_architecture.rjsc_scope import filter_rjsc_items
-=======
         output = engine.evaluate(profile, today=evaluation_date)
         from canonical_architecture.rjsc_scope import (
             RJSC_PARTIAL_RULE_IDS,
@@ -936,7 +909,6 @@ class ComplianceService(BaseService[ComplianceFlag]):
             for flag in output.flags
             if getattr(flag, "rule_id", None) in RJSC_PARTIAL_RULE_IDS
         ]
->>>>>>> origin/main
         output.flags = filter_rjsc_items(output.flags)
 
         # Persist a temporal selection trace for every canonical rule on every
@@ -1657,12 +1629,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 self.db.add(new_flag)
                 collected_new_flags.append(new_flag)
 
-<<<<<<< HEAD
-        # Bind the score snapshot to the exact catalogue rows used by this run.
-        # Calculate these before constructing the score hash and snapshot record.
-=======
         # Bind the snapshot to the exact catalogue rows used by this run.
->>>>>>> origin/main
         if catalogue_snapshot is None:
             catalogue_result = await self.db.execute(
                 select(LegalRule).order_by(LegalRule.rule_id)
@@ -1670,10 +1637,6 @@ class ComplianceService(BaseService[ComplianceFlag]):
             catalogue_rows_for_ledger = list(catalogue_result.scalars().all())
         else:
             catalogue_rows_for_ledger = catalogue_snapshot
-<<<<<<< HEAD
-
-=======
->>>>>>> origin/main
         catalogue_binding_payload = _rjsc_catalogue_binding_snapshot(
             catalogue_rows_for_ledger,
             catalogue_identity_conflicts or {},
@@ -1938,8 +1901,6 @@ class ComplianceService(BaseService[ComplianceFlag]):
         )
         rule_outcomes_hash = hash_rule_outcomes_snapshot(rule_outcomes_snapshot)
 
-<<<<<<< HEAD
-=======
         proposition_selection_snapshot = [
             item for item in fact_provenance_snapshot
             if isinstance(item, dict)
@@ -1958,7 +1919,6 @@ class ComplianceService(BaseService[ComplianceFlag]):
                 default=str,
             ).encode("utf-8")
         ).hexdigest()
->>>>>>> origin/main
 
         evaluation_hash = calculate_evaluation_score_hash(
             previous_hash=previous_hash,
@@ -1975,10 +1935,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             rule_outcomes_snapshot=rule_outcomes_snapshot,
             rule_registry_hash=rule_registry_hash,
             deadline_table_hash=deadline_table_hash,
-<<<<<<< HEAD
-=======
             legal_proposition_release_version=legal_proposition_release_version,
->>>>>>> origin/main
             evaluation_status=(
                 "COMPLETED" if score_for_current is not None else "NOT_RELEASED"
             ),
@@ -1996,10 +1953,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             engine_version=engine_version,
             rule_registry_hash=rule_registry_hash,
             deadline_table_hash=deadline_table_hash,
-<<<<<<< HEAD
-=======
             legal_proposition_release_version=legal_proposition_release_version,
->>>>>>> origin/main
             score_hash=evaluation_hash,
             previous_hash=previous_hash,
             evaluation_status=("COMPLETED" if score_for_current is not None else "NOT_RELEASED"),

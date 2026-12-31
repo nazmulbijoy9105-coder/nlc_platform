@@ -249,13 +249,10 @@ class ComplianceEvaluationRun(UUIDPrimaryKeyMixin, Base):
     engine_version: Mapped[str] = mapped_column(String(50), nullable=False)
     rule_registry_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     deadline_table_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
-<<<<<<< HEAD
-=======
     legal_proposition_release_version: Mapped[str | None] = mapped_column(
         String(64), nullable=True,
         comment="SHA-256 of the exact per-rule persisted legal-proposition selection trace",
     )
->>>>>>> origin/main
     score_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     previous_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     evaluation_status: Mapped[str] = mapped_column(

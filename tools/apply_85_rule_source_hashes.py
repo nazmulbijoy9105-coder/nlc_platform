@@ -11,10 +11,6 @@ def save(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-<<<<<<< HEAD
-def records_by_url(manifest):
-    return {r["url"]: r for r in manifest.get("records", []) if r.get("sha256")}
-=======
 CAPTURED_BYTES = "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
 
 
@@ -92,7 +88,6 @@ def primary_capture_url(rule_id, interval_row, workpack_row, authority_row, urls
     if rule_id not in record.get("primary_rule_ids", []):
         return None, "URL_NOT_CAPTURED_AS_PRIMARY_FOR_THIS_RULE"
     return declared, None
->>>>>>> 7f5a60493 (fix(ci): reconcile source mappings and verify AGM-002 history)
 
 def attach(obj, urls, key_names):
     if not isinstance(obj, dict):
@@ -142,8 +137,6 @@ def main():
     manifest=load(a.manifest); urls=records_by_url(manifest)
     interval=load(a.interval_register); workpack=load(a.workpack); authority=load(a.authority_register)
     hash_register=load(a.hash_register)
-<<<<<<< HEAD
-=======
     interval_by_rule, workpack_by_rule, authority_by_rule = map(by_rule, (interval, workpack, authority))
     if len(workpack_by_rule) != 85 or workpack_by_rule.keys() != interval_by_rule.keys() or workpack_by_rule.keys() != authority_by_rule.keys():
         raise ValueError("The three source registers must contain the same 85 unique rule IDs")
@@ -170,7 +163,6 @@ def main():
             mapping_blocks[rid] = reason
         elif url:
             primary_urls[rid] = url
->>>>>>> 7f5a60493 (fix(ci): reconcile source mappings and verify AGM-002 history)
     # Prevent hashes from a prior run being mistaken for hashes captured in
     # this run. Previous values remain in explicit historical_* fields.
     reset_capture_markers(interval)

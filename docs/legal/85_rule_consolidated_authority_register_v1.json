@@ -99,35 +99,6 @@
       "VAT-003"
     ],
     "blocker_register_provision_mapping_claim": "84/85 provision candidates; FX-001 remains unmapped",
-<<<<<<< HEAD
-    "discrepancy": "Updated 2026-12-19: three additional rule-level candidate anchors are recorded for INC-005 (GFET Ch.9 para 2(A)), INC-006 (BIDA Procedure 2023 paras 6.5.2.3 and 6.5.4), and TR-002 (Stamp Act Schedule I Article 61(a), conflict open). TL-001/TL-002 carry jurisdictional candidates but remain non-mappable until the applicable local authority and schedule are known. FX-001 remains generic and has no substantive provision; VAT-003 s.64 remains non-mappable because the rule says annual return while the Act requires tax-period returns. None are confirmed or score-approved.",
-    "discrepancy_status": "CANDIDATE_MAPPING_EXPANDED_LEGAL_VALIDATION_OPEN",
-    "discrepancy_resolved": true,
-    "raw_authority_candidate_provision_rule_count": 84,
-    "non_mappable_raw_candidate_rule_ids": [
-      "TL-001",
-      "TL-002",
-      "VAT-003"
-    ],
-    "authority_rules_without_raw_candidate_provisions": [
-      "FX-001"
-    ],
-    "source_hash_register_rule_mapping_count": 85,
-    "source_hash_register_missing_rule_ids": [],
-    "prior_blocker_hash_claim": "85/85 rule hashes; 11 unique primary-source byte artifacts",
-    "current_hash_register_claim": "85/85 historical rule-to-source SHA-256 links recorded; 84/85 latest acquisition captures are current; INC-006 is a historical hash link not recaptured in run 48777592727.",
-    "hash_claim_discrepancy_status": "RECONCILED_85_HISTORICAL_LINKS_84_LATEST_CAPTURE; NOT_LEGAL_AUTHENTICATION",
-    "legal_authentication_status": "NOT_ESTABLISHED",
-    "independently_authenticated_issuers": 0,
-    "approved_rules": 0,
-    "resolved_rule_specific_operative_intervals": 0,
-    "non_exhaustive_amendment_histories": 85,
-    "reconciliation_as_of": "2026-12-15",
-    "historical_hash_link_rule_ids": [
-      "INC-006"
-    ],
-    "latest_capture_current_byte_hash_count": 84
-=======
     "discrepancy": "The pinned workpack reports 78/85 candidate provision mappings (7 missing); the 2026-12-09 blocker register reports 84/85 (FX-001 missing). These source records are not silently reconciled. Refresh/reconcile the underlying workpack before legal completeness is asserted.",
     "discrepancy_status": "UNRESOLVED",
     "discrepancy_resolved": false,
@@ -138,7 +109,6 @@
     },
     "private_limited_scope_source": "canonical_architecture/private_limited_applicability_v1.json",
     "private_limited_scope_reconciled": true
->>>>>>> origin/main
   },
   "rules": [
     {
@@ -16653,12 +16623,7 @@
           "source_capture_retrieved_at_utc": "2026-12-11T12:01:04.638409+00:00",
           "source_capture_artifact_path": "artifacts/SRC-e047ceec82f33a01.html",
           "source_capture_workflow_run_id": 48777592727,
-<<<<<<< HEAD
-          "candidate_exact_mapping_disposition": "NON_MAPPABLE_PENDING_RULE_REDESIGN",
-          "provision_mapping_note": "The rule's generic 'foreign_exchange_violation' Boolean does not identify a transaction, actor, date, direction, purpose or applicable circular. FERA section 20(3) is an enabling power, not the substantive violation provision. No exact provision may be assigned until the rule is redesigned around a transaction-specific legal proposition. OUT_OF_SCOPE_RJSC."
-=======
           "historical_source_capture_sha256": "9f46f7b4e8786611b3a1fcfeaffd4dbc443e40b64e00b4b993790d139934de54"
->>>>>>> origin/main
         },
         "legacy_59_row": null,
         "scope_mapping_status": "OUT_OF_SCOPE_RJSC; FOREIGN_EXCHANGE_OBLIGATION_DOES_NOT_AFFECT_RJSC_SCORE_RISK_RESCUE_RELEASE_OR_DECISION_HASH"
@@ -17949,16 +17914,11 @@
               "artifact_source_id": "SRC-4bce2208b23fde72"
             }
           ],
-<<<<<<< HEAD
-          "candidate_exact_mapping_disposition": "CANDIDATE_MAPPING_REQUIRES_CURRENT_CIRCULAR_CHAIN_REVIEW",
-          "provision_mapping_note": "Bangladesh Bank FEID Circular No. 03 dated 30-Sep-2025 expressly requires post-incorporation AD notification under GFET-2018 Vol.1 Ch.9 para 2(A), including encashment certificate with online transaction ID and account statements. Current rule hash points only to FE Circular No.08 cover/issuance notice, not the full GFET guide PDF; the guide body hash and subsequent circular chain must be captured. External Bangladesh Bank reporting is outside RJSC scoring."
-=======
           "source_capture_sha256": "23dd3f50cfe1ea67747fc933e890f55f0230d8b104dc3e8db63a000ae5eee59f",
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://www.bb.org.bd/mediaroom/circulars/fepd/mar042018fepd08e.pdf",
           "source_capture_bytes": 100472,
           "source_capture_retrieved_at_utc": "2026-12-18T23:40:18.117686+00:00"
->>>>>>> origin/main
         },
         "legacy_59_row": null
       },
@@ -18175,16 +18135,11 @@
           "operative_interval_status": "NOT_VALIDATED",
           "legal_review_status": "NOT_VALIDATED",
           "historical_version_mapping_status": "NOT_VALIDATED",
-<<<<<<< HEAD
-          "candidate_exact_mapping_disposition": "CANDIDATE_MAPPING_OUT_OF_SCOPE_RJSC",
-          "provision_mapping_note": "The official DPP Gazette text contains paragraph 6.5.2.3 (minimum USD 50,000 inward remittance within two months for specified authorised foreign commercial offices) and paragraph 6.5.4 (work-permit process for foreign personnel). These are distinct propositions and should be split before any product use. BIDA foreign-commercial-office/work-permit controls are outside NLC's RJSC-only private-limited-company scoring scope. Historical source hash is linked but not recaptured in the latest acquisition."
-=======
           "source_capture_sha256": "42c32fef5107f89305faf55d4f7b84840bc9c4a1271b49bf521eda5b69e6543c",
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://www.dpp.gov.bd/upload_file/gazettes/50274_17214.pdf",
           "source_capture_bytes": 457812,
           "source_capture_retrieved_at_utc": "2026-12-18T23:40:25.895099+00:00"
->>>>>>> origin/main
         },
         "legacy_59_row": null
       },
@@ -24516,16 +24471,11 @@
               "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
             }
           ],
-<<<<<<< HEAD
-          "candidate_exact_mapping_disposition": "NON_MAPPABLE_PENDING_RULE_REDESIGN",
-          "provision_mapping_note": "Trade-licence authority is jurisdiction-dependent. City Corporation Act section 84 and its Fourth Schedule support corporation licence fees; Paurashava licensing/tax authority follows a different statutory and schedule chain. The rule must first bind the company address, local authority, applicable schedule/SRO and licence category. Do not collapse the alternatives into one universal provision."
-=======
           "source_capture_sha256": "e268a2d84222ee969c56899e4a6cef451641849dd36fdaeba344e1572a44633b",
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
           "source_capture_bytes": 490637,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:34.886218+00:00"
->>>>>>> origin/main
         },
         "legacy_59_row": null
       },
@@ -24734,16 +24684,11 @@
               "status": "OFFICIAL_SOURCE_LOCATED_RULE_LEVEL_EFFECTIVE_INTERVAL_AND_SCOPE_REVIEW_REQUIRED"
             }
           ],
-<<<<<<< HEAD
-          "candidate_exact_mapping_disposition": "NON_MAPPABLE_PENDING_RULE_REDESIGN",
-          "provision_mapping_note": "Trade-licence expiry and renewal are tied to the actual licence and applicable local-authority schedule/by-law. The seed claim of a universal 31 March renewal deadline is not established and must not drive a breach. Bind local authority, licence validity date, schedule/SRO and renewal receipt before evaluation."
-=======
           "source_capture_sha256": "e268a2d84222ee969c56899e4a6cef451641849dd36fdaeba344e1572a44633b",
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-1026.html",
           "source_capture_bytes": 490637,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:34.886218+00:00"
->>>>>>> origin/main
         },
         "legacy_59_row": null
       },
@@ -25379,13 +25324,8 @@
               "disposition": null
             }
           ],
-<<<<<<< HEAD
-          "candidate_exact_mapping_disposition": "CANDIDATE_MAPPING_CONFLICT_OPEN",
-          "provision_mapping_note": "The DPP Finance Act 2022 Gazette identifies Article 61(a) as transfer of shares. The BDLaws consolidated Stamp Act section 29 cross-reference still points to Schedule I No.62(a). Preserve both source observations and require qualified Bangladesh counsel to resolve the apparent renumbering/consolidation conflict for the instrument execution date; do not mark confirmed."
-=======
           "historical_source_capture_sha256": "76fb0baa2122930c66d054da5a9d18c4e1b0a5cf47ff8f281c2618959b1a21eb",
           "source_capture_url": "https://www.dpp.gov.bd/upload_file/gazettes/45026_26037.pdf"
->>>>>>> origin/main
         },
         "legacy_59_row": {
           "recorded_basis": "Stamp Act 1899, current Schedule I and applicable amendments",
@@ -27425,16 +27365,11 @@
               "status": "DPP_ORIGINAL_GAZETTE_LOCATED_BYTE_HASH_PENDING"
             }
           ],
-<<<<<<< HEAD
-          "candidate_exact_mapping_disposition": "NON_MAPPABLE_PENDING_RULE_REDESIGN",
-          "provision_mapping_note": "Section 64 regulates returns for each tax period (current 2026 version: within 15 days after period-end), not a universal annual return. Rule must be redesigned around taxpayer registration/category, tax period, applicable rules/SRO and event date; do not map annual-return label to section 64 or score."
-=======
           "source_capture_sha256": "ed52b161e172f630ad48f168457cc8e208377cb40b034603f3c517604db345ee",
           "source_capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
           "source_capture_url": "https://bdlaws.minlaw.gov.bd/act-print-1106.html",
           "source_capture_bytes": 1053982,
           "source_capture_retrieved_at_utc": "2026-12-18T23:39:35.435757+00:00"
->>>>>>> origin/main
         },
         "legacy_59_row": null
       },

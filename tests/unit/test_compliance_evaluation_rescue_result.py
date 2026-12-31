@@ -69,8 +69,6 @@ def evaluation(monkeypatch):
         "app.services.legal_proposition_runtime.acquire_runtime_legal_proposition_snapshot",
         AsyncMock(),
     )
-<<<<<<< HEAD
-=======
     class _CatalogSavepoint:
         async def __aenter__(self):
             return self
@@ -100,7 +98,6 @@ def evaluation(monkeypatch):
         "app.rule_engine.deadline_repository.load_deadline_registry",
         AsyncMock(),
     )
->>>>>>> origin/main
     from canonical_architecture.legal_proposition import (
         QUALIFIED_LEGAL_PROPOSITION_REGISTRY,
     )
@@ -286,8 +283,6 @@ async def test_approval_loader_failure_keeps_outer_tenant_transaction_and_fails_
         evaluation.service.db
     )
     evaluation.persist.assert_awaited_once()
-<<<<<<< HEAD
-=======
 
 
 
@@ -386,4 +381,3 @@ async def test_evaluation_passes_dhaka_local_date_to_rule_engine(evaluation):
 
     evaluation.engine.evaluate.assert_called_once()
     assert evaluation.engine.evaluate.call_args.kwargs["today"] == date(2026, 12, 19)
->>>>>>> origin/main

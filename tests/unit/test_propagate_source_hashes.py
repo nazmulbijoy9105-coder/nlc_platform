@@ -102,8 +102,6 @@ def test_unresolved_authority_source_clears_nested_mirrors():
         "source_capture_source_id",
     ):
         assert key not in nested
-<<<<<<< HEAD
-=======
 
 
 
@@ -153,4 +151,3 @@ def test_unverified_or_invalid_digest_is_not_a_captured_source():
     }
 
     assert _source_index(register) == {}
->>>>>>> origin/main

@@ -53,11 +53,8 @@ def _persisted_row(*, validation_state="VALIDATED"):
             "reviewer_qualification_source_sha256": "b" * 64,
             "approved_rule_id": "AGM-001",
             "approved_by": "reviewer-1",
-<<<<<<< HEAD
-=======
             "approved_mapping_id": "MAP-AGM-001",
             "approved_provision_citation": "Synthetic s.1",
->>>>>>> origin/main
             "approved_source_sha256": "a" * 64,
             "approved_effective_from": "1994-12-01",
             "approved_effective_to_exclusive": None,
@@ -142,17 +139,8 @@ async def test_latest_database_candidate_overrides_candidate_registry_and_blocks
         "source_artifacts_verified": False,
     }])
     registry, reviewer_ids = await load_runtime_legal_propositions(session)
-<<<<<<< HEAD
-    assert "current_setting('lock_timeout')" in session.sql[0]
-    assert "SET LOCAL lock_timeout = '5s'" in session.sql[1]
-    assert "nlc_lock_runtime_legal_propositions" in session.sql[2]
-    assert "set_config('lock_timeout'" in session.sql[3]
-    assert session.params[3] == {"previous_timeout": "2s"}
-    assert "nlc_get_runtime_legal_propositions" in session.sql[4]
-=======
     assert "nlc_lock_runtime_legal_propositions" in session.sql[0]
     assert "nlc_get_runtime_legal_propositions" in session.sql[1]
->>>>>>> origin/main
     assert registry["AGM-001"].revision == 2
     assert registry["AGM-001"].validation_state == "CANDIDATE"
     assert reviewer_ids == frozenset()
@@ -293,9 +281,6 @@ async def test_missing_or_revoked_source_authentication_blocks_persisted_approva
     registry, reviewer_ids = await load_runtime_legal_propositions(session)
     proposition = registry["AGM-001"]
     assert proposition.adjudication["_runtime_source_artifacts_verified"] is False
-<<<<<<< HEAD
-    assert reviewer_ids == frozenset()
-=======
     assert reviewer_ids == frozenset({"reviewer-1"})
     gate = proposition_authorization_status(
         "AGM-001",
@@ -304,7 +289,6 @@ async def test_missing_or_revoked_source_authentication_blocks_persisted_approva
         require_persisted=True,
     )
     assert gate["authorized"] is False
->>>>>>> origin/main
     assert len([sql for sql in session.sql if "nlc_is_legal_source_artifact_authenticated" in sql]) == 2
     auth_params = [
         params for sql, params in zip(session.sql, session.params)

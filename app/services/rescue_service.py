@@ -370,8 +370,6 @@ class RescueService(BaseService[RescuePlan]):
             raise PermissionError(
                 "Rescue plan creation is limited to private limited companies in the NLC RJSC product."
             )
-<<<<<<< HEAD
-=======
         await self._acquire_database_write_fence()
         source_rule_ids = validate_rescue_engine_output(
             engine_output,
@@ -382,7 +380,6 @@ class RescueService(BaseService[RescuePlan]):
             self.db, company_id=company_id, source_rule_ids=sorted(source_rule_ids)
         )
 
->>>>>>> origin/main
         active_plan = await self.db.execute(
             select(RescuePlan.id).where(
                 RescuePlan.company_id == company_id,
@@ -675,10 +672,7 @@ class RescueService(BaseService[RescuePlan]):
             raise PermissionError(
                 "Rescue action blocked because NLC RJSC rescue is limited to private limited companies."
             )
-<<<<<<< HEAD
-=======
         await self._acquire_database_write_fence()
->>>>>>> origin/main
 
         # Progress is derived from every step of the plan. Lock and refresh the
         # plan after the company lock, then enforce its persisted legal holds.
@@ -692,10 +686,7 @@ class RescueService(BaseService[RescuePlan]):
             raise PermissionError(
                 "Rescue action blocked because the plan is no longer active."
             )
-<<<<<<< HEAD
-=======
         await self.assert_plan_evaluation_lineage(plan)
->>>>>>> origin/main
         await _assert_rescue_legal_holds_clear(self.db, plan)
 
         result = await self.db.execute(

@@ -54,21 +54,14 @@ class LegalSourceAuthentication(Base):
         ),
         Index(
             "ix_legal_source_authentication_source_hash_created",
-<<<<<<< HEAD
-            "source_id", "artifact_sha256", "created_at",
-=======
             "source_id", "artifact_sha256", "sequence_no",
->>>>>>> origin/main
         ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
     )
-<<<<<<< HEAD
-=======
     sequence_no: Mapped[int] = mapped_column(BigInteger, Identity(), nullable=False, unique=True)
->>>>>>> origin/main
     source_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("legal_sources.id", ondelete="RESTRICT"), nullable=False
     )
@@ -124,11 +117,7 @@ class LegalDeadlineDefinition(Base):
             "AND btrim(form) <> '' AND form <> 'UNRESOLVED' "
             "AND anchor_event IS NOT NULL AND btrim(anchor_event) <> '' "
             "AND anchor_event <> 'UNRESOLVED' AND \"offset\" >= 0 "
-<<<<<<< HEAD
-            "AND unit IN ('DAY','DAYS','MONTH','MONTHS') "
-=======
             "AND unit IN ('DAY','DAYS','CLEAR_DAYS','MONTH','MONTHS','YEAR','YEARS') "
->>>>>>> origin/main
             "AND statutory_section IS NOT NULL AND btrim(statutory_section) <> '' "
             "AND source_url IS NOT NULL AND source_url LIKE 'https://%' "
             "AND adjustment = 'NONE' AND exclude_trigger_day IS TRUE "

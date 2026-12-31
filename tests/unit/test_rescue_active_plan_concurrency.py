@@ -81,15 +81,11 @@ async def test_service_rejects_second_active_plan_after_company_lock(monkeypatch
     statements = []
     async def execute(statement):
         statements.append(statement)
-<<<<<<< HEAD
-        return _result((company_id, "PRIVATE_LIMITED") if len(statements) == 1 else active_plan_id)
-=======
         if len(statements) == 1:
             return _result((company_id, "PRIVATE_LIMITED"))
         if len(statements) == 5:
             return _result(active_plan_id)
         return _result(None)
->>>>>>> origin/main
 
     db.execute = AsyncMock(side_effect=execute)
     service = RescueService(db)

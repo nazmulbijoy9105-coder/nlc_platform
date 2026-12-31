@@ -297,11 +297,7 @@ def _product_owner_acceptance_is_active(
         and metadata.get("effective_from")
         and metadata.get("mapping_rationale")
         and metadata.get("acceptance_rationale")
-<<<<<<< HEAD
-        and current_source_authentication.id == metadata.get("source_authentication_id")
-=======
         and str(current_source_authentication.id) == str(metadata.get("source_authentication_id"))
->>>>>>> origin/main
         and current_source_authentication.source_id == event.source_id
         and current_source_authentication.authentication_status == "VERIFIED_PRIMARY_SOURCE"
         and current_source_authentication.artifact_sha256 == digest == auth_digest
@@ -599,11 +595,7 @@ async def revoke_legal_proposition_approval(
 
     if rule_id not in PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS):
         raise HTTPException(409, "Approval revocation is restricted to in-scope RJSC scoring rules.")
-<<<<<<< HEAD
-    await db.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
-=======
     await db.execute(text("SELECT pg_advisory_xact_lock(918273645)"))
->>>>>>> origin/main
     latest_result = await db.execute(
         text(
             "SELECT to_jsonb(v) AS payload "
@@ -726,15 +718,10 @@ async def record_legal_proposition_approval(
     if body.expires_at <= now:
         raise HTTPException(422, "Approval expiry must be in the future.")
 
-<<<<<<< HEAD
-    # Serialize against proposition, source-authentication and reviewer-registry writers.
-    await db.execute(text("SELECT public.nlc_lock_runtime_legal_propositions()"))
-=======
     # Approval is a writer: take the exclusive barrier before reading the
     # latest revision. The shared snapshot helper is reserved for evaluators.
     # The INSERT trigger takes this same transaction lock re-entrantly.
     await db.execute(text("SELECT pg_advisory_xact_lock(918273645)"))
->>>>>>> origin/main
     latest_result = await db.execute(
         text(
             "SELECT to_jsonb(v) AS payload "
@@ -1378,11 +1365,7 @@ async def record_product_owner_decision(
                     LegalSourceAuthentication.artifact_sha256 == (source.artifact_sha256 or ""),
                 )
                 .order_by(
-<<<<<<< HEAD
-                    LegalSourceAuthentication.created_at.desc(),
-=======
                     LegalSourceAuthentication.sequence_no.desc(),
->>>>>>> origin/main
                     LegalSourceAuthentication.id.desc(),
                 )
                 .limit(1)
@@ -1592,11 +1575,7 @@ async def get_product_release_status(
                 .where(LegalSourceAuthentication.source_id.in_(source_ids))
                 .order_by(
                     LegalSourceAuthentication.source_id,
-<<<<<<< HEAD
-                    LegalSourceAuthentication.created_at.desc(),
-=======
                     LegalSourceAuthentication.sequence_no.desc(),
->>>>>>> origin/main
                     LegalSourceAuthentication.id.desc(),
                 )
             )

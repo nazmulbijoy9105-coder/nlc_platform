@@ -123,19 +123,6 @@ async def acquire_runtime_legal_proposition_snapshot(session: AsyncSession) -> b
     lock attempt and setting a marker that permits scoreless NOT_RELEASED
     persistence. Preserve the caller's configured timeout in either case.
     """
-<<<<<<< HEAD
-    previous_timeout = (
-        await session.execute(text("SELECT current_setting('lock_timeout')"))
-    ).scalar_one()
-    await session.execute(text("SET LOCAL lock_timeout = '5s'"))
-    result = await session.execute(
-        text("SELECT public.nlc_lock_runtime_legal_propositions()")
-    )
-    await session.execute(
-        text("SELECT set_config('lock_timeout', :previous_timeout, true)"),
-        {"previous_timeout": previous_timeout},
-    )
-=======
     # The SECURITY DEFINER database function owns the bounded lock attempt,
     # catches PostgreSQL lock_not_available inside a subtransaction, records
     # the transaction-bound timeout marker, and restores the caller's timeout.
@@ -144,7 +131,6 @@ async def acquire_runtime_legal_proposition_snapshot(session: AsyncSession) -> b
     result = await session.execute(
         text("SELECT public.nlc_lock_runtime_legal_propositions()")
     )
->>>>>>> origin/main
     return result.scalar_one() is True
 
 

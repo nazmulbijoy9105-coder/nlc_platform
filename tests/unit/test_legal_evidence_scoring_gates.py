@@ -527,13 +527,6 @@ def test_agm_quorum_remains_unknown_without_rule_authorization():
     )
     flag = _flag(result, "AGM-005")
     assert flag.state == RuleState.UNKNOWN
-<<<<<<< HEAD
-    assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
-    # AGM-005 is owner-approved; company-specific attendance and quorum facts remain evidence-gated.
-    assert "AGM-005" in engine_module.VERIFIED_RULE_IDS
-    # Company evidence may establish the factual finding, but no rule is
-    # source-verified with an authorised product-owner disposition in the canonical release registry.
-=======
     assert flag.eval_state == "UNKNOWN"
     assert flag.severity == Severity.NOT_EVALUATED
     assert flag.score_impact == 0
@@ -542,7 +535,6 @@ def test_agm_quorum_remains_unknown_without_rule_authorization():
     # AGM-005 is partial-scope and cannot enter the product scoring release.
     assert "AGM-005" not in engine_module.PRODUCT_SCORING_RULE_IDS
     assert "AGM-005" not in engine_module.VERIFIED_RULE_IDS
->>>>>>> origin/main
     assert "AGM-005" not in VERIFIED_RULE_IDS
 
 
@@ -607,15 +599,8 @@ def test_public_company_profile_is_blocked_from_private_limited_product_scope():
         ),
         today=date(2026, 11, 3),
     )
-<<<<<<< HEAD
-    flag = _flag(result, "INC-003")
-    assert flag.state == RuleState.UNKNOWN
-    assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
-    assert flag.detail["required"] == 3
-=======
     assert result.flags == []
     assert result.score_breakdown.final_score is None
->>>>>>> origin/main
 
 
 
@@ -802,11 +787,7 @@ def test_short_agm_notice_with_verified_absence_of_consent_is_defective():
     )
     flag = _flag(result, "AGM-003")
     assert flag.state == RuleState.UNKNOWN
-<<<<<<< HEAD
-    assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
-=======
     assert flag.detail["candidate_state"] == RuleState.UNKNOWN.value
->>>>>>> origin/main
 
 
 

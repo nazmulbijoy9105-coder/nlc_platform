@@ -141,29 +141,18 @@ async def test_legacy_evaluation_insert_is_rejected_and_locked_runtime_insert_is
         )
 
     # This is the old-binary path: no snapshot-lock function was called.
-<<<<<<< HEAD
-    with pytest.raises(DBAPIError):
-=======
     with pytest.raises(DBAPIError, match="database-verified locked legal-proposition snapshot"):
->>>>>>> origin/main
         async with db.begin_nested():
             await insert_evaluation_run()
 
     # A caller can set arbitrary custom GUC values. The database must reject
-<<<<<<< HEAD
-    # a spoofed marker unless the SECURITY DEFINER snapshot function also holds
-    # every required relation lock in this transaction.
-=======
     # a spoofed marker and manually acquired global/per-rule advisory and relation
     # locks still fail unless the protected helper registered this transaction.
->>>>>>> origin/main
     with pytest.raises(DBAPIError):
         async with db.begin_nested():
             await db.execute(
                 text("SET LOCAL app.nlc_legal_proposition_runtime = '0145'")
             )
-<<<<<<< HEAD
-=======
             await db.execute(text("SELECT pg_advisory_xact_lock_shared(918273645)"))
             rule_ids = (
                 await db.execute(
@@ -202,7 +191,6 @@ async def test_legacy_evaluation_insert_is_rejected_and_locked_runtime_insert_is
                 "public.legal_sources, "
                 "public.legal_source_authentications IN SHARE MODE"
             ))
->>>>>>> origin/main
             await insert_evaluation_run()
 
     # This is the upgraded path: the database lock function sets the marker
@@ -232,8 +220,6 @@ async def test_source_authentication_registry_is_forced_rls_and_append_only(db):
     assert row["relrowsecurity"] is True
     assert row["relforcerowsecurity"] is True
     assert row["append_only"] is True
-<<<<<<< HEAD
-=======
 
 @pytest.mark.asyncio
 async def test_rescue_tables_require_database_runtime_fence(db, db_company):
@@ -305,4 +291,3 @@ async def test_legal_authority_revocation_triggers_global_score_invalidation(db)
     )
     assert "UPDATE public.companies" in function_definition
     assert "SET updated_at = clock_timestamp()" in function_definition
->>>>>>> origin/main

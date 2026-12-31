@@ -94,16 +94,9 @@ def test_verified_rule_id_allowlist_does_not_replace_runtime_proposition_authori
     assert len(matches) == 1
 
     finding = matches[0]
-<<<<<<< HEAD
-    # The candidate evaluator may retain a raw audit disposition, but the
-    # absence of a persisted approval/reviewer/source/temporal gate means it
-    # cannot publish a statutory breach or create a rescue action.
-    assert finding.detail.get("candidate_state") == "NON_COMPLIANT"
-=======
     # Without persisted approval/reviewer/source/temporal authorization, even
     # an adverse-looking candidate must remain unknown and non-actionable.
     assert finding.detail.get("candidate_state") == "UNKNOWN"
->>>>>>> origin/main
     assert finding.detail.get("statutory_finding_authorized") is not True
     assert finding.detail.get("legal_finding_disposition") == "UNVERIFIED_CANDIDATE_NOT_A_BREACH"
     assert finding.severity == Severity.NOT_EVALUATED
@@ -111,11 +104,7 @@ def test_verified_rule_id_allowlist_does_not_replace_runtime_proposition_authori
     assert finding.eval_state == "UNKNOWN"
     assert finding.score_impact == 0
     assert engine_module.VERIFIED_RULE_IDS == frozenset({"AUD-001"})
-<<<<<<< HEAD
-    assert output.score_breakdown.category_deductions["AUD"] == 0
-=======
     assert output.score_breakdown.category_deductions.get("AUD", 0) == 0
->>>>>>> origin/main
     assert output.rescue_sequence == []
 
 
