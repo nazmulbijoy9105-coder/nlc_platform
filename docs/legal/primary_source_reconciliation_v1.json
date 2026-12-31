@@ -16673,12 +16673,21 @@
     }
   ],
   "primary_source_capture_summary": {
-    "manifest": "source_binary_manifest.json",
+    "manifest_path": "docs/legal/source_binary_manifest_v1.json",
+    "temporal_ledger_path": "docs/legal/companies_act_1994_temporal_amendment_ledger_v1.json",
     "prior_archive_capture_date": "2026-12-18",
-    "binary_files_recorded": 5,
-    "manifest_hashes_recovered": 5,
+    "source_artifact_count": 66,
+    "source_artifacts_with_sha256": 45,
+    "source_artifacts_without_sha256": 21,
+    "form_artifact_count": 14,
+    "form_artifacts_with_sha256": 0,
+    "canonical_rule_source_hashes": "84/85",
+    "canonical_rule_missing_source_hashes": [
+      "INC-006"
+    ],
     "original_act_promulgation_gazette_recovered": false,
-    "companies_act_historical_html_reverified_in_current_session": true,
-    "source_hashes_are_not_legal_approval": true
+    "historical_companies_act_html_reverified_in_current_session": true,
+    "binary_manifest_hashes_are_not_legal_approval": true,
+    "note": "Source-byte hashes establish byte integrity only. They do not authenticate legal effect, amendments, applicability, or reviewer approval."
   }
 }
