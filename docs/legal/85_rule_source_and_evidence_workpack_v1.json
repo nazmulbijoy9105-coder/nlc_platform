@@ -12817,7 +12817,7 @@
     {
       "rule_id": "DIR-007",
       "rule_name": "Director Consent Not Filed Within 30 Days",
-      "recorded_statutory_basis": "Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review",
+      "recorded_statutory_basis": "Section 93(2), Companies Act 1994 — post-appointment signed written consent to Registrar within 30 days; Form IX is a distinct section 92(1)(ক) consent and is not assumed to satisfy section 93(2).",
       "statutory_chain": {
         "primary_instrument": {
           "title": "Companies Act, 1994 (Act XVIII of 1994)",
@@ -12835,8 +12835,7 @@
           "commencement_date_candidate": "1994-12-01"
         },
         "provision_candidates": [
-          "93(2)",
-          "92"
+          "93(2)"
         ],
         "amendment_events": [],
         "amendment_completeness": "OPEN_NOT_EXHAUSTIVE",
@@ -12888,206 +12887,257 @@
         },
         "base_instrument_commencement_from": null,
         "base_instrument_commencement_status": "UNRESOLVED_COMPETING_SRO_CLAIMS; NOT_A_VERIFIED_INTERVAL_ANCHOR",
-        "base_instrument_commencement_candidate": "1994-12-01"
+        "base_instrument_commencement_candidate": "1994-12-01",
+        "related_provisions": [
+          {
+            "provision": "92(1)(ক)",
+            "relationship": "Distinct Form IX consent associated with section 92 registration/formation stage; not the section 93(2) post-appointment duty."
+          },
+          {
+            "provision": "93(1)",
+            "relationship": "Candidate's signed consent to the company before appointment; distinct from section 93(2) filing with Registrar after appointment."
+          }
+        ],
+        "form_mapping_status": "UNRESOLVED_RJSC_FORM_OR_PROCESS_FOR_SECTION_93_2"
       },
       "applicability": {
         "company_type_candidates": [],
         "required_facts": [
           {
             "fact_key": "director_appointed",
+            "source": "Section 93(2) duty and DIR-007 engine inputs",
+            "fact_status": "CANDIDATE_FACT_REQUIRES_ISSUER_AUTHENTICATION_AND_COUNSEL_REVIEW",
+            "description": "The director was appointed; this establishes the statutory trigger, not proof of consent filing.",
             "evidence_links": [
               {
-                "evidence_type": "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
+                "evidence_type": "DIRECTOR_APPOINTMENT_RESOLUTION",
+                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+              },
+              {
+                "evidence_type": "DIRECTOR_REGISTER_ENTRY",
+                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+              },
+              {
+                "evidence_type": "FORM_XII_ACCEPTED_FILING",
                 "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
               }
             ],
-            "mapping_status": "CANDIDATE_MAPPING_REQUIRES_ISSUER_AUTHENTICATION",
+            "mapping_status": "CANDIDATE_MAPPING_DEFINED_AUTHENTICATION_PENDING",
             "candidate_evidence_contract": {
-              "evidence_type": "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
-              "expected_issuer_class": "Company statutory-record custodian (authorised company secretary/director) and RJSC",
+              "evidence_type": "DIRECTOR_APPOINTMENT_RESOLUTION",
+              "expected_issuer_class": "Company statutory-record custodian (authorised company secretary/director)",
               "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
-              "collection_procedure": "Obtain current register of directors, Form XII accepted filing, appointment/resignation resolutions, consent, identity and qualification/disqualification evidence.",
-              "verification_standard": "Reconcile register to RJSC filing and event dates; verify consent, authority, effective date, filing deadline, eligibility and superseding filings.",
+              "collection_procedure": "Obtain the executed board or members' resolution appointing the identified director, including meeting date, effective appointment date, quorum/authority and any superseding resolution.",
+              "verification_standard": "Authenticate the executed resolution, company identity, director identity, authority under the articles and consistency with the statutory register and RJSC record.",
               "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
             }
           },
           {
             "fact_key": "director_changes",
-            "source": "scripts/seed_rules.py:rule_condition.data_points",
-            "fact_status": "SEED_INPUT_CANDIDATE_REQUIRES_SEMANTIC_REVIEW",
+            "source": "Section 93(2) duty and DIR-007 engine inputs",
+            "fact_status": "CANDIDATE_FACT_REQUIRES_ISSUER_AUTHENTICATION_AND_COUNSEL_REVIEW",
+            "description": "The underlying director appointment event and any superseding change.",
             "evidence_links": [
               {
-                "evidence_type": "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
+                "evidence_type": "DIRECTOR_APPOINTMENT_RESOLUTION",
+                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+              },
+              {
+                "evidence_type": "DIRECTOR_REGISTER_ENTRY",
+                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+              },
+              {
+                "evidence_type": "FORM_XII_ACCEPTED_FILING",
                 "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
               }
             ],
-            "mapping_status": "CANDIDATE_MAPPING_REQUIRES_ISSUER_AUTHENTICATION",
+            "mapping_status": "CANDIDATE_MAPPING_DEFINED_AUTHENTICATION_PENDING",
             "candidate_evidence_contract": {
-              "evidence_type": "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
-              "expected_issuer_class": "Company statutory-record custodian (authorised company secretary/director) and RJSC",
+              "evidence_type": "DIRECTOR_APPOINTMENT_RESOLUTION",
+              "expected_issuer_class": "Company statutory-record custodian (authorised company secretary/director)",
               "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
-              "collection_procedure": "Obtain current register of directors, Form XII accepted filing, appointment/resignation resolutions, consent, identity and qualification/disqualification evidence.",
-              "verification_standard": "Reconcile register to RJSC filing and event dates; verify consent, authority, effective date, filing deadline, eligibility and superseding filings.",
-              "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
-            }
-          },
-          {
-            "fact_key": "consent_filed",
-            "source": "scripts/seed_rules.py:rule_condition.data_points",
-            "fact_status": "SEED_INPUT_CANDIDATE_REQUIRES_SEMANTIC_REVIEW",
-            "evidence_links": [
-              {
-                "evidence_type": "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
-                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
-              }
-            ],
-            "mapping_status": "CANDIDATE_MAPPING_REQUIRES_ISSUER_AUTHENTICATION",
-            "candidate_evidence_contract": {
-              "evidence_type": "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
-              "expected_issuer_class": "Company statutory-record custodian (authorised company secretary/director) and RJSC",
-              "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
-              "collection_procedure": "Obtain current register of directors, Form XII accepted filing, appointment/resignation resolutions, consent, identity and qualification/disqualification evidence.",
-              "verification_standard": "Reconcile register to RJSC filing and event dates; verify consent, authority, effective date, filing deadline, eligibility and superseding filings.",
-              "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
-            }
-          },
-          {
-            "fact_key": "consent_filed_date",
-            "source": "scripts/seed_rules.py:rule_condition.data_points",
-            "fact_status": "SEED_INPUT_CANDIDATE_REQUIRES_SEMANTIC_REVIEW",
-            "evidence_links": [
-              {
-                "evidence_type": "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
-                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
-              }
-            ],
-            "mapping_status": "CANDIDATE_MAPPING_REQUIRES_ISSUER_AUTHENTICATION",
-            "candidate_evidence_contract": {
-              "evidence_type": "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
-              "expected_issuer_class": "Company statutory-record custodian (authorised company secretary/director) and RJSC",
-              "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
-              "collection_procedure": "Obtain current register of directors, Form XII accepted filing, appointment/resignation resolutions, consent, identity and qualification/disqualification evidence.",
-              "verification_standard": "Reconcile register to RJSC filing and event dates; verify consent, authority, effective date, filing deadline, eligibility and superseding filings.",
-              "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
-            }
-          },
-          {
-            "fact_key": "consent_verified",
-            "source": "scripts/seed_rules.py:rule_condition.data_points",
-            "fact_status": "SEED_INPUT_CANDIDATE_REQUIRES_SEMANTIC_REVIEW",
-            "evidence_links": [
-              {
-                "evidence_type": "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
-                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
-              }
-            ],
-            "mapping_status": "CANDIDATE_MAPPING_REQUIRES_ISSUER_AUTHENTICATION",
-            "candidate_evidence_contract": {
-              "evidence_type": "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
-              "expected_issuer_class": "Company statutory-record custodian (authorised company secretary/director) and RJSC",
-              "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
-              "collection_procedure": "Obtain current register of directors, Form XII accepted filing, appointment/resignation resolutions, consent, identity and qualification/disqualification evidence.",
-              "verification_standard": "Reconcile register to RJSC filing and event dates; verify consent, authority, effective date, filing deadline, eligibility and superseding filings.",
-              "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
-            }
-          },
-          {
-            "fact_key": "consent_evidence_ref",
-            "source": "scripts/seed_rules.py:rule_condition.data_points",
-            "fact_status": "SEED_INPUT_CANDIDATE_REQUIRES_SEMANTIC_REVIEW",
-            "evidence_links": [
-              {
-                "evidence_type": "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
-                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
-              }
-            ],
-            "mapping_status": "CANDIDATE_MAPPING_REQUIRES_ISSUER_AUTHENTICATION",
-            "candidate_evidence_contract": {
-              "evidence_type": "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
-              "expected_issuer_class": "Company statutory-record custodian (authorised company secretary/director) and RJSC",
-              "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
-              "collection_procedure": "Obtain current register of directors, Form XII accepted filing, appointment/resignation resolutions, consent, identity and qualification/disqualification evidence.",
-              "verification_standard": "Reconcile register to RJSC filing and event dates; verify consent, authority, effective date, filing deadline, eligibility and superseding filings.",
-              "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
-            }
-          },
-          {
-            "fact_key": "consent_verified_at",
-            "source": "scripts/seed_rules.py:rule_condition.data_points",
-            "fact_status": "SEED_INPUT_CANDIDATE_REQUIRES_SEMANTIC_REVIEW",
-            "evidence_links": [
-              {
-                "evidence_type": "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
-                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
-              }
-            ],
-            "mapping_status": "CANDIDATE_MAPPING_REQUIRES_ISSUER_AUTHENTICATION",
-            "candidate_evidence_contract": {
-              "evidence_type": "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
-              "expected_issuer_class": "Company statutory-record custodian (authorised company secretary/director) and RJSC",
-              "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
-              "collection_procedure": "Obtain current register of directors, Form XII accepted filing, appointment/resignation resolutions, consent, identity and qualification/disqualification evidence.",
-              "verification_standard": "Reconcile register to RJSC filing and event dates; verify consent, authority, effective date, filing deadline, eligibility and superseding filings.",
-              "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
-            }
-          },
-          {
-            "fact_key": "consent_verified_by",
-            "source": "scripts/seed_rules.py:rule_condition.data_points",
-            "fact_status": "SEED_INPUT_CANDIDATE_REQUIRES_SEMANTIC_REVIEW",
-            "evidence_links": [
-              {
-                "evidence_type": "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
-                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
-              }
-            ],
-            "mapping_status": "CANDIDATE_MAPPING_REQUIRES_ISSUER_AUTHENTICATION",
-            "candidate_evidence_contract": {
-              "evidence_type": "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
-              "expected_issuer_class": "Company statutory-record custodian (authorised company secretary/director) and RJSC",
-              "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
-              "collection_procedure": "Obtain current register of directors, Form XII accepted filing, appointment/resignation resolutions, consent, identity and qualification/disqualification evidence.",
-              "verification_standard": "Reconcile register to RJSC filing and event dates; verify consent, authority, effective date, filing deadline, eligibility and superseding filings.",
+              "collection_procedure": "Obtain the executed board or members' resolution appointing the identified director, including meeting date, effective appointment date, quorum/authority and any superseding resolution.",
+              "verification_standard": "Authenticate the executed resolution, company identity, director identity, authority under the articles and consistency with the statutory register and RJSC record.",
               "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
             }
           },
           {
             "fact_key": "appointment_date",
-            "source": "scripts/seed_rules.py:rule_condition.data_points",
-            "fact_status": "SEED_INPUT_CANDIDATE_REQUIRES_SEMANTIC_REVIEW",
+            "source": "Section 93(2) duty and DIR-007 engine inputs",
+            "fact_status": "CANDIDATE_FACT_REQUIRES_ISSUER_AUTHENTICATION_AND_COUNSEL_REVIEW",
+            "description": "The actual effective appointment date; do not infer from upload or Form XII processing date.",
             "evidence_links": [
               {
-                "evidence_type": "UNDERLYING_EVENT_RECORD_AND_TIMESTAMP",
+                "evidence_type": "DIRECTOR_APPOINTMENT_RESOLUTION",
+                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+              },
+              {
+                "evidence_type": "DIRECTOR_REGISTER_ENTRY",
                 "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
               }
             ],
-            "mapping_status": "CANDIDATE_MAPPING_REQUIRES_ISSUER_AUTHENTICATION",
+            "mapping_status": "CANDIDATE_MAPPING_DEFINED_AUTHENTICATION_PENDING",
             "candidate_evidence_contract": {
-              "evidence_type": "UNDERLYING_EVENT_RECORD_AND_TIMESTAMP",
+              "evidence_type": "DIRECTOR_APPOINTMENT_RESOLUTION",
               "expected_issuer_class": "Company statutory-record custodian (authorised company secretary/director)",
               "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
-              "collection_procedure": "Extract date only from the underlying executed resolution, filing acknowledgement, register or authority record; retain the source document and timezone/date semantics.",
-              "verification_standard": "Validate date against original source, event type, filing/acceptance timestamp and applicable legal calendar rule; do not infer from upload time.",
+              "collection_procedure": "Obtain the executed board or members' resolution appointing the identified director, including meeting date, effective appointment date, quorum/authority and any superseding resolution.",
+              "verification_standard": "Authenticate the executed resolution, company identity, director identity, authority under the articles and consistency with the statutory register and RJSC record.",
+              "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+            }
+          },
+          {
+            "fact_key": "consent_filed",
+            "source": "Section 93(2) duty and DIR-007 engine inputs",
+            "fact_status": "CANDIDATE_FACT_REQUIRES_ISSUER_AUTHENTICATION_AND_COUNSEL_REVIEW",
+            "description": "Whether the signed section 93(2) consent was filed with the Registrar.",
+            "evidence_links": [
+              {
+                "evidence_type": "DIRECTOR_SIGNED_CONSENT_S93_2",
+                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+              },
+              {
+                "evidence_type": "RJSC_FILING_ACKNOWLEDGEMENT_S93_2",
+                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+              }
+            ],
+            "mapping_status": "CANDIDATE_MAPPING_DEFINED_AUTHENTICATION_PENDING",
+            "candidate_evidence_contract": {
+              "evidence_type": "DIRECTOR_SIGNED_CONSENT_S93_2",
+              "expected_issuer_class": "Appointed director / original signed document custodian",
+              "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
+              "collection_procedure": "Obtain the director's signed written consent to act, identify the director and appointment, and retain the complete original or certified copy.",
+              "verification_standard": "Verify signature, identity, date, completeness, link to the relevant appointment and any withdrawal, correction or contradictory record.",
+              "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+            }
+          },
+          {
+            "fact_key": "consent_filed_date",
+            "source": "Section 93(2) duty and DIR-007 engine inputs",
+            "fact_status": "CANDIDATE_FACT_REQUIRES_ISSUER_AUTHENTICATION_AND_COUNSEL_REVIEW",
+            "description": "The Registrar-origin filing receipt/acknowledgement timestamp.",
+            "evidence_links": [
+              {
+                "evidence_type": "RJSC_FILING_ACKNOWLEDGEMENT_S93_2",
+                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+              }
+            ],
+            "mapping_status": "CANDIDATE_MAPPING_DEFINED_AUTHENTICATION_PENDING",
+            "candidate_evidence_contract": {
+              "evidence_type": "RJSC_FILING_ACKNOWLEDGEMENT_S93_2",
+              "expected_issuer_class": "Registrar of Joint Stock Companies and Firms (RJSC), verified issuer record",
+              "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
+              "collection_procedure": "Obtain the Registrar-origin acknowledgement or certified extract for the section 93(2) signed consent filing; record filing ID and submission/receipt/acceptance timestamps.",
+              "verification_standard": "Verify directly with RJSC, match company and director, distinguish uploaded/submitted/received/accepted/rejected/registered, and retain source bytes, retrieval time and hash.",
+              "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+            }
+          },
+          {
+            "fact_key": "consent_evidence_ref",
+            "source": "Section 93(2) duty and DIR-007 engine inputs",
+            "fact_status": "CANDIDATE_FACT_REQUIRES_ISSUER_AUTHENTICATION_AND_COUNSEL_REVIEW",
+            "description": "Evidence references for both the signed consent and Registrar filing acknowledgement.",
+            "evidence_links": [
+              {
+                "evidence_type": "DIRECTOR_SIGNED_CONSENT_S93_2",
+                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+              },
+              {
+                "evidence_type": "RJSC_FILING_ACKNOWLEDGEMENT_S93_2",
+                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+              }
+            ],
+            "mapping_status": "CANDIDATE_MAPPING_DEFINED_AUTHENTICATION_PENDING",
+            "candidate_evidence_contract": {
+              "evidence_type": "DIRECTOR_SIGNED_CONSENT_S93_2",
+              "expected_issuer_class": "Appointed director / original signed document custodian",
+              "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
+              "collection_procedure": "Obtain the director's signed written consent to act, identify the director and appointment, and retain the complete original or certified copy.",
+              "verification_standard": "Verify signature, identity, date, completeness, link to the relevant appointment and any withdrawal, correction or contradictory record.",
+              "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+            }
+          },
+          {
+            "fact_key": "consent_verified",
+            "source": "Section 93(2) duty and DIR-007 engine inputs",
+            "fact_status": "CANDIDATE_FACT_REQUIRES_ISSUER_AUTHENTICATION_AND_COUNSEL_REVIEW",
+            "description": "Whether an authorised reviewer verified the signed consent and Registrar-origin filing evidence.",
+            "evidence_links": [
+              {
+                "evidence_type": "INDEPENDENT_LEGAL_REVIEW_ATTESTATION",
+                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+              }
+            ],
+            "mapping_status": "CANDIDATE_MAPPING_DEFINED_AUTHENTICATION_PENDING",
+            "candidate_evidence_contract": {
+              "evidence_type": "INDEPENDENT_LEGAL_REVIEW_ATTESTATION",
+              "expected_issuer_class": "Independently qualified legal reviewer with recorded identity and qualification",
+              "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
+              "collection_procedure": "Record the reviewer's identity, qualification, review time, reviewed evidence references and payload digest; record approve/reject/unresolved disposition.",
+              "verification_standard": "Verify reviewer authority, independence, scope, evidence completeness, contradictions and signed disposition; bind decision to the exact reviewed payload SHA-256.",
+              "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+            }
+          },
+          {
+            "fact_key": "consent_verified_at",
+            "source": "Section 93(2) duty and DIR-007 engine inputs",
+            "fact_status": "CANDIDATE_FACT_REQUIRES_ISSUER_AUTHENTICATION_AND_COUNSEL_REVIEW",
+            "description": "Timestamp of the review decision.",
+            "evidence_links": [
+              {
+                "evidence_type": "INDEPENDENT_LEGAL_REVIEW_ATTESTATION",
+                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+              }
+            ],
+            "mapping_status": "CANDIDATE_MAPPING_DEFINED_AUTHENTICATION_PENDING",
+            "candidate_evidence_contract": {
+              "evidence_type": "INDEPENDENT_LEGAL_REVIEW_ATTESTATION",
+              "expected_issuer_class": "Independently qualified legal reviewer with recorded identity and qualification",
+              "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
+              "collection_procedure": "Record the reviewer's identity, qualification, review time, reviewed evidence references and payload digest; record approve/reject/unresolved disposition.",
+              "verification_standard": "Verify reviewer authority, independence, scope, evidence completeness, contradictions and signed disposition; bind decision to the exact reviewed payload SHA-256.",
+              "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+            }
+          },
+          {
+            "fact_key": "consent_verified_by",
+            "source": "Section 93(2) duty and DIR-007 engine inputs",
+            "fact_status": "CANDIDATE_FACT_REQUIRES_ISSUER_AUTHENTICATION_AND_COUNSEL_REVIEW",
+            "description": "Reviewer identity and qualification.",
+            "evidence_links": [
+              {
+                "evidence_type": "INDEPENDENT_LEGAL_REVIEW_ATTESTATION",
+                "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+              }
+            ],
+            "mapping_status": "CANDIDATE_MAPPING_DEFINED_AUTHENTICATION_PENDING",
+            "candidate_evidence_contract": {
+              "evidence_type": "INDEPENDENT_LEGAL_REVIEW_ATTESTATION",
+              "expected_issuer_class": "Independently qualified legal reviewer with recorded identity and qualification",
+              "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
+              "collection_procedure": "Record the reviewer's identity, qualification, review time, reviewed evidence references and payload digest; record approve/reject/unresolved disposition.",
+              "verification_standard": "Verify reviewer authority, independence, scope, evidence completeness, contradictions and signed disposition; bind decision to the exact reviewed payload SHA-256.",
               "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
             }
           },
           {
             "fact_key": "RJSC_form_version",
-            "source": "scripts/seed_rules.py:rule_condition.data_points",
-            "fact_status": "SEED_INPUT_CANDIDATE_REQUIRES_SEMANTIC_REVIEW",
+            "source": "Section 93(2) duty and DIR-007 engine inputs",
+            "fact_status": "CANDIDATE_FACT_REQUIRES_ISSUER_AUTHENTICATION_AND_COUNSEL_REVIEW",
+            "description": "The official RJSC form/instruction version for section 93(2); currently unresolved and must not be assumed to be Form IX.",
             "evidence_links": [
               {
-                "evidence_type": "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
+                "evidence_type": "RJSC_OFFICIAL_FORM_INSTRUCTION_VERSION",
                 "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
               }
             ],
-            "mapping_status": "CANDIDATE_MAPPING_REQUIRES_ISSUER_AUTHENTICATION",
+            "mapping_status": "CANDIDATE_MAPPING_DEFINED_AUTHENTICATION_PENDING",
             "candidate_evidence_contract": {
-              "evidence_type": "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
-              "expected_issuer_class": "Registrar of Joint Stock Companies and Firms (RJSC)",
+              "evidence_type": "RJSC_OFFICIAL_FORM_INSTRUCTION_VERSION",
+              "expected_issuer_class": "Registrar of Joint Stock Companies and Firms (RJSC), verified issuer record",
               "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
-              "collection_procedure": "Retrieve directly from RJSC e-service or obtain certified registry extract/accepted form. Record company number, form number/version, filing ID, submitted/accepted/registered/rejected status and retrieval timestamp.",
-              "verification_standard": "Issuer-origin verification against RJSC record; distinguish uploaded/submitted/received/accepted/registered; verify entity, filing ID, effective date and later correction/rejection.",
+              "collection_procedure": "Capture the official RJSC prescribed form, eBRS instruction or written Registrar clarification that identifies the form/process for section 93(2), including version and effective date.",
+              "verification_standard": "Verify original RJSC issuer, exact section reference, version, publication/effective date and whether it is mandatory for section 93(2), distinct from Form IX under section 92.",
               "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
             }
           }
@@ -13110,68 +13160,76 @@
       },
       "evidence_contract": {
         "mapping_source": "canonical_architecture/evidence_model.py",
-        "source_section": "S92",
+        "source_section": "S93(2) — distinct from Form IX under S92(1)(ক)",
         "declared_standard": "documentary",
         "positive_evidence_candidates": [
-          "DIRECTOR_CONSENT",
-          "RJSC_FILING_ACK"
+          "DIRECTOR_SIGNED_CONSENT_S93_2",
+          "RJSC_FILING_ACKNOWLEDGEMENT_S93_2"
         ],
         "negative_evidence_candidates": [
-          "CONSENT_NOT_FILED"
+          "CONSENT_NOT_FILED — only from authenticated Registrar/company records; absence of upload is not proof"
         ],
         "evidence_roles": [
           {
-            "evidence_type": "DIRECTOR_CONSENT",
-            "expected_issuer_class": "Company statutory-record custodian or competent external authority; resolve exact issuer",
-            "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
-            "collection_procedure": "Obtain executed original or certified company record from statutory custodian; bind to company/event, verify authorised signatories, date, completeness, version, approvals, contemporaneous register entry and contradictory records.",
-            "verification_standard": "Authenticate execution and company identity; compare contemporaneous statutory register, Articles version and event chronology; inspect contradictory records. Missing upload is not proof of non-existence."
-          },
-          {
-            "evidence_type": "RJSC_FILING_ACK",
-            "expected_issuer_class": "RJSC",
-            "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
-            "collection_procedure": "Obtain the filing acknowledgement or certified registry extract directly from RJSC; verify company number, filing reference, form/version, submission and acceptance timestamps, current status, rejection/correction history.",
-            "verification_standard": "Issuer-origin verification or certified extract; match company number and filing ID; distinguish submitted/received/accepted/rejected/registered; preserve retrieval timestamp and payload hash."
-          },
-          {
-            "evidence_type": "CONSENT_NOT_FILED",
-            "expected_issuer_class": "Company statutory-record custodian or competent external authority; resolve exact issuer",
-            "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
-            "collection_procedure": "Obtain executed original or certified company record from statutory custodian; bind to company/event, verify authorised signatories, date, completeness, version, approvals, contemporaneous register entry and contradictory records.",
-            "verification_standard": "Authenticate execution and company identity; compare contemporaneous statutory register, Articles version and event chronology; inspect contradictory records. Missing upload is not proof of non-existence."
-          },
-          {
-            "evidence_type": "DIRECTOR_REGISTER_FORM_XII_CONSENT_AND_BOARD_RESOLUTION",
-            "expected_issuer_class": "Company statutory-record custodian (authorised company secretary/director) and RJSC",
-            "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
-            "collection_procedure": "Obtain current register of directors, Form XII accepted filing, appointment/resignation resolutions, consent, identity and qualification/disqualification evidence.",
-            "verification_standard": "Reconcile register to RJSC filing and event dates; verify consent, authority, effective date, filing deadline, eligibility and superseding filings.",
-            "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW",
-            "source": "seed/applicability fact-to-evidence candidate mapping"
-          },
-          {
-            "evidence_type": "UNDERLYING_EVENT_RECORD_AND_TIMESTAMP",
+            "evidence_type": "DIRECTOR_APPOINTMENT_RESOLUTION",
             "expected_issuer_class": "Company statutory-record custodian (authorised company secretary/director)",
             "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
-            "collection_procedure": "Extract date only from the underlying executed resolution, filing acknowledgement, register or authority record; retain the source document and timezone/date semantics.",
-            "verification_standard": "Validate date against original source, event type, filing/acceptance timestamp and applicable legal calendar rule; do not infer from upload time.",
-            "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW",
-            "source": "seed/applicability fact-to-evidence candidate mapping"
+            "collection_procedure": "Obtain the executed board or members' resolution appointing the identified director, including meeting date, effective appointment date, quorum/authority and any superseding resolution.",
+            "verification_standard": "Authenticate the executed resolution, company identity, director identity, authority under the articles and consistency with the statutory register and RJSC record.",
+            "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
           },
           {
-            "evidence_type": "RJSC_CERTIFIED_EXTRACT_OR_FILING_ACK",
-            "expected_issuer_class": "Registrar of Joint Stock Companies and Firms (RJSC)",
+            "evidence_type": "DIRECTOR_REGISTER_ENTRY",
+            "expected_issuer_class": "Company statutory-record custodian (authorised company secretary/director)",
             "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
-            "collection_procedure": "Retrieve directly from RJSC e-service or obtain certified registry extract/accepted form. Record company number, form number/version, filing ID, submitted/accepted/registered/rejected status and retrieval timestamp.",
-            "verification_standard": "Issuer-origin verification against RJSC record; distinguish uploaded/submitted/received/accepted/registered; verify entity, filing ID, effective date and later correction/rejection.",
-            "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW",
-            "source": "seed/applicability fact-to-evidence candidate mapping"
+            "collection_procedure": "Obtain the contemporaneous register of directors and relevant minute-book entry for the appointment.",
+            "verification_standard": "Reconcile entry to the executed appointment resolution, effective date and later corrections or contradictory records.",
+            "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+          },
+          {
+            "evidence_type": "FORM_XII_ACCEPTED_FILING",
+            "expected_issuer_class": "Registrar of Joint Stock Companies and Firms (RJSC), verified issuer record",
+            "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
+            "collection_procedure": "Obtain the Form XII filing acknowledgement or certified RJSC extract as supporting evidence of director particulars; do not treat Form XII as the section 93(2) consent itself.",
+            "verification_standard": "Verify company number, director identity, filing ID, submitted/accepted/registered status and timestamp; distinguish particulars filing from signed consent filing.",
+            "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+          },
+          {
+            "evidence_type": "DIRECTOR_SIGNED_CONSENT_S93_2",
+            "expected_issuer_class": "Appointed director / original signed document custodian",
+            "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
+            "collection_procedure": "Obtain the director's signed written consent to act, identify the director and appointment, and retain the complete original or certified copy.",
+            "verification_standard": "Verify signature, identity, date, completeness, link to the relevant appointment and any withdrawal, correction or contradictory record.",
+            "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+          },
+          {
+            "evidence_type": "RJSC_FILING_ACKNOWLEDGEMENT_S93_2",
+            "expected_issuer_class": "Registrar of Joint Stock Companies and Firms (RJSC), verified issuer record",
+            "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
+            "collection_procedure": "Obtain the Registrar-origin acknowledgement or certified extract for the section 93(2) signed consent filing; record filing ID and submission/receipt/acceptance timestamps.",
+            "verification_standard": "Verify directly with RJSC, match company and director, distinguish uploaded/submitted/received/accepted/rejected/registered, and retain source bytes, retrieval time and hash.",
+            "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+          },
+          {
+            "evidence_type": "INDEPENDENT_LEGAL_REVIEW_ATTESTATION",
+            "expected_issuer_class": "Independently qualified legal reviewer with recorded identity and qualification",
+            "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
+            "collection_procedure": "Record the reviewer's identity, qualification, review time, reviewed evidence references and payload digest; record approve/reject/unresolved disposition.",
+            "verification_standard": "Verify reviewer authority, independence, scope, evidence completeness, contradictions and signed disposition; bind decision to the exact reviewed payload SHA-256.",
+            "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
+          },
+          {
+            "evidence_type": "RJSC_OFFICIAL_FORM_INSTRUCTION_VERSION",
+            "expected_issuer_class": "Registrar of Joint Stock Companies and Firms (RJSC), verified issuer record",
+            "issuer_status": "NOT_INDEPENDENTLY_VERIFIED",
+            "collection_procedure": "Capture the official RJSC prescribed form, eBRS instruction or written Registrar clarification that identifies the form/process for section 93(2), including version and effective date.",
+            "verification_standard": "Verify original RJSC issuer, exact section reference, version, publication/effective date and whether it is mandatory for section 93(2), distinct from Form IX under section 92.",
+            "status": "CANDIDATE_LINK_REQUIRES_AUTHENTICATION_AND_REVIEW"
           }
         ],
-        "fact_to_evidence_mapping_status": "CANDIDATE_FACT_LINKS_REQUIRE_ISSUER_AUTHENTICATION_AND_COUNSEL_REVIEW",
-        "collection_and_verification_status": "PROTOCOL_DRAFT_NOT_INDEPENDENTLY_VERIFIED",
-        "evidence_role_status": "CANDIDATE_EVIDENCE_ROLES_PRESENT_ISSUER_VERIFICATION_REQUIRED"
+        "fact_to_evidence_mapping_status": "PROTOCOL_DEFINED_AUTHENTICATION_AND_COUNSEL_REVIEW_REQUIRED",
+        "collection_and_verification_status": "PROTOCOL_DEFINED_NOT_AUTHENTICATED",
+        "evidence_role_status": "SPECIFIC_S93_2_ROLES_DEFINED; RJSC_FORM_MAPPING_UNRESOLVED"
       },
       "release": {
         "legal_review": "REVIEW_REQUIRED",
@@ -13217,7 +13275,7 @@
         "commencement_or_effective_from": null,
         "effective_to": null,
         "operative_interval_status": "NOT_VALIDATED",
-        "legal_review_status": "NOT_VALIDATED",
+        "legal_review_status": "SOURCE_TEXT_CONFIRMED_FORM_MAPPING_UNRESOLVED",
         "reviewer": null,
         "reviewer_qualification": null,
         "reviewed_at": null,

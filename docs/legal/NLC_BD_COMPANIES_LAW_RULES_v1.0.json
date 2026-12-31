@@ -808,8 +808,8 @@
     },
     {
       "rule_id": "DIR-007",
-      "rule_name": "Director Consent Not Filed Within 30 Days",
-      "statutory_basis": "Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review",
+      "rule_name": "Director Consent under Section 93(2) — Prescribed Form Mapping Unresolved",
+      "statutory_basis": "Section 93(2), Companies Act 1994 (Bangladesh); distinct from Form IX under section 92(1)(ক).",
       "engine_severity": "NOT_EVALUATED",
       "engine_score_impact": 0,
       "engine_black_override": false,
@@ -821,9 +821,16 @@
         "UNCONFIRMED_REQUIRES_COUNSEL_MAPPING"
       ],
       "applicability_conditions": "Written director consent is a separate filing from Form XII; verify appointment date and consent filing within 30 days under s.93(2), and reconcile s.92/Form IX instructions.",
-      "evidence_requirements": "Obtain signed director consent, appointment resolution/date, separate Registrar filing receipt, current Form IX/Form X version, evidence reference and reviewer identity/timestamp; do not infer consent status from Form XII.",
+      "evidence_requirements": [
+        "Executed appointment resolution and director register entry to establish actual appointment date",
+        "Director-signed written consent for section 93(2)",
+        "Registrar-origin filing acknowledgement for that consent, with submission and acceptance status",
+        "Independent reviewer attribution and reviewed payload SHA-256",
+        "Official RJSC form/instruction version or written clarification for section 93(2); do not substitute Form IX under section 92"
+      ],
       "reviewer": null,
-      "review_date": null
+      "review_date": null,
+      "description": "A director's signed written consent to act must be filed with the Registrar within 30 days after appointment under section 93(2). Official Form IX expressly cites section 92(1)(ক), a distinct consent stage. RJSC eBRS guidance associates Form IX with a 30-day post-appointment filing; the prescribed form/process for section 93(2) remains unresolved. No deadline or breach is scored until that form/process issue is reconciled and evidence is authenticated."
     },
     {
       "rule_id": "DIR-008",
