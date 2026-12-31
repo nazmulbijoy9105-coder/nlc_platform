@@ -44,21 +44,25 @@ from tests.conftest import (
 # All tests in this file are unit tests
 pytestmark = [pytest.mark.unit, pytest.mark.rule]
 
-def verified_agm_history_kwargs(verified_at: date, *, current_status_verified: bool = True):
-    """Evidence fixture for Section 81 history and current-year AGM status."""
-    return {
-        "agm_history_verified": True,
-        "agm_history_evidence_ref": "RJSC-AGM-HISTORY-TEST",
-        "agm_history_verified_at": verified_at,
-        "agm_history_verified_by": "independent-reviewer-test",
-        "verified_fact_keys": (
-            {"agm_held_this_cycle"} if current_status_verified else set()
-        ),
-        "verified_fact_context": (
-            {"agm_held_this_cycle": {"source_reference": "RJSC-AGM-REGISTER-TEST"}}
-            if current_status_verified else {}
-        ),
-    }
+def verify_agm_history(profile, verified_at: date, *, current_status_verified: bool = True):
+    """Attach independently verified AGM history and fact-bound current-year status."""
+    profile.agm_history_verified = True
+    profile.agm_history_evidence_ref = "RJSC-AGM-HISTORY-TEST"
+    profile.agm_history_verified_at = verified_at
+    profile.agm_history_verified_by = "independent-reviewer-test"
+    verified_keys = set(getattr(profile, "verified_fact_keys", ()) or ())
+    fact_context = dict(getattr(profile, "verified_fact_context", {}) or {})
+    if current_status_verified:
+        verified_keys.add("agm_held_this_cycle")
+        fact_context["agm_held_this_cycle"] = {
+            "source_reference": "RJSC-AGM-REGISTER-TEST"
+        }
+    else:
+        verified_keys.discard("agm_held_this_cycle")
+        fact_context.pop("agm_held_this_cycle", None)
+    profile.verified_fact_keys = frozenset(verified_keys)
+    profile.verified_fact_context = fact_context
+    return profile
 
 
 
@@ -200,35 +204,41 @@ class TestAGMRules:
     def test_AGM002_triggers_when_this_cycle_missed(self, rule_engine, build_profile):
         """Company has held AGMs before but missed this year's."""
         today = date.today()
-        profile = build_profile(
-            agm_count=2,
-            last_agm_date=today - timedelta(days=500),
-            agm_held_this_cycle=False,
-            **verified_agm_history_kwargs(today - timedelta(days=1)),
+        profile = verify_agm_history(
+            build_profile(
+                agm_count=2,
+                last_agm_date=today - timedelta(days=500),
+                agm_held_this_cycle=False,
+            ),
+            today - timedelta(days=1),
         )
         output = rule_engine.evaluate(profile)
         assert_flag_triggered(output, "AGM-002")
 
     def test_AGM002_no_trigger_when_held_this_cycle(self, rule_engine, build_profile):
         today = date.today()
-        profile = build_profile(
-            agm_count=2,
-            last_agm_date=today - timedelta(days=30),
-            agm_held_this_cycle=True,
-            **verified_agm_history_kwargs(today - timedelta(days=1)),
+        profile = verify_agm_history(
+            build_profile(
+                agm_count=2,
+                last_agm_date=today - timedelta(days=30),
+                agm_held_this_cycle=True,
+            ),
+            today - timedelta(days=1),
         )
         output = rule_engine.evaluate(profile)
         assert_flag_not_triggered(output, "AGM-002")
 
     def test_AGM002_uses_15_calendar_months_from_verified_last_agm(self, rule_engine, build_profile):
-        profile = build_profile(
-            incorporation_date=date(2020, 1, 1),
-            agm_count=2,
-            last_agm_date=date(2024, 1, 10),
-            agm_held_this_cycle=False,
-            **verified_agm_history_kwargs(date(2025, 4, 1)),
+        profile = verify_agm_history(
+            build_profile(
+                incorporation_date=date(2020, 1, 1),
+                agm_count=2,
+                last_agm_date=date(2024, 1, 10),
+                agm_held_this_cycle=False,
+            ),
+            date(2026, 9, 30),
         )
-        output = rule_engine.evaluate(profile, today=date(2025, 4, 11))
+        output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
         flag = next(f for f in output.flags if f.rule_id == "AGM-002")
         assert flag.flag_code == "SUBSEQUENT_AGM_DEFAULT"
         assert flag.detail["interval_deadline"] == "2025-04-10"
@@ -237,14 +247,16 @@ class TestAGMRules:
         assert flag.score_impact > 0
 
     def test_AGM002_current_year_meeting_verified_does_not_violate(self, rule_engine, build_profile):
-        profile = build_profile(
-            incorporation_date=date(2020, 1, 1),
-            agm_count=2,
-            last_agm_date=date(2024, 1, 10),
-            agm_held_this_cycle=True,
-            **verified_agm_history_kwargs(date(2025, 4, 1)),
+        profile = verify_agm_history(
+            build_profile(
+                incorporation_date=date(2020, 1, 1),
+                agm_count=2,
+                last_agm_date=date(2024, 1, 10),
+                agm_held_this_cycle=True,
+            ),
+            date(2026, 9, 30),
         )
-        output = rule_engine.evaluate(profile, today=date(2025, 4, 11))
+        output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
         assert_flag_not_triggered(output, "AGM-002")
 
     def test_AGM002_unverified_history_is_unknown_not_a_default(self, rule_engine, build_profile):
@@ -261,13 +273,14 @@ class TestAGMRules:
         assert flag.eval_state == "UNKNOWN"
 
     def test_AGM002_unverified_current_year_status_is_unknown(self, rule_engine, build_profile):
-        profile = build_profile(
-            agm_count=2,
-            last_agm_date=date(2024, 1, 10),
-            agm_held_this_cycle=False,
-            **verified_agm_history_kwargs(
-                date(2026, 9, 30), current_status_verified=False
+        profile = verify_agm_history(
+            build_profile(
+                agm_count=2,
+                last_agm_date=date(2024, 1, 10),
+                agm_held_this_cycle=False,
             ),
+            date(2026, 9, 30),
+            current_status_verified=False,
         )
         output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
         flag = next(f for f in output.flags if f.rule_id == "AGM-002")
@@ -2049,21 +2062,25 @@ class TestVerdictRegression:
     """Guards for the v2.1.1 verdict-flip bugs."""
 
     def test_on_time_agm_not_flagged_overdue(self, rule_engine, build_profile):
-        profile = build_profile(
-            agm_count=1,
-            last_agm_date=date(2026, 2, 15),
-            agm_held_this_cycle=False,
-            **verified_agm_history_kwargs(date(2026, 9, 30)),
+        profile = verify_agm_history(
+            build_profile(
+                agm_count=1,
+                last_agm_date=date(2026, 2, 15),
+                agm_held_this_cycle=False,
+            ),
+            date(2026, 9, 30),
         )
         output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
         assert_flag_not_triggered(output, "AGM-002")
 
     def test_two_year_agm_default_never_green(self, rule_engine, build_profile):
-        profile = build_profile(
-            agm_count=1,
-            last_agm_date=date(2024, 1, 10),
-            agm_held_this_cycle=False,
-            **verified_agm_history_kwargs(date(2026, 9, 30)),
+        profile = verify_agm_history(
+            build_profile(
+                agm_count=1,
+                last_agm_date=date(2024, 1, 10),
+                agm_held_this_cycle=False,
+            ),
+            date(2026, 9, 30),
         )
         output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
         assert_flag_triggered(output, "AGM-002")

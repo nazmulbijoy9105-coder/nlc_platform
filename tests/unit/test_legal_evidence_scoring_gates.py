@@ -157,6 +157,10 @@ def _profile(**overrides):
                 "document_id": "incorporation-certificate-001",
                 "source_reference": "rjsc:certificate-of-incorporation-001",
             },
+            "agm_held_this_cycle": {
+                "document_id": "agm-minutes-or-rjsc-register-001",
+                "source_reference": "rjsc:agm-history-current-year-001",
+            },
             "trade_license_obtained": {"document_id": "doc-tl", "source_reference": "licence:2026"},
             "trade_license_expiry": {"document_id": "doc-tl", "source_reference": "licence:2026"},
             "registered_office_change_date": {"document_id": "doc-office", "source_reference": "office-change:2026"},
