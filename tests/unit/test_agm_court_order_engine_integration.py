@@ -88,8 +88,8 @@ def _run_agm(profile):
     profile.catalogue_rule_bases = {
         "AGM-001": "Section 81(1), Companies Act 1994 (Bangladesh)",
         "AGM-002": "Section 81(1), Companies Act 1994 (Bangladesh)",
-        "AGM-003": "Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
-        "AGM-004": "Section 84, Companies Act 1994 (Bangladesh)",
+        "AGM-003": "Section 85(1)(a), Companies Act 1994 (Bangladesh)",
+        "AGM-004": "Section 85(1)(a), Companies Act 1994 (Bangladesh)",
         "AGM-005": "Section 85(2)(b), Companies Act 1994 (Bangladesh), read with the Articles",
         "AGM-006": "Section 89(1), Companies Act 1994 (Bangladesh)",
         "AGM-007": "Companies Act 1994, Section 85 and the company Articles; exact adjournment provision requires legal mapping",
@@ -291,11 +291,15 @@ def test_verified_order_does_not_skip_independent_agm_notice_check():
     profile.agm_scheduled_date = date(2026, 12, 1)
     profile.notice_sent_date = date(2026, 11, 20)
     engine = _run_agm(profile)
-    assert any(
-        item.rule_id == "AGM-003"
-        and item.flag_code == "AGM_SHORT_NOTICE_CONSENT_UNVERIFIED"
-        for item in engine._flags
-    )
+    notice_findings = [item for item in engine._flags if item.rule_id == "AGM-003"]
+    assert len(notice_findings) == 1
+    # The court-order hold must not suppress the independent notice review,
+    # but unresolved notice provenance/applicability cannot become a defect.
+    assert notice_findings[0].flag_code == "AGM_NOTICE_DATES_REQUIRES_VERIFICATION"
+    assert notice_findings[0].severity == Severity.NOT_EVALUATED
+    assert notice_findings[0].state.value == "UNKNOWN"
+    assert notice_findings[0].eval_state == "UNKNOWN"
+    assert notice_findings[0].score_impact == 0
 
 
 def test_stale_previously_verified_order_still_withholds_numeric_score(monkeypatch):

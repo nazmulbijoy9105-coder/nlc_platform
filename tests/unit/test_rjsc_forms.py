@@ -229,12 +229,15 @@ class TestRJSCForms:
 
         actor = str(uuid.uuid4())
         db = Mock()
-        service = RJSCFormService(db)
-        service.get_by_id = AsyncMock(return_value=SimpleNamespace(
+        filing = SimpleNamespace(
             company_id=str(uuid.uuid4()),
             filing_status="REPORTED_FILED",
             filed_by=actor,
+        )
+        db.execute = AsyncMock(return_value=Mock(
+            scalar_one_or_none=Mock(return_value=filing)
         ))
+        service = RJSCFormService(db)
         service.require_private_limited_company = AsyncMock(return_value=Mock())
         with pytest.raises(ValueError, match="cannot independently verify"):
             asyncio.run(service.verify_filed(
@@ -242,7 +245,7 @@ class TestRJSCForms:
                 evidence_document_id=str(uuid.uuid4()),
                 verified_by=actor,
             ))
-        db.execute.assert_not_called()
+        db.execute.assert_awaited_once()
 
     def test_reported_filing_cannot_be_re_reported_or_replace_reporter(self):
         from types import SimpleNamespace
@@ -295,9 +298,10 @@ class TestRJSCForms:
             approved_at=datetime(2026, 12, 1, tzinfo=timezone.utc),
         )
         db = Mock()
-        db.execute = AsyncMock(return_value=Mock(
-            scalar_one_or_none=Mock(return_value=document)
-        ))
+        db.execute = AsyncMock(side_effect=[
+            Mock(scalar_one_or_none=Mock(return_value=filing)),
+            Mock(scalar_one_or_none=Mock(return_value=document)),
+        ])
         service = RJSCFormService(db)
         service.get_by_id = AsyncMock(return_value=filing)
         service.require_private_limited_company = AsyncMock(return_value=Mock())
@@ -332,9 +336,10 @@ class TestRJSCForms:
             approved_at=datetime(2026, 12, 3, tzinfo=timezone.utc),
         )
         db = Mock()
-        db.execute = AsyncMock(return_value=Mock(
-            scalar_one_or_none=Mock(return_value=document)
-        ))
+        db.execute = AsyncMock(side_effect=[
+            Mock(scalar_one_or_none=Mock(return_value=filing)),
+            Mock(scalar_one_or_none=Mock(return_value=document)),
+        ])
         service = RJSCFormService(db)
         service.get_by_id = AsyncMock(return_value=filing)
         service.require_private_limited_company = AsyncMock(return_value=Mock())
@@ -348,6 +353,10 @@ class TestRJSCForms:
 
         document.approved_by = uuid.uuid4()
         document.approved_at = datetime(2026, 12, 1, tzinfo=timezone.utc)
+        db.execute = AsyncMock(side_effect=[
+            Mock(scalar_one_or_none=Mock(return_value=filing)),
+            Mock(scalar_one_or_none=Mock(return_value=document)),
+        ])
         with pytest.raises(ValueError, match="approved on or after"):
             asyncio.run(service.verify_filed(
                 form_id=str(uuid.uuid4()),
@@ -382,9 +391,10 @@ class TestRJSCForms:
             approved_at=datetime(2026, 12, 2, tzinfo=timezone.utc),
         )
         db = Mock()
-        db.execute = AsyncMock(return_value=Mock(
-            scalar_one_or_none=Mock(return_value=document)
-        ))
+        db.execute = AsyncMock(side_effect=[
+            Mock(scalar_one_or_none=Mock(return_value=filing)),
+            Mock(scalar_one_or_none=Mock(return_value=document)),
+        ])
         db.flush = AsyncMock()
         service = RJSCFormService(db)
         service.get_by_id = AsyncMock(return_value=filing)
@@ -401,6 +411,58 @@ class TestRJSCForms:
         assert filing.filing_evidence_document_id == document_id
         assert filing.filing_verified_by == reviewer
         db.flush.assert_awaited_once()
+
+        from sqlalchemy.dialects import postgresql
+        filing_lock = db.execute.await_args_list[0].args[0]
+        evidence_lock = db.execute.await_args_list[1].args[0]
+        assert "FOR UPDATE" in str(filing_lock.compile(dialect=postgresql.dialect()))
+        assert filing_lock.get_execution_options()["populate_existing"] is True
+        assert "FOR SHARE" in str(evidence_lock.compile(dialect=postgresql.dialect()))
+
+
+    def test_verification_requires_a_recorded_reporter_before_document_lookup(self):
+        from types import SimpleNamespace
+        from app.services.rjsc_form_service import RJSCFormService
+
+        filing = SimpleNamespace(
+            company_id=str(uuid.uuid4()),
+            filing_status="REPORTED_FILED",
+            filed_by=None,
+            filed_date=date(2026, 12, 1),
+        )
+        db = Mock()
+        db.execute = AsyncMock(return_value=Mock(
+            scalar_one_or_none=Mock(return_value=filing)
+        ))
+        service = RJSCFormService(db)
+        service.require_private_limited_company = AsyncMock(return_value=Mock())
+
+        with pytest.raises(ValueError, match="reporter identity is required"):
+            asyncio.run(service.verify_filed(
+                form_id=str(uuid.uuid4()),
+                evidence_document_id=str(uuid.uuid4()),
+                verified_by=str(uuid.uuid4()),
+            ))
+        db.execute.assert_awaited_once()
+
+    def test_database_migration_binds_and_freezes_verified_receipt_evidence(self):
+        migration = (
+            Path(__file__).resolve().parents[2]
+            / "alembic"
+            / "versions"
+            / "0152_immutable_rjsc_filing_verification.py"
+        ).read_text(encoding="utf-8")
+        assert "trg_rjsc_filing_verification_integrity" in migration
+        assert "trg_prevent_verified_rjsc_evidence_mutation" in migration
+        assert "FOR SHARE" in migration
+        assert "evidence.company_id IS DISTINCT FROM NEW.company_id" in migration
+        assert "NEW.filing_evidence_sha256" in migration
+        assert "NEW.filed_by IS NULL" in migration
+        assert "Verified RJSC filing evidence and provenance are immutable" in migration
+        assert "Reported or verified RJSC filing records cannot be deleted" in migration
+        assert "nlc_current_user_id()" in migration
+        assert "trg_enforce_document_human_approval_actor" in migration
+        assert "Document approver must match the signed runtime actor" in migration
 
     def test_receipt_document_is_unique_to_one_filing_in_model_and_migration(self):
         from app.models.rjsc_forms import RJSCFormFiling

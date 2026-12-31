@@ -1,7 +1,9 @@
 """Rescue step updates lock the plan before refreshing steps and calculating progress."""
 
 import ast
+import hashlib
 import inspect
+import json
 import textwrap
 import uuid
 from types import SimpleNamespace
@@ -10,12 +12,55 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from sqlalchemy.dialects import postgresql
 
+from app.compliance.rule_outcome_ledger import hash_rule_outcomes_snapshot
 from app.models.enums import RescueStepStatus
 from app.services.rescue_service import RescueService
 
 
+def _fixture_lineage(company_id):
+    """A plan bound to the exact persisted evaluation run that created it.
+
+    Mirrors the immutable-lineage contract enforced by
+    ``assert_plan_evaluation_lineage``: the plan's four lineage fields must
+    match the originating run's hashes, the run's rule-outcome snapshot must
+    be self-consistent, and the plan's rule ids must be covered by that
+    snapshot's findings.
+    """
+    outcomes = [
+        {"rule_id": rule_id, "findings": [{"outcome_state": "VIOLATION"}]}
+        for rule_id in ("BOD-001", "AGM-001", "AGM-002")
+    ]
+    proposition_trace = {
+        "record_type": "LEGAL_TEMPORAL_SELECTION_AUDIT",
+        "rule_id": "AGM-001",
+        "status": "SELECTED",
+        "event_date": "2020-01-01",
+    }
+    evidence = [
+        {"fact_key": "incorporation_date", "value": "2020-01-01"},
+        proposition_trace,
+    ]
+    proposition_hash = hashlib.sha256(json.dumps(
+        [proposition_trace], sort_keys=True, separators=(",", ":"),
+        ensure_ascii=False, default=str,
+    ).encode("utf-8")).hexdigest()
+    evidence_hash = hashlib.sha256(
+        json.dumps(evidence, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    ).hexdigest()
+    run = SimpleNamespace(
+        id=uuid.uuid4(),
+        company_id=company_id,
+        score_hash="b" * 64,
+        fact_provenance_snapshot=evidence,
+        legal_proposition_release_version=proposition_hash,
+        rule_outcomes_snapshot=outcomes,
+        rule_outcomes_hash=hash_rule_outcomes_snapshot(outcomes),
+    )
+    return run, evidence_hash, proposition_hash
+
+
 @pytest.fixture
-def workflow():
+def workflow(monkeypatch):
     events = []
     statements = {}
     plan_id = uuid.uuid4()
@@ -25,12 +70,23 @@ def workflow():
         completed_at=None, completion_notes=None,
     )
     company_id = step.company_id
+    run, evidence_hash, proposition_hash = _fixture_lineage(company_id)
     plan = SimpleNamespace(
         id=plan_id, company_id=company_id, source_rule_ids=["BOD-001"],
         is_active=True,
+        evaluation_run_id=run.id,
+        evaluation_outcome_hash=run.score_hash,
+        evidence_snapshot_hash=evidence_hash,
+        legal_proposition_release_version=f"proposition-trace-sha256:{proposition_hash}",
+    )
+    # The persisted-run integrity check is a DB/production concern; this
+    # fixture supplies a run that satisfies it by construction.
+    monkeypatch.setattr(
+        "app.compliance.evaluation_integrity.evaluation_run_integrity_problems",
+        lambda _run: [],
     )
     state = SimpleNamespace(
-        plan_id=plan_id, company_id=company_id, plan=plan,
+        plan_id=plan_id, company_id=company_id, plan=plan, run=run,
         company_lock_id=(company_id, "PRIVATE_LIMITED"), step_identity=(plan_id, company_id),
         step=step, steps=[step], facts=[], events=events, statements=statements,
     )
@@ -38,7 +94,7 @@ def workflow():
     async def execute(stmt):
         sql = str(stmt.compile(dialect=postgresql.dialect()))
         result = MagicMock()
-        if sql.startswith("SELECT rescue_steps.rescue_plan_id, rescue_steps.company_id"):
+        if sql.startswith("SELECT rescue_steps.rescue_plan_id, rescue_steps.company_id") and len(stmt.selected_columns) == 2:
             label = "step plan lookup"
             result.one_or_none.return_value = state.step_identity
         elif sql.startswith("SELECT companies.id"):
@@ -47,9 +103,7 @@ def workflow():
             result.one_or_none.return_value = state.company_lock_id
         elif "pg_advisory_xact_lock(918273646)" in sql:
             label = "rescue fence lock"
-        elif "set_config('app.nlc_rescue_runtime'" in sql:
-            label = "rescue fence marker"
-        elif sql.startswith("SELECT rescue_plans.id"):
+        elif "FROM rescue_plans" in sql and "FOR UPDATE" in sql:
             label = "plan lock"
             assert "FOR UPDATE" in sql and "rescue_plans" in sql
             result.scalar_one_or_none.return_value = state.plan
@@ -58,7 +112,7 @@ def workflow():
             result.scalars.return_value.all.return_value = state.facts
         elif sql.startswith("UPDATE rescue_plans"):
             label = "plan UPDATE"
-        elif "WHERE rescue_steps.id =" in sql:
+        elif "FROM rescue_steps" in sql and "rescue_steps.id =" in sql:
             label = "step reload"
             result.scalar_one_or_none.return_value = step
         elif "WHERE rescue_steps.rescue_plan_id =" in sql:
@@ -84,6 +138,8 @@ def workflow():
     state.db.execute = AsyncMock(side_effect=execute)
     state.db.scalar = AsyncMock(side_effect=scalar)
     state.db.flush = AsyncMock(side_effect=flush)
+    # assert_plan_evaluation_lineage verifies the originating run via db.get.
+    state.db.get = AsyncMock(return_value=state.run)
     state.service = RescueService(state.db)
     return state
 
@@ -115,7 +171,7 @@ async def test_update_locks_before_refresh_and_progress(
     assert result.completed_at is not None
     workflow.db.add.assert_called_once_with(workflow.step)
     assert workflow.events == [
-        "step plan lookup", "company lock", "rescue fence lock", "rescue fence marker", "plan lock", "step reload", "flush",
+        "step plan lookup", "company lock", "rescue fence lock", "plan lock", "step reload", "flush",
         "progress select", "plan UPDATE", "flush",
     ]
     for label in ("step reload", "progress select"):
@@ -199,7 +255,7 @@ async def test_agm_court_order_and_counsel_facts_block_rescue_step_updates(
         )
 
     assert workflow.events == [
-        "step plan lookup", "company lock", "rescue fence lock", "rescue fence marker", "plan lock", "fact hold check",
+        "step plan lookup", "company lock", "rescue fence lock", "plan lock", "fact hold check",
     ]
     assert workflow.step.step_status == RescueStepStatus.PENDING
     workflow.db.add.assert_not_called()
@@ -230,13 +286,21 @@ async def test_ambiguous_fact_chain_blocks_agm_rescue_step_update(workflow, monk
 async def test_missing_or_malformed_plan_lineage_blocks_rescue_step_update(
     workflow, source_rule_ids,
 ):
+    """A missing/malformed statutory rule lineage now blocks even earlier.
+
+    ``assert_plan_evaluation_lineage`` rejects lineage that is not a list of
+    rule ids covered by the originating run's outcome snapshot; an empty list
+    is additionally rejected by the statutory-lineage hold check. All three
+    malformed shapes must fail closed after the plan lock, before any step
+    mutation.
+    """
     workflow.plan.source_rule_ids = source_rule_ids
-    with pytest.raises(PermissionError, match="valid statutory rule lineage"):
+    with pytest.raises(PermissionError, match="Rescue action blocked"):
         await workflow.service.update_step(
             workflow.step.id, status=RescueStepStatus.COMPLETE,
         )
     assert workflow.events == [
-        "step plan lookup", "company lock", "rescue fence lock", "rescue fence marker", "plan lock",
+        "step plan lookup", "company lock", "rescue fence lock", "plan lock",
     ]
     workflow.db.add.assert_not_called()
     workflow.db.flush.assert_not_awaited()
@@ -263,7 +327,7 @@ async def test_inactive_plan_blocks_step_mutation_after_plan_lock(workflow):
             workflow.step.id, status=RescueStepStatus.COMPLETE,
         )
 
-    assert workflow.events == ["step plan lookup", "company lock", "plan lock"]
+    assert workflow.events == ["step plan lookup", "company lock", "rescue fence lock", "plan lock"]
     assert workflow.step.step_status == RescueStepStatus.PENDING
     workflow.db.add.assert_not_called()
     workflow.db.flush.assert_not_awaited()

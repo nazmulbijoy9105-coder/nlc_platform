@@ -97,4 +97,7 @@ def test_authority_source_reference_refreshes_and_clears_stale_metadata():
     assert authority["source_hash"] is None
     assert authority["source_hash_source_id"] is None
     assert authority["source_hash_status"] == UNRESOLVED
-    assert authority["source_references"] == {}
+    assert authority["source_references"] == {
+        "source_capture_sha256": None,
+        "source_capture_status": UNRESOLVED,
+    }

@@ -87,29 +87,74 @@ def test_follow_up_preserves_each_definition_and_leaves_identity_unresolved():
     for row in snapshot["rules"]:
         rule_id = row["rule_id"]
         expected_main_definition = seed[rule_id]
-        if rule_id == "AGM-006":
-            # This follow-up is a preserved 2026-11-28 snapshot (commit 7fa78ce),
-            # before the current catalogue's subsection-level Section 89(1)
-            # anchor. Do not rewrite historical evidence to match today's text.
-            expected_main_definition = {
-                **expected_main_definition,
-                "statutory_basis": "Section 89(1), Companies Act 1994 (Bangladesh)",
-            }
-        if rule_id == "REG-002":
-            # The reconciliation ledger is a preserved historical snapshot.
-            # Its pre-reconciliation description intentionally excludes the
-            # internal directors register; the current seed now maps that
-            # separate Section 115(1) record to REG-002. Do not rewrite the
-            # historical comparison row to match the later correction.
+        # Historical text predates the live register and director-consent reconciliation.
+        # Override only fields that changed; these are not operative legal definitions.
+        if rule_id == "REG-001":
             expected_main_definition = {
                 **expected_main_definition,
                 "description": (
-                    "Core internal records missing: register of members (Section 34), "
-                    "general and Board meeting minutes (Section 89), and register of "
-                    "charges (Section 174). Director particulars/Form XII are a separate "
-                    "RJSC filing obligation evaluated by DIR-001 under Section 115; "
-                    "they are not inferred from the internal register inventory."
+                    "Non-core statutory register inventory is incomplete. The Form XII "
+                    "return/notification to RJSC under Section 115(2) is evaluated separately by "
+                    "DIR-001; that filing status does not establish maintenance of the internal "
+                    "directors' register required by Section 115(1), nor does this aggregate "
+                    "inventory prove an individual statutory default."
                 ),
+            }
+        if rule_id == "REG-002":
+            expected_main_definition = {
+                **expected_main_definition,
+                "statutory_basis": "Sections 34, 89, 174, Companies Act 1994 (Bangladesh)",
+                "description": (
+                    "Core internal records missing: register of members (Section 34), general "
+                    "and Board meeting minutes (Section 89), and register of charges (Section "
+                    "174). Director particulars/Form XII are a separate RJSC filing obligation "
+                    "evaluated by DIR-001 under Section 115; they are not inferred from the "
+                    "internal register inventory."
+                ),
+                "rule_condition": {
+                    "check_fn": "check_reg_002",
+                    "trigger": "members_register_missing OR charges_register_missing OR minutes_agm_missing",
+                    "data_points": [
+                        "register_of_members_maintained",
+                        "register_of_charges_maintained",
+                        "minutes_book_agm_maintained",
+                        "minutes_book_board_maintained",
+                    ],
+                },
+            }
+        if rule_id == "DIR-007":
+            expected_main_definition = {
+                **expected_main_definition,
+                "rule_name": "Director Consent Not Filed Within 30 Days",
+                "rule_type": "DEADLINE",
+                "statutory_basis": (
+                    "Section 93(2), Companies Act 1994 (Bangladesh); "
+                    "section 92/Form IX mapping requires review"
+                ),
+                "description": (
+                    "Written consent to act as director must be filed with the Registrar within "
+                    "30 days after appointment under section 93(2). Distinguish pre-appointment "
+                    "consent under section 92 and reconcile the current RJSC Form IX "
+                    "instructions before assessment."
+                ),
+                "rule_condition": {
+                    "check_fn": "check_dir_007",
+                    "trigger": (
+                        "director_event_type == APPOINTMENT AND consent_filed == False "
+                        "AND appointment_delay_days > 30"
+                    ),
+                    "data_points": [
+                        "director_changes",
+                        "consent_filed",
+                        "consent_filed_date",
+                        "consent_verified",
+                        "consent_evidence_ref",
+                        "consent_verified_at",
+                        "consent_verified_by",
+                        "appointment_date",
+                        "RJSC_form_version",
+                    ],
+                },
             }
         assert _stable(_with_lowercase_trigger_booleans(row["main_definition"])) == _stable(
             _with_lowercase_trigger_booleans(expected_main_definition)

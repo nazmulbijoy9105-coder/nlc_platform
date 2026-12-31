@@ -1343,3 +1343,235 @@ async def test_canonical_rule_registry_is_signed_read_only_and_not_audit_visible
         text("SELECT count(*) FROM public.legal_rule_revisions")
     )
     assert signed_admin.scalar_one() >= 0
+
+@pytest.mark.asyncio
+async def test_verified_rjsc_filing_and_receipt_are_immutable_through_runtime_role(
+    db, db_company, db_client_user, db_super_admin, db_user
+):
+    """Direct SQL from an authorized tenant editor cannot rewrite verified evidence."""
+    import uuid
+    from datetime import date, datetime, timezone
+
+    from app.models.documents import Document
+    from app.models.enums import DocumentType
+    from app.models.rjsc_forms import RJSCFormFiling
+
+    # Seed the receipt approval as its actual ADMIN_STAFF approver. The
+    # approval trigger binds the approver to this signed runtime principal.
+    await set_rls_context(db, str(db_user.id))
+    document_id = uuid.uuid4()
+    filing_id = uuid.uuid4()
+    checksum = "a" * 64
+    now = datetime.now(timezone.utc)
+
+    receipt = Document(
+        id=document_id,
+        company_id=db_company.id,
+        document_type=DocumentType.STATUTORY_NOTICE,
+        title="Verified RJSC filing receipt",
+        s3_key=f"test/receipts/{document_id}.pdf",
+        file_size_bytes=128,
+        checksum_sha256=checksum,
+        ai_generated=False,
+        human_approved=True,
+        approved_by=db_user.id,
+        approved_at=now,
+        auto_sent_blocked=True,
+        is_active=True,
+    )
+    draft_document_id = uuid.uuid4()
+    draft_receipt = Document(
+        id=draft_document_id,
+        company_id=db_company.id,
+        document_type=DocumentType.STATUTORY_NOTICE,
+        title="Unapproved RJSC receipt",
+        s3_key=f"test/receipts/{draft_document_id}.pdf",
+        file_size_bytes=128,
+        checksum_sha256="d" * 64,
+        ai_generated=False,
+        human_approved=False,
+        approved_by=None,
+        approved_at=None,
+        auto_sent_blocked=True,
+        is_active=True,
+    )
+    filing = RJSCFormFiling(
+        id=filing_id,
+        company_id=db_company.id,
+        form_code="FORM_XII",
+        form_number="XII",
+        form_name="Director particulars",
+        section_reference="test-only evidence integrity fixture",
+        filing_status="REPORTED_FILED",
+        filed_date=date.today(),
+        filed_by=str(db_client_user.id),
+        rjsc_receipt_number="TEST-RECEIPT-0152",
+    )
+    db.add(receipt)
+    db.add(draft_receipt)
+    await db.flush()
+
+    # Record the report as the signed reporter, then promote it as a
+    # distinct SUPER_ADMIN verifier with the approved receipt evidence.
+    await set_rls_context(db, str(db_client_user.id))
+    db.add(filing)
+    await db.flush()
+    await set_rls_context(db, str(db_super_admin.id))
+    filing.filing_status = "VERIFIED_FILED"
+    filing.filing_evidence_document_id = document_id
+    filing.filing_evidence_sha256 = checksum
+    filing.filing_verified_at = now
+    filing.filing_verified_by = db_super_admin.id
+    await db.flush()
+
+    reported_filing = RJSCFormFiling(
+        id=uuid.uuid4(),
+        company_id=db_company.id,
+        form_code="FORM_XV",
+        form_number="XV",
+        form_name="Return of allotment",
+        section_reference="test-only signed-actor fixture",
+        filing_status="REPORTED_FILED",
+        filed_date=date.today(),
+        filed_by=str(db_client_user.id),
+        rjsc_receipt_number="TEST-REPORTED-0152",
+    )
+    # The reporter's own signed identity must be the actor that records
+    # the report; seed this row under that actor rather than an unrelated admin.
+    await set_rls_context(db, str(db_client_user.id))
+    db.add(reported_filing)
+    await db.flush()
+
+    # A client editor cannot submit a report while attributing it to a
+    # different active user through direct SQL.
+    pending_report = RJSCFormFiling(
+        id=uuid.uuid4(),
+        company_id=db_company.id,
+        form_code="FORM_XVIII",
+        form_number="XVIII",
+        form_name="Mortgage particulars",
+        section_reference="test-only reporter binding fixture",
+        filing_status="PENDING",
+    )
+    await set_admin_context(db)
+    db.add(pending_report)
+    await db.flush()
+    await set_rls_context(db, str(db_client_user.id))
+    with pytest.raises(DBAPIError, match="signed runtime actor"):
+        async with db.begin_nested():
+            await db.execute(
+                text(
+                    "UPDATE public.rjsc_form_filings SET "
+                    "filing_status = 'REPORTED_FILED', filed_by = :spoofed_reporter, "
+                    "filed_date = :filed_date WHERE id = :filing_id"
+                ),
+                {
+                    "spoofed_reporter": str(db_super_admin.id),
+                    "filed_date": date.today(),
+                    "filing_id": pending_report.id,
+                },
+            )
+
+    # The client is an authorized editor of this company, but cannot forge
+    # an unrelated staff member's document approval via direct SQL.
+    await set_rls_context(db, str(db_client_user.id))
+    with pytest.raises(DBAPIError, match="signed runtime actor"):
+        async with db.begin_nested():
+            await db.execute(
+                text(
+                    "UPDATE public.documents SET human_approved = TRUE, "
+                    "approved_by = :approver_id, approved_at = :approved_at "
+                    "WHERE id = :document_id"
+                ),
+                {
+                    "approver_id": db_super_admin.id,
+                    "approved_at": now,
+                    "document_id": draft_document_id,
+                },
+            )
+
+    # The client cannot nominate a different staff member as filing verifier.
+    with pytest.raises(DBAPIError, match="signed runtime actor"):
+        async with db.begin_nested():
+            await db.execute(
+                text(
+                    "UPDATE public.rjsc_form_filings SET "
+                    "filing_status = 'VERIFIED_FILED', "
+                    "filing_evidence_document_id = :document_id, "
+                    "filing_evidence_sha256 = :checksum, "
+                    "filing_verified_at = :verified_at, "
+                    "filing_verified_by = :verifier_id "
+                    "WHERE id = :filing_id"
+                ),
+                {
+                    "document_id": document_id,
+                    "checksum": checksum,
+                    "verified_at": now,
+                    "verifier_id": db_super_admin.id,
+                    "filing_id": reported_filing.id,
+                },
+            )
+
+    # A verified filing's own provenance and the receipt it relies on are
+    # immutable even when an authorized tenant editor bypasses the service.
+    with pytest.raises(DBAPIError, match="immutable"):
+        async with db.begin_nested():
+            await db.execute(
+                text(
+                    "UPDATE public.rjsc_form_filings "
+                    "SET filing_evidence_sha256 = :replacement "
+                    "WHERE id = :filing_id"
+                ),
+                {"replacement": "b" * 64, "filing_id": filing_id},
+            )
+
+    with pytest.raises(DBAPIError, match="immutable"):
+        async with db.begin_nested():
+            await db.execute(
+                text(
+                    "UPDATE public.documents SET checksum_sha256 = :replacement "
+                    "WHERE id = :document_id"
+                ),
+                {"replacement": "c" * 64, "document_id": document_id},
+            )
+
+    # A reported filing is frozen except for the one-way verification
+    # transition; even direct SQL cannot rewrite its reporter or notes.
+    with pytest.raises(DBAPIError, match="immutable"):
+        async with db.begin_nested():
+            await db.execute(
+                text(
+                    "UPDATE public.rjsc_form_filings SET filed_by = :replacement "
+                    "WHERE id = :filing_id"
+                ),
+                {"replacement": str(db_super_admin.id), "filing_id": reported_filing.id},
+            )
+
+    with pytest.raises(DBAPIError, match="cannot be deleted|permission denied"):
+        async with db.begin_nested():
+            await db.execute(
+                text("DELETE FROM public.rjsc_form_filings WHERE id = :filing_id"),
+                {"filing_id": reported_filing.id},
+            )
+
+    with pytest.raises(DBAPIError, match="immutable"):
+        async with db.begin_nested():
+            await db.execute(
+                text("UPDATE public.documents SET title = :title WHERE id = :document_id"),
+                {"title": "Altered receipt metadata", "document_id": document_id},
+            )
+
+    with pytest.raises(DBAPIError, match="cannot be deleted|permission denied"):
+        async with db.begin_nested():
+            await db.execute(
+                text("DELETE FROM public.documents WHERE id = :document_id"),
+                {"document_id": document_id},
+            )
+
+    with pytest.raises(DBAPIError, match="cannot be deleted|permission denied"):
+        async with db.begin_nested():
+            await db.execute(
+                text("DELETE FROM public.rjsc_form_filings WHERE id = :filing_id"),
+                {"filing_id": filing_id},
+            )
+

@@ -135,7 +135,7 @@ class ComplianceFlag:
     description: str
     statutory_basis: str
     rule_version: str = RULE_ENGINE_VERSION
-    triggered_date: date = field(default_factory=date.today)
+    triggered_date: date | None = None
     detail: Dict[str, Any] = field(default_factory=dict)
     resolved: bool = False
     is_black_override: bool = False
@@ -694,9 +694,9 @@ REQUIRED_REGISTERS = [
 # The internal register is therefore part of the core register inventory.
 CORE_REGISTERS = ["members", "directors", "charges", "minutes_agm", "minutes_board"]
 
-# Product-owner-authorized BLACK override allowlist. A BLACK label alone is
-# never sufficient: the rule must also be in the product scoring allowlist and
-# the finding must be active, applicable, evidence-supported and a violation.
+# Configured BLACK override candidates. A BLACK label alone is never sufficient:
+# the rule must also be in the product scoring allowlist and the finding must be
+# active, applicable, evidence-supported and a violation.
 # INC-003 is the only engine rule currently emitted with is_black_override=True
 # as a company-law finding. ESC-003 is an internal escalation surcharge, not a
 # source finding, and is intentionally excluded from PRODUCT_SCORING_RULE_IDS.
@@ -710,8 +710,9 @@ BLACK_OVERRIDE_RULES: set[str] = set()
 # ═══════════════════════════════════════════════════════════════════════
 # PRODUCT SCORING RELEASE AND LEGAL VERIFICATION STATUS
 # ═══════════════════════════════════════════════════════════════════════
-# Product scoring eligibility is controlled separately by PRODUCT_SCORING_RULE_IDS
-# and LEGAL_SCORE_RELEASED. That product configuration is not legal approval.
+# PRODUCT_SCORING_RULE_IDS defines the product candidate catalogue, not legal
+# eligibility or approval. Customer-facing scoring additionally requires the
+# release switch and rule-specific legal verification/authorization below.
 #
 # VERIFIED_RULE_IDS is the rule-specific primary-source verification, qualified
 # Bangladesh legal-practitioner review, and authorised product-owner disposition
@@ -722,9 +723,10 @@ BLACK_OVERRIDE_RULES: set[str] = set()
 # Keep empty until those records exist.
 VERIFIED_RULE_IDS: frozenset[str] = frozenset()
 
-# Product catalogue: all 85 owner-approved rules remain available for deterministic
-# evaluation and visibility. Customer-facing scoring remains withheld until the explicit
-# release switch is enabled AND every RJSC-scoped product rule is source-verified.
+# Product candidate catalogue: all 85 rules remain available for deterministic
+# evaluation and visibility. This is not a statement that any rule has legal approval
+# or score eligibility. Customer-facing scoring remains withheld until the explicit
+# release switch is enabled AND every RJSC-scoped product rule is verified.
 PRODUCT_SCORING_RULE_IDS: frozenset[str] = frozenset({
     "ACC-001",
     "ACC-002",
@@ -925,13 +927,18 @@ def persisted_scoring_approval_snapshot_complete(company) -> bool:
     reviewer_ids = getattr(company, "qualified_legal_reviewer_ids", None)
     if not isinstance(registry, Mapping) or not registry or not reviewer_ids:
         return False
-    from canonical_architecture.legal_proposition import proposition_authorization_status
+    from canonical_architecture.legal_proposition import (
+        nlc_rule_has_source,
+        proposition_authorization_status,
+    )
 
     required_rule_ids = PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
     if not required_rule_ids:
         return False
     for rule_id in sorted(required_rule_ids):
         try:
+            if not nlc_rule_has_source(rule_id, registry.get(rule_id)):
+                return False
             approval = proposition_authorization_status(
                 rule_id,
                 qualified_legal_reviewer_ids=frozenset(reviewer_ids),
@@ -943,6 +950,180 @@ def persisted_scoring_approval_snapshot_complete(company) -> bool:
         if not isinstance(approval, dict) or approval.get("authorized") is not True:
             return False
     return True
+
+
+def persisted_scoring_guard_complete(company) -> bool:
+    """Require guard-specific approval and CI evidence before any GREEN release.
+
+    The legal proposition registry is loaded from the persisted, locked database
+    snapshot by ComplianceService. This adapter deliberately requires explicit
+    guard approval hashes and CI-generated logic-test attestations in that
+    persisted adjudication; it never manufactures either value. Until the
+    trusted loader verifies and sets the two runtime markers below, release is
+    intentionally blocked even if the legacy legal-approval gate is open.
+    """
+    try:
+        from app.rule_engine import nlc_scoring_guard
+        from canonical_architecture.legal_proposition import (
+            nlc_rule_has_source,
+            proposition_authorization_status,
+            temporal_resolution_for_company_evaluation,
+        )
+        from canonical_architecture.rjsc_scope import (
+            RJSC_IN_SCOPE_RULE_IDS,
+            RJSC_RULE_SCOPE,
+            assert_rjsc_scope_parity,
+        )
+        from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
+
+        assert_rjsc_scope_parity(STATUTORY_RULE_REGISTRY)
+        expected_inventory = frozenset(RJSC_RULE_SCOPE)
+        catalogue_versions = getattr(company, "catalogue_rule_versions", {}) or {}
+        catalogue_ids = frozenset(catalogue_versions)
+        active_catalogue_ids = frozenset(
+            rule_id
+            for rule_id, active in (
+                getattr(company, "catalogue_rule_active", {}) or {}
+            ).items()
+            if active is True
+        )
+        # Require every canonical 85-rule identity in the actual catalogue
+        # snapshot. Unknown active IDs are not silently ignored; inactive legacy
+        # rows may remain only as non-operative history.
+        if not expected_inventory.issubset(catalogue_ids):
+            return False
+        if any(
+            not isinstance(catalogue_versions.get(rule_id), str)
+            or not catalogue_versions[rule_id].strip()
+            for rule_id in expected_inventory
+        ):
+            return False
+        if active_catalogue_ids - expected_inventory:
+            return False
+
+        required_rule_ids = frozenset(
+            PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
+        )
+        if not required_rule_ids or not required_rule_ids.issubset(active_catalogue_ids):
+            return False
+
+        registry = getattr(company, "legal_proposition_registry", None)
+        reviewer_ids = frozenset(
+            getattr(company, "qualified_legal_reviewer_ids", ()) or ()
+        )
+        if not isinstance(registry, Mapping) or not reviewer_ids:
+            return False
+
+        logic_digest = nlc_scoring_guard.runtime_logic_digest(
+            __file__, nlc_scoring_guard.__file__
+        )
+        guard_rules = []
+        facts_dates = {}
+        for rule_id in sorted(required_rule_ids):
+            proposition = registry.get(rule_id)
+            if proposition is None or not nlc_rule_has_source(rule_id, proposition):
+                return False
+            authorization = proposition_authorization_status(
+                rule_id,
+                qualified_legal_reviewer_ids=reviewer_ids,
+                proposition_registry=registry,
+                require_persisted=True,
+            )
+            if not isinstance(authorization, dict) or authorization.get("authorized") is not True:
+                return False
+
+            temporal = temporal_resolution_for_company_evaluation(
+                proposition, company
+            )
+            selected_versions = temporal.get("selected_versions")
+            if (
+                temporal.get("status") != "SELECTED"
+                or not isinstance(selected_versions, list)
+                or len(selected_versions) != 1
+                or temporal.get("event_date_verification_status") != "VERIFIED"
+            ):
+                return False
+            selected_version = selected_versions[0]
+            event_date = temporal.get("event_date")
+            if not isinstance(event_date, str) or not event_date:
+                return False
+
+            authority = proposition.authority
+            adjudication = proposition.adjudication
+            reviewer_id = adjudication.get("reviewer_id")
+            # These runtime markers may only be set by the trusted persisted
+            # approval/CI-evidence loader after verifying reviewer approval and
+            # the CI-origin logic-test record. JSON supplied by a client is not
+            # a trusted attestation.
+            if (
+                adjudication.get("_runtime_scoring_guard_approval_verified") is not True
+                or adjudication.get("_runtime_ci_logic_tests_verified") is not True
+            ):
+                return False
+            source_support_attested = (
+                adjudication.get("source_support_attested") is True
+            )
+            guard_rules.append(
+                {
+                    "rule_id": rule_id,
+                    "rule_text": proposition.proposition_text,
+                    "logic": logic_digest,
+                    "effective_from": selected_version.get("effective_from"),
+                    "effective_to": selected_version.get("effective_to_exclusive"),
+                    "sources": [
+                        {
+                            "type": adjudication.get("source_type"),
+                            "pinpoint": authority.citation,
+                            "reviewer": reviewer_id,
+                            "supports_conclusion": source_support_attested,
+                            "source_sha256": selected_version.get("source_sha256"),
+                            "version": selected_version.get("version_id"),
+                            "applicability": dict(proposition.applicability),
+                        }
+                    ],
+                    "legal_analysis": adjudication.get("rationale"),
+                    "applicability": dict(proposition.applicability),
+                    "conditions": list(proposition.conditions),
+                    "exceptions": list(proposition.exceptions),
+                    "dependencies": list(proposition.dependencies),
+                    "required_fact_keys": list(proposition.required_fact_keys),
+                    "required_evidence_roles": list(proposition.required_evidence_roles),
+                    "event_date_mapping": dict(proposition.event_date_mapping or {}),
+                    "selected_version_id": selected_version.get("version_id"),
+                    "catalogue_rule_version": catalogue_versions.get(rule_id),
+                    "approval": {
+                        "status": adjudication.get("status"),
+                        "reviewer": reviewer_id,
+                        "hash": adjudication.get("scoring_guard_approval_hash"),
+                    },
+                    # These values must be persisted from trusted CI output.
+                    # Missing/untrusted client-supplied attestations fail closed.
+                    "logic_tests": adjudication.get(
+                        "scoring_guard_logic_test_attestations"
+                    ),
+                }
+            )
+            facts_dates[rule_id] = event_date
+
+        # NLCRuleEngine.evaluate has already run the domain evaluators. This
+        # callback validates the release evidence only; it does not replace or
+        # reinterpret the substantive compliance result.
+        def _already_evaluated(_rule, _event_date):
+            return "PASS"
+
+        result = nlc_scoring_guard.score_rules(
+            guard_rules,
+            facts_dates,
+            _already_evaluated,
+            expected_rule_ids=required_rule_ids,
+            inventory_rule_ids=expected_inventory,
+            expected_inventory_ids=expected_inventory,
+        )
+        return result.get("status") == "GREEN"
+    except Exception:
+        # Any missing selector, malformed proposition, digest error or runtime
+        # failure must prevent publication.
+        return False
 
 
 def legal_score_is_released() -> bool:
@@ -1968,7 +2149,7 @@ class NLCRuleEngine:
                 and bool(c.audit_completion_verified_by)
             )
             warning = c.agm_scheduled_date
-            if self.today >= warning:
+            if self.today <= warning:
                 days_to = (c.agm_scheduled_date - self.today).days
                 if not audit_status_verified:
                     self._add_flag(ComplianceFlag(
@@ -2629,7 +2810,7 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description="AGM date and notice dispatch date are not both verified from the same documentary event, or the notice date is future-dated; no notice defect is determined.",
-                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                    statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
@@ -2641,7 +2822,7 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description="The effective-dated AGM notice deadline is unavailable or disabled; no notice defect is determined.",
-                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh)",
+                    statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
@@ -2671,7 +2852,7 @@ class NLCRuleEngine:
                             f"notice period is {required_days} {period_label}, but written "
                             "consent from all members entitled to attend and vote has not been verified."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
                         state=RuleState.UNKNOWN,
                         eval_state="UNKNOWN",
                         detail={
@@ -2695,7 +2876,7 @@ class NLCRuleEngine:
                             f"source-linked {required_days}-day notice requirement; "
                             "written short-notice consent is verified absent."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
                         detail={
                             "notice_days_elapsed": notice_days,
                             "counted_days": clear_days,
@@ -2722,7 +2903,7 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description="The effective-dated pre-AGM notice warning deadline is unavailable or disabled; no notice failure is inferred.",
-                    statutory_basis="Section 84, Companies Act 1994 (Bangladesh)",
+                    statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
                     state=RuleState.UNKNOWN,
                     eval_state="UNKNOWN",
                 ))
@@ -2744,7 +2925,7 @@ class NLCRuleEngine:
                             f"{required_days}-day pre-AGM deadline; any written "
                             "short-notice consent has not been verified."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
                         state=RuleState.UNKNOWN,
                         eval_state="UNKNOWN",
                         detail={"days_to_agm": days_rem, "required_days": required_days, "deadline": warn.isoformat()},
@@ -2761,7 +2942,7 @@ class NLCRuleEngine:
                             f"{required_days}-day pre-AGM deadline; written short-notice "
                             "consent is verified absent."
                         ),
-                        statutory_basis="Section 84, Companies Act 1994 (Bangladesh) — tracker candidate, pending source verification",
+                        statutory_basis="Section 85(1)(a), Companies Act 1994 (Bangladesh)",
                         detail={"days_to_agm": days_rem, "required_days": required_days, "deadline": warn.isoformat(), "short_notice_consent": False},
                     ))
 
@@ -3344,8 +3525,7 @@ class NLCRuleEngine:
                         "authenticated operative text and persisted legal approval."
                     ),
                     statutory_basis=(
-                        "UNRESOLVED — Companies Act 1994 (Bangladesh); "
-                        "Form IX statutory anchor requires source reconciliation"
+                        "Companies Act 1994 (Bangladesh) — unresolved Section 92 / Section 93(2) proposition"
                     ),
                     detail={
                         "director_id": change.director_id,
@@ -3518,7 +3698,7 @@ class NLCRuleEngine:
                             "requires case-specific legal review; non-filing alone does "
                             "not automatically establish continuing director liability."
                         ),
-                        statutory_basis="Section 115(2), Companies Act 1994 (Bangladesh)",
+                        statutory_basis="Section 115, Companies Act 1994 (Bangladesh)",
                         detail={"director_id": change.director_id, "legal_review_required": True},
                         state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                         eval_state="UNKNOWN",
@@ -5714,8 +5894,19 @@ class NLCRuleEngine:
         # Every in-scope product scoring rule needs a current persisted
         # approval before even internal score deductions are calculated.
         # This gate is independent of whether a rule emitted an adverse finding.
-        approval_snapshot_complete = persisted_scoring_approval_snapshot_complete(
+        release_switch_open = legal_score_is_released()
+        persisted_approval_complete = persisted_scoring_approval_snapshot_complete(
             company
+        )
+        scoring_guard_complete = (
+            not release_switch_open
+            or (
+                persisted_approval_complete
+                and persisted_scoring_guard_complete(company)
+            )
+        )
+        approval_snapshot_complete = (
+            persisted_approval_complete and scoring_guard_complete
         )
         # One eligibility filter and one category-cap implementation are
         # shared with the pre-escalation score to prevent calculation drift.
@@ -5754,8 +5945,12 @@ class NLCRuleEngine:
         reason = (
             None
             if release_authorized
+            else "LEGAL_SCORE_RELEASE_GATE_CLOSED"
+            if not release_switch_open
             else "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
-            if legal_score_is_released()
+            if not persisted_approval_complete
+            else "SCORING_GUARD_INCOMPLETE"
+            if not scoring_guard_complete
             else "LEGAL_SCORE_RELEASE_GATE_CLOSED"
         )
         final: int | None = raw if release_authorized else None
@@ -6282,7 +6477,10 @@ class NLCRuleEngine:
 
     def _add_flag(self, flag: ComplianceFlag) -> None:
         """Bind findings to the active catalogue and fail closed on identity drift."""
-        flag.triggered_date = self.today
+        # Evaluation time is the fallback, not a replacement for an
+        # explicitly supplied finding/event date.
+        if flag.triggered_date is None:
+            flag.triggered_date = self.today
         if self._catalogue_binding_required:
             version = self._rule_versions.get(flag.rule_id)
             active = self._rule_active.get(flag.rule_id)

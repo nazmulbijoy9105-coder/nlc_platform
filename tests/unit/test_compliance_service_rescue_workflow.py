@@ -115,6 +115,7 @@ async def test_entitled_company_starts_rescue(workflow, score_withheld):
     workflow.rescue.generate_rescue_plan.assert_awaited_once_with(
         company_id=workflow.company_id,
         engine_output=workflow.output,
+        evaluation_run=None,
         assigned_staff_id=workflow.staff_id,
         created_by=workflow.service._current_user_id,
         engagement_id=None,
@@ -174,6 +175,7 @@ async def test_stale_untouched_plan_requires_entitlement_to_regenerate(workflow,
         workflow.rescue.generate_rescue_plan.assert_awaited_once_with(
             company_id=workflow.company_id,
             engine_output=workflow.output,
+            evaluation_run=None,
             assigned_staff_id=workflow.staff_id,
             created_by=workflow.service._current_user_id,
             engagement_id=None,

@@ -144,6 +144,33 @@ def _authority_is_usable(authority: AuthorityReference) -> bool:
     )
 
 
+def nlc_rule_has_source(
+    rule_id: str, proposition: QualifiedLegalProposition | None
+) -> bool:
+    """Require source records and independent authentication from the locked DB snapshot.
+
+    The runtime loader sets the verification marker only after checking the
+    linked sources and their latest independent authentications in PostgreSQL.
+    A digest or an authentication label in proposition data is not sufficient.
+    This predicate does not grant reviewer approval or release a score.
+    """
+    if not isinstance(proposition, QualifiedLegalProposition) or proposition.rule_id != rule_id:
+        return False
+    decision = proposition.adjudication
+    authority = proposition.authority
+    return bool(
+        decision.get("_runtime_persisted") is True
+        and decision.get("_runtime_latest_revision") is True
+        and decision.get("_runtime_source_artifacts_verified") is True
+        and authority.jurisdiction == "BD"
+        and authority.source_record_ids
+        and all(ref.strip() for ref in authority.source_record_ids)
+        and _authority_is_usable(authority)
+        and proposition.temporal_versions
+        and all(str(version.get("source_record_id") or "").strip() for version in proposition.temporal_versions)
+    )
+
+
 def _temporal_versions_are_resolved(versions: tuple[Mapping[str, Any], ...]) -> bool:
     if not versions:
         return False

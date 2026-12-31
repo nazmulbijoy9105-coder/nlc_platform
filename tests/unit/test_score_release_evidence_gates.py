@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 
 import app.rule_engine.engine as engine_module
+import canonical_architecture.legal_proposition as legal_proposition
+from app.services.legal_proposition_runtime import _build_proposition
 from app.rule_engine.engine import (
     CompanyProfile,
     ComplianceFlag,
@@ -202,3 +204,57 @@ def test_product_release_requires_complete_rjsc_source_verification(monkeypatch)
     # Empty product allowlist still fails closed even when the switch is on.
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset())
     assert engine_module.legal_score_is_released() is False
+
+
+def _scoring_source_fixture(*, authenticated: bool):
+    # Simulate only the runtime loader's source result. This is not an approval.
+    return _build_proposition(
+        {
+            "rule_id": "AGM-001",
+            "revision": 1,
+            "authority": {
+                "jurisdiction": "BD",
+                "official_uri": "https://example.invalid/source",
+                "source_sha256": "a" * 64,
+                "source_record_ids": ["TEST-SOURCE"],
+                "authentication_status": "VERIFIED_PRIMARY_SOURCE",
+            },
+            "temporal_versions": [{"source_record_id": "TEST-SOURCE"}],
+        },
+        reviewer_verified=True,
+        source_verified=authenticated,
+    )
+
+
+def test_hash_and_approval_signal_cannot_replace_authenticated_rule_source(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+    company = _verified_agm_profile()
+    company.qualified_legal_reviewer_ids = frozenset({"test-reviewer"})
+    source = _scoring_source_fixture(authenticated=False)
+    company.legal_proposition_registry = {"AGM-001": source}
+    monkeypatch.setattr(legal_proposition, "proposition_authorization_status", lambda *args, **kwargs: {"authorized": True})
+
+    assert not legal_proposition.nlc_rule_has_source("AGM-001", source)
+    score = NLCRuleEngine(today=TODAY)._calculate_score([_finding()], company)
+    assert score.final_score is None
+    assert score.category_deductions["AGM"] == 0
+    assert score.risk_band == Severity.NOT_EVALUATED
+
+
+def test_authenticated_rule_source_does_not_replace_persisted_approval(monkeypatch):
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+    company = _verified_agm_profile()
+    company.qualified_legal_reviewer_ids = frozenset({"test-reviewer"})
+    source = _scoring_source_fixture(authenticated=True)
+    company.legal_proposition_registry = {"AGM-001": source}
+
+    assert legal_proposition.nlc_rule_has_source("AGM-001", source)
+    assert not legal_proposition.nlc_rule_has_source("AGM-002", source)
+    score = NLCRuleEngine(today=TODAY)._calculate_score([_finding()], company)
+    assert score.final_score is None
+    assert score.category_deductions["AGM"] == 0
+    assert score.risk_band == Severity.NOT_EVALUATED

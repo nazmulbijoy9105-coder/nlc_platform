@@ -1457,6 +1457,10 @@ async def test_black_override_api_uses_product_authorization_not_counsel_gate(mo
 
 
 def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization(monkeypatch):
+    # Synthetic scoring-guard approval; the guard is tested separately.
+    monkeypatch.setattr(
+        "app.rule_engine.engine.persisted_scoring_guard_complete", lambda _company: True
+    )
     import app.rule_engine.engine as engine_module
 
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
@@ -1472,6 +1476,14 @@ def test_rule_evaluator_scores_only_with_synthetic_persisted_legal_authorization
         lambda _rule_id, **_kwargs: {
             "status": "AUTHORIZED", "authorized": True, "reason": "SYNTHETIC_TEST_FIXTURE"
         },
+    )
+    # The evaluator's score test uses a synthetic persisted-source snapshot.
+    # Keep the production source-verification predicate fail-closed; this
+    # narrowly scoped mock supplies the test-only database loader result.
+    monkeypatch.setattr(
+        legal_proposition,
+        "nlc_rule_has_source",
+        lambda rule_id, proposition: rule_id == "AUD-001" and proposition is not None,
     )
     monkeypatch.setattr(
         legal_proposition,
