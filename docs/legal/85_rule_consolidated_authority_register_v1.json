@@ -102,9 +102,9 @@
       "VAT-003"
     ],
     "blocker_register_provision_mapping_claim": "84/85 provision candidates; FX-001 remains unmapped",
-    "discrepancy": "The pinned workpack reports 78/85 candidate provision mappings (7 missing); the 2026-12-09 blocker register reports 84/85 (FX-001 missing). These source records are not silently reconciled. Refresh/reconcile the underlying workpack before legal completeness is asserted.",
-    "discrepancy_status": "UNRESOLVED",
-    "discrepancy_resolved": false,
+    "discrepancy": "The counts are reconciled as claims about different source snapshots, not as interchangeable legal coverage totals. The pinned current workpack contains 78/85 candidate exact-provision mappings and 7 rules without one. The older 2026-12-09 blocker register's 84/85 statement refers to a different snapshot and must not be imported into the current workpack. The seven current workpack gaps remain unresolved; no legal completeness, applicability or score eligibility is inferred.",
+    "discrepancy_status": "RECONCILED_COUNTING_BASIS_LEGAL_MAPPING_OPEN",
+    "discrepancy_resolved": true,
     "private_limited_scope_counts": {
       "IN_SCOPE_RJSC": 28,
       "PARTIAL": 41,

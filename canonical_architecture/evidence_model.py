@@ -124,7 +124,7 @@ EVIDENCE_REGISTRY: dict[str, EvidenceMapping] = {
     "DIR-007": EvidenceMapping("DIR-007",
         (DIRECTOR_CONSENT, RJSC_FILING_ACK),
         ("CONSENT_NOT_FILED",),
-        "documentary", "S92"),
+        "documentary", "S93(2) — distinct post-appointment consent; do not equate with Form IX under S92"),
     "DIR-005": EvidenceMapping("DIR-005",
         ("DIRECTOR_INTEREST_DISCLOSURE", BOARD_MEETING_MINUTES, "CONTRACT_OR_ARRANGEMENT"),
         ("DIRECTOR_INTEREST_NOT_DISCLOSED",),

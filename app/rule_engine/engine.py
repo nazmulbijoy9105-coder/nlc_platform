@@ -17,6 +17,7 @@ from datetime import date, timedelta
 from enum import Enum
 from typing import Any, Dict, List, Mapping, Optional
 
+from canonical_architecture.legal_acceptance import acceptance_matrix_ready_for_scoring
 from canonical_architecture.rjsc_scope import (
     RJSC_IN_SCOPE_RULE_IDS,
     RJSC_RULE_SCOPE,
@@ -38,7 +39,7 @@ from app.rule_engine.deadlines import (
     DeadlineStatus,
     add_calendar_months,
     deadline_due_date_for_rule,
-    evaluate as evaluate_deadline,
+    evaluate_company_deadline,
     get_deadline_definition,
 )
 
@@ -923,6 +924,8 @@ def persisted_scoring_approval_snapshot_complete(company) -> bool:
     """
     if getattr(company, "legal_proposition_load_failed", False):
         return False
+    if not acceptance_matrix_ready_for_scoring():
+        return False
     registry = getattr(company, "legal_proposition_registry", None)
     reviewer_ids = getattr(company, "qualified_legal_reviewer_ids", None)
     if not isinstance(registry, Mapping) or not registry or not reviewer_ids:
@@ -970,7 +973,8 @@ def legal_score_is_released() -> bool:
         PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
     )
     return (
-        LEGAL_SCORE_RELEASED is True
+        acceptance_matrix_ready_for_scoring()
+        and LEGAL_SCORE_RELEASED is True
         and bool(required_rule_ids)
         and required_rule_ids.issubset(VERIFIED_RULE_IDS)
     )
@@ -1157,6 +1161,39 @@ class NLCRuleEngine:
         second_source = second.get("source_reference")
         return bool(first_source and second_source and first_source == second_source)
 
+    @staticmethod
+    def _evaluate_verified_company_deadline(
+        company: CompanyProfile, rule_id: str, event_date: date | None, filed_date: date | None,
+        *, event_date_verified: bool, event_date_evidence_ref: str | None,
+        statutory_trigger_verified: bool, filing_status_verified: bool = False,
+        filing_status_evidence_ref: str | None = None, filing_absence_verified: bool = False,
+        evaluation_timestamp: date | None = None, event_type: str | None = None,
+    ) -> DeadlineStatus:
+        company_type = str(getattr(company.company_type, "value", company.company_type)).upper()
+        refs = getattr(company, "private_company_classification_evidence_refs", {}) or {}
+        review_required = (
+            getattr(company, "private_company_classification_review_required", False) is True
+            or getattr(company, "catalogue_binding_required", False) is True
+        )
+        classification_verified = (
+            getattr(company, "private_company_classification_verified", False) is True
+            and all(isinstance(refs.get(key), str) and refs.get(key).strip() for key in (
+                "articles_share_transfer_restriction", "articles_public_invitation_prohibition",
+                "register_of_members", "rjsc_incorporation_and_opc_exclusion",
+            ))
+        )
+        company_type_verified = classification_verified if review_required else company_type == "PRIVATE_LIMITED"
+        return evaluate_company_deadline(
+            rule_id, event_date, filed_date, company_type=company_type,
+            company_type_verified=company_type_verified, event_date_verified=event_date_verified,
+            event_date_evidence_ref=event_date_evidence_ref,
+            statutory_trigger_verified=statutory_trigger_verified,
+            filing_status_verified=filing_status_verified,
+            filing_status_evidence_ref=filing_status_evidence_ref,
+            filing_absence_verified=filing_absence_verified,
+            evaluation_timestamp=evaluation_timestamp, event_type=event_type,
+        )
+
     def evaluate(self, company: CompanyProfile, today: date | None = None) -> EngineOutput:
         """Evaluate a company profile. Thread-safety: create a fresh NLCRuleEngine() per call — self._flags is instance state."""
         self._flags = []
@@ -1172,9 +1209,23 @@ class NLCRuleEngine:
         company_type = str(getattr(company.company_type, "value", company.company_type)).upper()
         classification_review_required = (
             getattr(company, "private_company_classification_review_required", False) is True
+            or getattr(company, "catalogue_binding_required", False) is True
+        )
+        classification_refs = (
+            getattr(company, "private_company_classification_evidence_refs", {}) or {}
         )
         classification_verified = (
             getattr(company, "private_company_classification_verified", False) is True
+            and all(
+                isinstance(classification_refs.get(key), str)
+                and bool(classification_refs.get(key).strip())
+                for key in (
+                    "articles_share_transfer_restriction",
+                    "articles_public_invitation_prohibition",
+                    "register_of_members",
+                    "rjsc_incorporation_and_opc_exclusion",
+                )
+            )
         )
         if company_type != "PRIVATE_LIMITED" or (
             classification_review_required and not classification_verified
@@ -1903,13 +1954,15 @@ class NLCRuleEngine:
                 and c.first_auditor_appointed is False
                 and not appointment_date_verified
             )
-            status = evaluate_deadline(
-                "AUD-001",
-                deadline_event_date,
+            status = self._evaluate_verified_company_deadline(
+                c, "AUD-001", deadline_event_date,
                 c.first_auditor_appointment_date if appointment_date_verified else None,
-                evaluation_timestamp=self.today,
-                filing_absence_verified=absence_verified,
-                event_type=event_type,
+                event_date_verified=deadline_event_date is not None,
+                event_date_evidence_ref=((getattr(c, "verified_fact_context", {}) or {}).get("incorporation_date", {}) or {}).get("source_reference") or ((getattr(c, "verified_fact_context", {}) or {}).get("auditor_appointment_info_received_date", {}) or {}).get("source_reference"),
+                statutory_trigger_verified=(("incorporation_date" in verified and deadline_definition.anchor_event == "incorporation_date") or ("auditor_appointment_info_received_date" in verified and deadline_definition.anchor_event == "appointment_info_received_date")),
+                filing_status_verified=appointment_date_verified or appointment_evidence_verified,
+                filing_status_evidence_ref=c.first_auditor_appointment_evidence_ref if (appointment_date_verified or appointment_evidence_verified) else None,
+                filing_absence_verified=absence_verified, evaluation_timestamp=self.today, event_type=event_type,
             )
             if status == DeadlineStatus.VIOLATION:
                 due = deadline_due_date_for_rule("AUD-001", deadline_event_date, event_type=event_type)
@@ -3429,21 +3482,16 @@ class NLCRuleEngine:
                 continue
             delay = (self.today - change.event_date).days
             director_deadline_status = (
-                evaluate_deadline(
-                    rule_id,
-                    change.event_date,
-                    (
-                        change.form_filed_date
-                        if change.form_filed_verified and change.form_filed_evidence_ref
-                        else None
-                    ),
-                    evaluation_timestamp=self.today,
-                    filing_absence_verified=(
-                        change.form_filed is False
-                        and change.form_filed_verified
-                        and bool(change.form_filed_evidence_ref)
-                    ),
-                    event_type=CalendarEventType.FORM_XII,
+                self._evaluate_verified_company_deadline(
+                    c, rule_id, change.event_date,
+                    change.form_filed_date if change.form_filed_verified and change.form_filed_evidence_ref else None,
+                    event_date_verified=change.event_date_verified,
+                    event_date_evidence_ref=change.event_date_evidence_ref,
+                    statutory_trigger_verified=change.event_date_verified,
+                    filing_status_verified=change.form_filed_verified,
+                    filing_status_evidence_ref=change.form_filed_evidence_ref,
+                    filing_absence_verified=change.form_filed is False and change.form_filed_verified and bool(change.form_filed_evidence_ref),
+                    evaluation_timestamp=self.today, event_type=CalendarEventType.FORM_XII,
                 )
                 if rule_id is not None and event_type_resolved
                 else DeadlineStatus.INSUFFICIENT_DATA
@@ -3616,7 +3664,6 @@ class NLCRuleEngine:
                     eval_state="VIOLATION",
                 ))
 
-<<<<<<< HEAD
                 # >365 days is an NLC internal escalation threshold, not a
                 # separate statutory deadline or a continuing-offence rule.
                 if delay > 365:
@@ -3659,16 +3706,16 @@ class NLCRuleEngine:
 
             # Section 93(2) consent is a distinct filing from Form XII. Do not
             # infer it from form_filed; require its own verified status.
-            consent_deadline_status = evaluate_deadline(
-                "DIR-007",
-                change.event_date,
-                change.consent_filed_date,
+            consent_deadline_status = self._evaluate_verified_company_deadline(
+                c, "DIR-007", change.event_date,
+                change.consent_filed_date if change.consent_verified and change.consent_evidence_ref else None,
+                event_date_verified=change.event_date_verified,
+                event_date_evidence_ref=change.event_date_evidence_ref,
+                statutory_trigger_verified=change.event_date_verified,
+                filing_status_verified=change.consent_verified,
+                filing_status_evidence_ref=change.consent_evidence_ref,
+                filing_absence_verified=change.consent_filed is False and change.consent_verified and bool(change.consent_evidence_ref),
                 evaluation_timestamp=self.today,
-                filing_absence_verified=(
-                    change.consent_filed is False
-                    and change.consent_verified
-                    and bool(change.consent_evidence_ref)
-                ),
             )
             if (
                 change.event_type == "appointment"
@@ -3696,16 +3743,17 @@ class NLCRuleEngine:
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
                         "Verified director consent filing status is recorded, but "
-                        "the source-linked Form IX deadline is unresolved. No "
-                        "statutory breach or score is assigned."
+                        "the section 93(2) post-appointment consent deadline is "
+                        "not evaluated because the RJSC prescribed-form mapping "
+                        "remains unresolved. No statutory breach or score is assigned."
                     ),
                     statutory_basis=(
                         "Section 93(2), Companies Act 1994 (Bangladesh); "
-                        "section 92/Form IX mapping requires review"
+                        "section 92 Form IX and section 93(2) post-appointment consent are distinct statutory stages; prescribed-form mapping requires review"
                     ),
                     detail={
                         "director_id": change.director_id,
-                        "form": "Form IX",
+                        "form": "NOT_ESTABLISHED",
                         "deadline_status": consent_deadline_status.value,
                         "consent_filed": change.consent_filed,
                         "event_date": change.event_date.isoformat()
@@ -3742,26 +3790,24 @@ class NLCRuleEngine:
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
-                        f"Written director consent is reported outside the source-linked Form IX "
-                        f"deadline ({consent_delay} days overdue). The source-linked "
-                        "period and trigger must be reconciled with sections 92/93 "
-                        "and current RJSC Form IX instructions. "
+                        f"Section 93(2) post-appointment written consent is reported "
+                        f"outside its source-linked deadline ({consent_delay} days overdue). "
+                        "The statutory deadline and prescribed-form mapping must be "
+                        "reconciled separately from Form IX under section 92. "
                         "No default is determined without authenticated filing evidence."
                     ),
-                    statutory_basis="Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review",
+                    statutory_basis="Section 93(2), Companies Act 1994 (Bangladesh); separate from Form IX under section 92",
                     detail={
                         "director_id": change.director_id,
                         "delay": consent_delay,
                         "statutory_deadline": consent_due_date.isoformat() if consent_due_date else None,
-                        "form": "Form IX",
+                        "form": "NOT_ESTABLISHED",
                         "deadline_period_value": consent_period_value,
                         "anchor_event": consent_definition.anchor_event if consent_definition else None,
                     },
                     state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                     eval_state="UNKNOWN",
                 ))
-=======
->>>>>>> origin/fix/rjsc-inc006-source-gate-20261231
 
     # ───────────────────────────────────────────────────────────────────
     # MODULE 5: SHAREHOLDING
@@ -4317,21 +4363,20 @@ class NLCRuleEngine:
                 registration_deadline = deadline_due_date_for_rule(
                     "CAP-002", charge.creation_date
                 )
-                registration_status = evaluate_deadline(
-                    "CAP-002",
-                    charge.creation_date,
-                    (
-                        charge.form_xviii_filed_date
-                        if charge.form_xviii_filing_status_verified
-                        and charge.form_xviii_filing_evidence_ref
-                        else None
+                registration_status = self._evaluate_verified_company_deadline(
+                    c, "CAP-002", charge.creation_date,
+                    charge.form_xviii_filed_date if charge.form_xviii_filing_status_verified and charge.form_xviii_filing_evidence_ref else None,
+                    event_date_verified=charge.creation_date_verified,
+                    event_date_evidence_ref=charge.creation_date_evidence_ref,
+                    statutory_trigger_verified=(
+                        charge.creation_date_verified
+                        and charge.registrability_verified
+                        and charge.registrable_under_s159 is True
                     ),
+                    filing_status_verified=charge.form_xviii_filing_status_verified,
+                    filing_status_evidence_ref=charge.form_xviii_filing_evidence_ref,
+                    filing_absence_verified=charge.form_xviii_filed is False and charge.form_xviii_filing_status_verified and bool(charge.form_xviii_filing_evidence_ref),
                     evaluation_timestamp=self.today,
-                    filing_absence_verified=(
-                        charge.form_xviii_filed is False
-                        and charge.form_xviii_filing_status_verified
-                        and bool(charge.form_xviii_filing_evidence_ref)
-                    ),
                 )
                 if charge.form_xviii_filed is False and registration_deadline is not None:
                     days_overdue = (self.today - registration_deadline).days
@@ -4443,15 +4488,14 @@ class NLCRuleEngine:
                     satisfaction_deadline = deadline_due_date_for_rule(
                         "CHG-001", charge.satisfaction_date
                     )
-                    satisfaction_status = evaluate_deadline(
-                        "CHG-001",
-                        charge.satisfaction_date,
-                        (
-                            charge.satisfaction_filed_date
-                            if charge.satisfaction_filing_status_verified
-                            and charge.satisfaction_filing_evidence_ref
-                            else None
-                        ),
+                    satisfaction_status = self._evaluate_verified_company_deadline(
+                        c, "CHG-001", charge.satisfaction_date,
+                        charge.satisfaction_filed_date if charge.satisfaction_filing_status_verified and charge.satisfaction_filing_evidence_ref else None,
+                        event_date_verified=charge.satisfaction_verified,
+                        event_date_evidence_ref=charge.satisfaction_evidence_ref,
+                        statutory_trigger_verified=charge.satisfaction_verified and charge.registrability_verified and charge.registrable_under_s159 is True,
+                        filing_status_verified=charge.satisfaction_filing_status_verified,
+                        filing_status_evidence_ref=charge.satisfaction_filing_evidence_ref,
                         evaluation_timestamp=self.today,
                     )
                     if (
@@ -4491,15 +4535,15 @@ class NLCRuleEngine:
                         (self.today - satisfaction_deadline).days
                         if satisfaction_deadline is not None else 0
                     )
-                    satisfaction_status = evaluate_deadline(
-                        "CHG-001",
-                        charge.satisfaction_date,
-                        None,
+                    satisfaction_status = self._evaluate_verified_company_deadline(
+                        c, "CHG-001", charge.satisfaction_date, None,
+                        event_date_verified=charge.satisfaction_verified,
+                        event_date_evidence_ref=charge.satisfaction_evidence_ref,
+                        statutory_trigger_verified=charge.satisfaction_verified and charge.registrability_verified and charge.registrable_under_s159 is True,
+                        filing_status_verified=charge.satisfaction_filing_status_verified,
+                        filing_status_evidence_ref=charge.satisfaction_filing_evidence_ref,
+                        filing_absence_verified=charge.satisfaction_filing_status_verified and bool(charge.satisfaction_filing_evidence_ref),
                         evaluation_timestamp=self.today,
-                        filing_absence_verified=(
-                            charge.satisfaction_filing_status_verified
-                            and bool(charge.satisfaction_filing_evidence_ref)
-                        ),
                     )
                     if (
                         satisfaction_deadline is not None

@@ -7,6 +7,7 @@ date and independently verified evidence that the filing was not made.
 from __future__ import annotations
 
 import calendar
+from canonical_architecture.primary_source_controls import deadline_blocked_by_source_conflict
 import hashlib
 import json
 from contextlib import contextmanager
@@ -215,6 +216,8 @@ def evaluate(
     the due date and independently verified non-filing evidence.
     """
     from canonical_architecture.rjsc_scope import RJSC_NO_DEADLINE_RULE_IDS
+    if deadline_blocked_by_source_conflict(rule_id):
+        return DeadlineStatus.INSUFFICIENT_DATA
     if rule_id in RJSC_NO_DEADLINE_RULE_IDS:
         raise ValueError(
             f"{rule_id} is classified as a no-deadline rule; deadline evaluation is prohibited"
@@ -271,6 +274,53 @@ def evaluate(
     if evaluated_on > due:
         return DeadlineStatus.VIOLATION
     return DeadlineStatus.INSUFFICIENT_DATA
+
+
+def evaluate_company_deadline(
+    rule_id: str,
+    event_date: date | datetime | None,
+    filed_date: date | datetime | None,
+    *,
+    company_type: str,
+    company_type_verified: bool,
+    event_date_verified: bool,
+    event_date_evidence_ref: str | None,
+    statutory_trigger_verified: bool,
+    filing_status_verified: bool = False,
+    filing_status_evidence_ref: str | None = None,
+    filing_absence_verified: bool = False,
+    evaluation_timestamp: date | datetime | None = None,
+    event_type: str | None = None,
+    definitions: Iterable[DeadlineDefinition] | None = None,
+    timezone: str = DEFAULT_TIMEZONE,
+) -> DeadlineStatus:
+    """Fail closed unless company scope, statutory trigger and evidence are verified."""
+    normalized_type = str(getattr(company_type, "value", company_type)).upper()
+    if normalized_type != "PRIVATE_LIMITED" or company_type_verified is not True:
+        return DeadlineStatus.INSUFFICIENT_DATA
+    if event_date is None or event_date_verified is not True:
+        return DeadlineStatus.INSUFFICIENT_DATA
+    if not isinstance(event_date_evidence_ref, str) or not event_date_evidence_ref.strip():
+        return DeadlineStatus.INSUFFICIENT_DATA
+    if statutory_trigger_verified is not True:
+        return DeadlineStatus.INSUFFICIENT_DATA
+    if filed_date is not None and (
+        filing_status_verified is not True
+        or not isinstance(filing_status_evidence_ref, str)
+        or not filing_status_evidence_ref.strip()
+    ):
+        return DeadlineStatus.INSUFFICIENT_DATA
+    if filing_absence_verified and (
+        filing_status_verified is not True
+        or not isinstance(filing_status_evidence_ref, str)
+        or not filing_status_evidence_ref.strip()
+    ):
+        return DeadlineStatus.INSUFFICIENT_DATA
+    return evaluate(
+        rule_id, event_date, filed_date, timezone,
+        definitions=definitions, evaluation_timestamp=evaluation_timestamp,
+        filing_absence_verified=filing_absence_verified, event_type=event_type,
+    )
 
 
 def validate_deadline_registry(
@@ -332,6 +382,8 @@ def get_deadline_definition(
     timezone: str = DEFAULT_TIMEZONE,
 ) -> DeadlineDefinition | None:
     """Return the unique loaded definition matching rule, event and operative date."""
+    if deadline_blocked_by_source_conflict(rule_id):
+        return None
     rows = [
         row for row in _current_deadline_definitions()
         if row.rule_id == rule_id and _definition_applies(row, event_date, event_type, timezone)

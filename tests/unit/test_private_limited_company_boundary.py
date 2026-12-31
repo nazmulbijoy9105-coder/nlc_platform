@@ -144,6 +144,12 @@ def test_engine_allows_verified_classification_to_reach_separate_rule_and_releas
             company_type="PRIVATE_LIMITED",
             private_company_classification_review_required=True,
             private_company_classification_verified=True,
+            private_company_classification_evidence_refs={
+                "articles_share_transfer_restriction": "MOA-AOA-VERIFIED-1",
+                "articles_public_invitation_prohibition": "MOA-AOA-VERIFIED-1",
+                "register_of_members": "REGISTER-OF-MEMBERS-VERIFIED-1",
+                "rjsc_incorporation_and_opc_exclusion": "RJSC-CERTIFICATE-VERIFIED-1",
+            },
         )
     )
     assert output.score_breakdown.override_reason != "PRIVATE_COMPANY_CLASSIFICATION_UNVERIFIED"
@@ -320,3 +326,18 @@ def test_private_company_classification_register_uses_statutory_criteria_not_lab
     assert "section 5" in criteria
     assert "user-selected" in payload["classification_authority"]["warning"]
     assert "one person company" in payload["classification_authority"]["warning"].lower()
+
+
+def test_verified_boolean_without_classification_source_references_is_not_verified():
+    output = NLCRuleEngine(today=date(2026, 12, 19)).evaluate(
+        CompanyProfile(
+            company_id="missing-classification-evidence",
+            company_name="Example Private Limited",
+            company_type="PRIVATE_LIMITED",
+            private_company_classification_review_required=True,
+            private_company_classification_verified=True,
+        )
+    )
+    assert output.flags == []
+    assert output.rescue_sequence == []
+    assert output.score_breakdown.override_reason == "PRIVATE_COMPANY_CLASSIFICATION_UNVERIFIED"
