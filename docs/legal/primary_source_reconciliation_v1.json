@@ -16381,6 +16381,30 @@
       "provision": "ধারা ১৭২(১)",
       "exact_bangla_text": "ধারা ১৫৯ এর বিধান অনুসারে প্রয়োজন হয় এইরূপ নিবন্ধন সকল বন্ধক বা চার্জের দায়দেনা মিটানো বা পরিশোধ করার তারিখ হইতে একুশ দিনের মধ্যে কোম্পানী উক্ত পরিশোধ বা মিটানো সম্পর্কে রেজিষ্ট্রারকে অবহিত করিবে।",
       "text_status": "OFFICIAL_BDLAWS_SEARCH_EXTRACT; IMAGE_RECHECK_REQUIRED"
+    },
+    {
+      "source_id": "BD_BDLAWS_COMPANIES_ACT_1994",
+      "provision": "ধারা ৯২(১)(ক)",
+      "exact_bangla_text": "(ক) পরিচালক হিসাবে কাজ করার জন্য একটি লিখিত সম্মতিপত্রে স্বাক্ষর এবং উহা রেজিষ্ট্রারের নিকট দাখিল করিয়া থাকেন;",
+      "text_status": "OFFICIAL_BDLAWS_TEXT_RENDERED; ORIGINAL_BYTES_HASH_EXISTS_IN_SOURCE_REGISTER; SECTION_CONTEXT_AND_EFFECTIVE_PERIOD_REVIEW_PENDING"
+    },
+    {
+      "source_id": "BD_BDLAWS_COMPANIES_ACT_1994",
+      "provision": "ধারা ৯৩(১)",
+      "exact_bangla_text": "পরিচালক পদের প্রার্থী হিসাবে কাহারও নাম প্রস্তাব করা হইলে, প্রস্তাবের সহিত তাহার স্বাক্ষরিত এই মর্মে একটি লিখিত সম্মতিপত্র থাকিতে হইবে যে, তিনি পরিচালক নিযুক্ত হইলে পরিচালক হিসাবে কার্য করিবেন; এবং তিনি ইহা কোম্পানীর নিকট দাখিল করিবেন।",
+      "text_status": "OFFICIAL_BDLAWS_TEXT_RENDERED; SECTION_CONTEXT_AND_EFFECTIVE_PERIOD_REVIEW_PENDING"
+    },
+    {
+      "source_id": "BD_BDLAWS_COMPANIES_ACT_1994",
+      "provision": "ধারা ৯৩(২)",
+      "exact_bangla_text": "কোন ব্যক্তি কোম্পানীর পরিচালকরূপে কাজ করিবেন না, যদি তিনি তাহার নিয়োগের ত্রিশ দিনের মধ্যে, পরিচালকরূপে কার্য করার জন্য তাহার স্বাক্ষরযুক্ত লিখিত সম্মতিপত্র রেজিষ্ট্রারের নিকট দাখিল না করিয়া থাকেন।",
+      "text_status": "OFFICIAL_BDLAWS_TEXT_RENDERED; SECTION_CONTEXT_AND_EFFECTIVE_PERIOD_REVIEW_PENDING"
+    },
+    {
+      "source_id": "RJSC_FORM_IX",
+      "provision": "Form IX — Consent of Director to Act",
+      "exact_bangla_text": "FORM IX — Consent of Director to Act — THE COMPANIES ACT, 1994 — (See sec. 92) — to be signed and filled pursuant to section 92(1) (Ka).",
+      "text_status": "OFFICIAL_RJSC_FORM_PDF_TEXT_RENDERED; ORIGINAL_BYTES_AND_SHA256_PENDING"
     }
   ],
   "unresolved_source_issues": [
