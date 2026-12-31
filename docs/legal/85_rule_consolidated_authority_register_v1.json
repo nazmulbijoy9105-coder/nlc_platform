@@ -29154,5 +29154,6 @@
     "verified_legal_rules": 0,
     "score_eligible_rules": 0,
     "note": "Candidate exact-provision locators are not verified legal propositions. Seven current workpack rules still lack candidate exact provisions."
-  }
+  },
+  "legal_verification_complete": false
 }
