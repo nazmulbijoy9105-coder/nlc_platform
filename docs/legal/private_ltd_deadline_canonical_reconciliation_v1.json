@@ -30,6 +30,22 @@
       "pages": "12417-12427",
       "sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
       "status": "PRODUCT_OWNER_CAPTURE_AUTHENTICATION_RECORDED; INDEPENDENT_LEGAL_AUTHENTICATION_PENDING"
+    },
+    {
+      "source_id": "BD_DPP_SRO_321_LAW_1994",
+      "instrument": "SRO No. 321-Law/1994 (Companies Act commencement)",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+      "gazette_issue_date": "1994-11-14",
+      "instrument_date": "1994-11-10",
+      "effective_from_candidate": "1994-12-01",
+      "sha256": "d6635802c5a1c18623cd3641d2e9905e81b4acdd57685ad1b56eeba3c3bc21ba",
+      "status": "BYTE_CAPTURED_NOT_LEGALLY_AUTHENTICATED; DPP_INDEX_DATE_DISCREPANCY_RETAINED"
+    },
+    {
+      "source_id": "BD_RJSC_FORM_IX_OFFICIAL",
+      "instrument": "Prescribed Form IX — Consent of Director to Act",
+      "url": "https://roc.gov.bd/sites/default/files/files/roc.portal.gov.bd/forms/6ad39f2f_1cd0_4910_acce_7f477f3def68/FORM%20IX%20%282%29.pdf",
+      "status": "OFFICIAL_ISSUER_FORM_LOCATED; ORIGINAL_BYTES_NOT_HASHED_IN_THIS_TASK; FORM_S92_REFERENCE_VS_S93_2_30_DAY_RULE_OPEN"
     }
   ],
   "candidates": [
@@ -230,5 +246,24 @@
     "definitions_inserted": 0,
     "reason": "Current source/effect/authentication and mapping gates are unresolved; the schema requires a concrete effective_from and source/mapping FKs. No fabricated interval or legal source-authentication event was inserted.",
     "runtime_integration": "Existing deadline_repository loads approved, authenticated, effective rows; engine.py already consumes source-linked deadline definitions and verified event facts for AGM, annual return, director, allotment, charge and auditor-related paths. The missing work is to complete correct per-rule definitions and resolve event-specific mapping; do not create a parallel runtime."
+  },
+  "database_inspection": {
+    "mode": "READ_ONLY",
+    "project": "nlc_platform2",
+    "project_id": "winter-river-11333171",
+    "branch": "nlc-application-schema-0146-20261219",
+    "branch_id": "br-bitter-snow-biwv3hzg",
+    "observed_migration_revision": "0149_authoritative_rule_registry",
+    "canonical_legal_rule_rows": 86,
+    "active_rule_rows": 85,
+    "inactive_rule_rows": 1,
+    "legal_deadline_definitions": 0,
+    "legal_sources": 0,
+    "legal_rule_source_mappings": 0,
+    "legal_source_authentications": 0,
+    "legal_rule_release_events": 0,
+    "company_rows": 0,
+    "user_rows": 0,
+    "conclusion": "Schema is present through 0149 but its source/mapping/authentication/deadline ledgers are empty. No user row exists for the required created_by foreign keys. Do not write synthetic user IDs, fabricate source records or seed deadline rows until an authorized user is provisioned and source/interval/legal gates are satisfied."
   }
 }
