@@ -42,9 +42,9 @@
   "located_primary_record_anchors": [
     {
       "source_id": "BD_DPP_SRO_321_LAW_1994",
-      "instrument": "SRO No. 321-Law/1994",
-      "instrument_type": "COMMENCEMENT_SRO",
-      "issuer": "Government of Bangladesh; Ministry of Commerce (as listed in Government Press index)",
+      "instrument": "S.R.O. No. 321-Law/94 — Companies Act commencement notice",
+      "instrument_type": "ORIGINAL_EXTRAORDINARY_GAZETTE_COMMENCEMENT_NOTICE",
+      "issuer": "Department of Printing and Publications, Bangladesh Government Press",
       "publication_date": "1994-11-14",
       "gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/extraordinary_gazettes_monthly/1994-11-03",
       "gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
@@ -58,16 +58,19 @@
       "commencement_clause": "Companies Act 1994 section 1(2); SRO 321-Law/1994 appoints 1-Dec-1994 as commencement date.",
       "effective_from": null,
       "effective_to": null,
-      "document_authentication_status": "COMMENCEMENT_CLAIM_CONFLICT_UNRESOLVED; ORIGINAL_BYTES_NOT_HASHED; INDEX_DATE_DISCREPANCY_OPEN",
+      "document_authentication_status": "PRIOR_BINARY_MANIFEST_HASH_RECORDED; CURRENT_CAPTURE_REVALIDATION_PENDING",
       "limitations": [
         "The one-page scanned PDF text extraction is garbled; compare the visual original and a certified copy before treating every character as authenticated.",
         "The BDLaws consolidated text is an official legal-information source but is not a substitute for the original Gazette artifact.",
         "Original Gazette page date (14-Nov-1994) conflicts with DPP index date (10-Nov-1994); original page image controls the printed date but index discrepancy must remain recorded.",
         "The 1-Dec-1994 commencement date is retained as a candidate claim only; do not use as a verified interval anchor pending resolution of the SRO 311/SRO 321 discrepancy and primary-byte authentication."
       ],
-      "artifact_sha256": null,
+      "artifact_sha256": "d6635802c5a1c18623cd3641d2e9905e81b4acdd57685ad1b56eeba3c3bc21ba",
       "indexed_publication_date": "1994-11-10",
-      "candidate_effective_from": "1994-12-01"
+      "candidate_effective_from": "1994-12-01",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+      "notification_date": "1994-11-10",
+      "effective_date": "1994-12-01"
     },
     {
       "source_id": "BD_ACT_7_2020",
@@ -734,6 +737,272 @@
         "Rule-specific taxpayer classes, tax-period assignment, statutory exceptions and any NBR extension order still require validation."
       ],
       "artifact_sha256": null
+    },
+    {
+      "source_id": "RJSC_FORM_I",
+      "instrument": "Form I — Declaration on Registration of Company",
+      "instrument_type": "RJSC_PRESCRIBED_FORM_OR_OFFICIAL_GUIDANCE",
+      "issuer": "Registrar of Joint Stock Companies and Firms, Bangladesh",
+      "url": "https://roc.gov.bd/sites/default/files/files/roc.portal.gov.bd/forms/6ad39f2f_1cd0_4910_acce_7f477f3def68/RJSC%20%20Form-I%20%284%29.pdf",
+      "section_reference": "Section 25",
+      "document_authentication_status": "OFFICIAL_LOCATOR_FOUND; ORIGINAL_RESPONSE_BYTES_NOT_YET_CAPTURED_OR_HASHED",
+      "artifact_sha256": null,
+      "record_evidence": [
+        "Official RJSC legacy form page or eBRS page located during source verification."
+      ],
+      "limitations": [
+        "Capture original response bytes, final URL, content type, retrieval timestamp and SHA-256 before treating this source artifact as captured.",
+        "Form instructions are administrative evidence and do not replace the Act or Gazette legal anchor."
+      ]
+    },
+    {
+      "source_id": "RJSC_FORM_IX",
+      "instrument": "Form IX — Consent of Director to Act",
+      "instrument_type": "RJSC_PRESCRIBED_FORM_OR_OFFICIAL_GUIDANCE",
+      "issuer": "Registrar of Joint Stock Companies and Firms, Bangladesh",
+      "url": "https://roc.gov.bd/sites/default/files/files/roc.portal.gov.bd/forms/6ad39f2f_1cd0_4910_acce_7f477f3def68/FORM%20IX%20%282%29.pdf",
+      "section_reference": "Section 92(1)(Ka)",
+      "document_authentication_status": "OFFICIAL_LOCATOR_FOUND; ORIGINAL_RESPONSE_BYTES_NOT_YET_CAPTURED_OR_HASHED",
+      "artifact_sha256": null,
+      "record_evidence": [
+        "Official RJSC legacy form page or eBRS page located during source verification."
+      ],
+      "limitations": [
+        "Capture original response bytes, final URL, content type, retrieval timestamp and SHA-256 before treating this source artifact as captured.",
+        "Form instructions are administrative evidence and do not replace the Act or Gazette legal anchor."
+      ]
+    },
+    {
+      "source_id": "RJSC_FORM_X",
+      "instrument": "Form X — List of Persons Consenting to be Directors",
+      "instrument_type": "RJSC_PRESCRIBED_FORM_OR_OFFICIAL_GUIDANCE",
+      "issuer": "Registrar of Joint Stock Companies and Firms, Bangladesh",
+      "url": "https://roc.gov.bd/sites/default/files/files/roc.portal.gov.bd/forms/6ad39f2f_1cd0_4910_acce_7f477f3def68/FORM%20X%20%281%29.pdf",
+      "section_reference": "Section 92(2)",
+      "document_authentication_status": "OFFICIAL_LOCATOR_FOUND; ORIGINAL_RESPONSE_BYTES_NOT_YET_CAPTURED_OR_HASHED",
+      "artifact_sha256": null,
+      "record_evidence": [
+        "Official RJSC legacy form page or eBRS page located during source verification."
+      ],
+      "limitations": [
+        "Capture original response bytes, final URL, content type, retrieval timestamp and SHA-256 before treating this source artifact as captured.",
+        "Form instructions are administrative evidence and do not replace the Act or Gazette legal anchor."
+      ]
+    },
+    {
+      "source_id": "RJSC_FORM_XII",
+      "instrument": "Form XII — Particulars of Directors, Manager and Managing Agents",
+      "instrument_type": "RJSC_PRESCRIBED_FORM_OR_OFFICIAL_GUIDANCE",
+      "issuer": "Registrar of Joint Stock Companies and Firms, Bangladesh",
+      "url": "https://roc.gov.bd/sites/default/files/files/roc.portal.gov.bd/forms/6ad39f2f_1cd0_4910_acce_7f477f3def68/FORM%20XII%20%283%29.pdf",
+      "section_reference": "Section 115",
+      "document_authentication_status": "OFFICIAL_LOCATOR_FOUND; ORIGINAL_RESPONSE_BYTES_NOT_YET_CAPTURED_OR_HASHED",
+      "artifact_sha256": null,
+      "record_evidence": [
+        "Official RJSC legacy form page or eBRS page located during source verification."
+      ],
+      "limitations": [
+        "Capture original response bytes, final URL, content type, retrieval timestamp and SHA-256 before treating this source artifact as captured.",
+        "Form instructions are administrative evidence and do not replace the Act or Gazette legal anchor."
+      ]
+    },
+    {
+      "source_id": "RJSC_FORM_VI",
+      "instrument": "Form VI — Notice of Situation of Registered Office or Change",
+      "instrument_type": "RJSC_PRESCRIBED_FORM_OR_OFFICIAL_GUIDANCE",
+      "issuer": "Registrar of Joint Stock Companies and Firms, Bangladesh",
+      "url": "https://app.roc.gov.bd/Guidlines/Download/Form%20VI.htm",
+      "section_reference": "Section 77",
+      "document_authentication_status": "OFFICIAL_LOCATOR_FOUND; ORIGINAL_RESPONSE_BYTES_NOT_YET_CAPTURED_OR_HASHED",
+      "artifact_sha256": null,
+      "record_evidence": [
+        "Official RJSC legacy form page or eBRS page located during source verification."
+      ],
+      "limitations": [
+        "Capture original response bytes, final URL, content type, retrieval timestamp and SHA-256 before treating this source artifact as captured.",
+        "Form instructions are administrative evidence and do not replace the Act or Gazette legal anchor."
+      ]
+    },
+    {
+      "source_id": "RJSC_FORM_XVIII",
+      "instrument": "Form XVIII — Particulars of Mortgages or Charges",
+      "instrument_type": "RJSC_PRESCRIBED_FORM_OR_OFFICIAL_GUIDANCE",
+      "issuer": "Registrar of Joint Stock Companies and Firms, Bangladesh",
+      "url": "https://app1.roc.gov.bd/Guidlines/Download/rf_form_xviii.html",
+      "section_reference": "Sections 159 and 391",
+      "document_authentication_status": "OFFICIAL_LOCATOR_FOUND; ORIGINAL_RESPONSE_BYTES_NOT_YET_CAPTURED_OR_HASHED",
+      "artifact_sha256": null,
+      "record_evidence": [
+        "Official RJSC legacy form page or eBRS page located during source verification."
+      ],
+      "limitations": [
+        "Capture original response bytes, final URL, content type, retrieval timestamp and SHA-256 before treating this source artifact as captured.",
+        "Form instructions are administrative evidence and do not replace the Act or Gazette legal anchor."
+      ]
+    },
+    {
+      "source_id": "RJSC_FORM_XIX",
+      "instrument": "Form XIX — Particulars of Modification of Mortgage or Charge",
+      "instrument_type": "RJSC_PRESCRIBED_FORM_OR_OFFICIAL_GUIDANCE",
+      "issuer": "Registrar of Joint Stock Companies and Firms, Bangladesh",
+      "url": "https://app1.roc.gov.bd/Guidlines/Download/rf_form_xix.html",
+      "section_reference": "Sections 167(3) and 319",
+      "document_authentication_status": "OFFICIAL_LOCATOR_FOUND; ORIGINAL_RESPONSE_BYTES_NOT_YET_CAPTURED_OR_HASHED",
+      "artifact_sha256": null,
+      "record_evidence": [
+        "Official RJSC legacy form page or eBRS page located during source verification."
+      ],
+      "limitations": [
+        "Capture original response bytes, final URL, content type, retrieval timestamp and SHA-256 before treating this source artifact as captured.",
+        "Form instructions are administrative evidence and do not replace the Act or Gazette legal anchor."
+      ]
+    },
+    {
+      "source_id": "RJSC_FORM_XXVIII",
+      "instrument": "Form XXVIII — Memorandum of Satisfaction of Mortgage Charge",
+      "instrument_type": "RJSC_PRESCRIBED_FORM_OR_OFFICIAL_GUIDANCE",
+      "issuer": "Registrar of Joint Stock Companies and Firms, Bangladesh",
+      "url": "https://app.roc.gov.bd/Guidlines/Download/rf_form_xxviii.html",
+      "section_reference": "Section reference not printed on retrieved form; eBRS FAQ cites sections 12 and 391",
+      "document_authentication_status": "OFFICIAL_LOCATOR_FOUND; ORIGINAL_RESPONSE_BYTES_NOT_YET_CAPTURED_OR_HASHED",
+      "artifact_sha256": null,
+      "record_evidence": [
+        "Official RJSC legacy form page or eBRS page located during source verification."
+      ],
+      "limitations": [
+        "Capture original response bytes, final URL, content type, retrieval timestamp and SHA-256 before treating this source artifact as captured.",
+        "Form instructions are administrative evidence and do not replace the Act or Gazette legal anchor."
+      ]
+    },
+    {
+      "source_id": "RJSC_FORM_XV_ONLINE",
+      "instrument": "Form XV — Return of Allotment online form",
+      "instrument_type": "RJSC_PRESCRIBED_FORM_OR_OFFICIAL_GUIDANCE",
+      "issuer": "Registrar of Joint Stock Companies and Firms, Bangladesh",
+      "url": "https://app1.roc.gov.bd/psp/rf_form_xv_inp",
+      "section_reference": "Section 151",
+      "document_authentication_status": "OFFICIAL_LOCATOR_FOUND; ORIGINAL_RESPONSE_BYTES_NOT_YET_CAPTURED_OR_HASHED",
+      "artifact_sha256": null,
+      "record_evidence": [
+        "Official RJSC legacy form page or eBRS page located during source verification."
+      ],
+      "limitations": [
+        "Capture original response bytes, final URL, content type, retrieval timestamp and SHA-256 before treating this source artifact as captured.",
+        "Form instructions are administrative evidence and do not replace the Act or Gazette legal anchor."
+      ]
+    },
+    {
+      "source_id": "RJSC_SCHEDULE_X",
+      "instrument": "Schedule X — Annual return form",
+      "instrument_type": "RJSC_PRESCRIBED_FORM_OR_OFFICIAL_GUIDANCE",
+      "issuer": "Registrar of Joint Stock Companies and Firms, Bangladesh",
+      "url": "https://roc.gov.bd/sites/default/files/files/roc.portal.gov.bd/forms/6ad39f2f_1cd0_4910_acce_7f477f3def68/RJSC_Schedule%20X.pdf",
+      "section_reference": "Section 36",
+      "document_authentication_status": "OFFICIAL_LOCATOR_FOUND; ORIGINAL_RESPONSE_BYTES_NOT_YET_CAPTURED_OR_HASHED",
+      "artifact_sha256": null,
+      "record_evidence": [
+        "Official RJSC legacy form page or eBRS page located during source verification."
+      ],
+      "limitations": [
+        "Capture original response bytes, final URL, content type, retrieval timestamp and SHA-256 before treating this source artifact as captured.",
+        "Form instructions are administrative evidence and do not replace the Act or Gazette legal anchor."
+      ]
+    },
+    {
+      "source_id": "RJSC_EBRS_FAQ",
+      "instrument": "RJSC eBRS official FAQs",
+      "instrument_type": "RJSC_PRESCRIBED_FORM_OR_OFFICIAL_GUIDANCE",
+      "issuer": "Registrar of Joint Stock Companies and Firms, Bangladesh",
+      "url": "https://ebrs.roc.gov.bd/public/faqs",
+      "section_reference": "Official filing guidance; administrative locator only",
+      "document_authentication_status": "OFFICIAL_LOCATOR_FOUND; ORIGINAL_RESPONSE_BYTES_NOT_YET_CAPTURED_OR_HASHED",
+      "artifact_sha256": null,
+      "record_evidence": [
+        "Official RJSC legacy form page or eBRS page located during source verification."
+      ],
+      "limitations": [
+        "Capture original response bytes, final URL, content type, retrieval timestamp and SHA-256 before treating this source artifact as captured.",
+        "Form instructions are administrative evidence and do not replace the Act or Gazette legal anchor."
+      ]
+    },
+    {
+      "source_id": "RJSC_EBRS_DOWNLOADS",
+      "instrument": "RJSC eBRS official forms and downloads catalogue",
+      "instrument_type": "RJSC_PRESCRIBED_FORM_OR_OFFICIAL_GUIDANCE",
+      "issuer": "Registrar of Joint Stock Companies and Firms, Bangladesh",
+      "url": "https://ebrs.roc.gov.bd/public/downloads",
+      "section_reference": "Current forms catalogue",
+      "document_authentication_status": "OFFICIAL_LOCATOR_FOUND; ORIGINAL_RESPONSE_BYTES_NOT_YET_CAPTURED_OR_HASHED",
+      "artifact_sha256": null,
+      "record_evidence": [
+        "Official RJSC legacy form page or eBRS page located during source verification."
+      ],
+      "limitations": [
+        "Capture original response bytes, final URL, content type, retrieval timestamp and SHA-256 before treating this source artifact as captured.",
+        "Form instructions are administrative evidence and do not replace the Act or Gazette legal anchor."
+      ]
+    },
+    {
+      "source_id": "RJSC_OLDER_FEE_BRIEF",
+      "instrument": "RJSC older business-process fee guidance",
+      "instrument_type": "RJSC_PRESCRIBED_FORM_OR_OFFICIAL_GUIDANCE",
+      "issuer": "Registrar of Joint Stock Companies and Firms, Bangladesh",
+      "url": "https://app1.roc.gov.bd/psp/RJSC_Fees",
+      "section_reference": "Administrative fee guidance; conflicts with current eBRS FAQ",
+      "document_authentication_status": "OFFICIAL_LOCATOR_FOUND; ORIGINAL_RESPONSE_BYTES_NOT_YET_CAPTURED_OR_HASHED",
+      "artifact_sha256": null,
+      "record_evidence": [
+        "Official RJSC legacy form page or eBRS page located during source verification."
+      ],
+      "limitations": [
+        "Capture original response bytes, final URL, content type, retrieval timestamp and SHA-256 before treating this source artifact as captured.",
+        "Form instructions are administrative evidence and do not replace the Act or Gazette legal anchor."
+      ]
+    },
+    {
+      "source_id": "RJSC_EBRS_PUBLIC_FEES",
+      "instrument": "RJSC eBRS current public fee schedule",
+      "instrument_type": "OFFICIAL_RJSC_ADMINISTRATIVE_FEE_GUIDANCE",
+      "issuer": "Registrar of Joint Stock Companies and Firms, Bangladesh",
+      "url": "https://ebrs.roc.gov.bd/public/fees",
+      "document_authentication_status": "OFFICIAL_LOCATOR_FOUND; ORIGINAL_RESPONSE_BYTES_NOT_YET_CAPTURED_OR_HASHED",
+      "artifact_sha256": null,
+      "record_evidence": [
+        "Official eBRS fees page was retrieved during the source comparison."
+      ],
+      "limitations": [
+        "Fee category, delay period and current applicability must be reconciled with the current eBRS FAQ and older RJSC business-process brief."
+      ]
+    },
+    {
+      "source_id": "BD_DPP_COMPANIES_AMENDMENT_2020_ACT_7",
+      "instrument": "Companies (Amendment) Act, 2020 — Act No. 7 of 2020",
+      "instrument_type": "ORIGINAL_EXTRAORDINARY_GAZETTE_AMENDMENT_ACT",
+      "issuer": "Department of Printing and Publications, Bangladesh Government Press",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/35376_90868.pdf",
+      "publication_date": "2020-02-25",
+      "document_authentication_status": "PRIOR_BINARY_MANIFEST_HASH_RECORDED; CURRENT_CAPTURE_REVALIDATION_PENDING",
+      "artifact_sha256": "e77a7a1d045cdb7d8d234aa0be7acf70055181b8e666c709d808462c8f60dfb5"
+    },
+    {
+      "source_id": "BD_DPP_COMPANIES_SECOND_AMENDMENT_2020_ACT_24",
+      "instrument": "Companies (Second Amendment) Act, 2020 — Act No. 24 of 2020",
+      "instrument_type": "ORIGINAL_EXTRAORDINARY_GAZETTE_AMENDMENT_ACT",
+      "issuer": "Department of Printing and Publications, Bangladesh Government Press",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+      "publication_date": "2020-11-26",
+      "document_authentication_status": "PRIOR_BINARY_MANIFEST_HASH_RECORDED; CURRENT_CAPTURE_REVALIDATION_PENDING",
+      "artifact_sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13"
+    },
+    {
+      "source_id": "BD_DPP_FINANCIAL_REPORTING_ACT_2015_ACT_16",
+      "instrument": "Financial Reporting Act, 2015 — Act No. 16 of 2015",
+      "instrument_type": "ORIGINAL_EXTRAORDINARY_GAZETTE_FRAMEWORK_ACT",
+      "issuer": "Department of Printing and Publications, Bangladesh Government Press",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/14042_23447.pdf",
+      "publication_date": "2015-09-09",
+      "document_authentication_status": "PRIOR_BINARY_MANIFEST_HASH_RECORDED; CURRENT_CAPTURE_REVALIDATION_PENDING",
+      "artifact_sha256": "4521930145d4d1af972f12bce4e16d7b9c92393ef1993578f3270c3940e66242"
     }
   ],
   "interval_method": {

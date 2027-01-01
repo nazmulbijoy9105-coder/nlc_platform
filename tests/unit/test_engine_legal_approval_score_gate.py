@@ -122,6 +122,7 @@ def test_every_in_scope_product_rule_requires_current_persisted_approval(monkeyp
     import app.rule_engine.engine as engine_module
     import canonical_architecture.legal_proposition as proposition_module
 
+    monkeypatch.setattr(engine_module, "acceptance_matrix_ready_for_scoring", lambda: True)
     required = engine_module.PRODUCT_SCORING_RULE_IDS.intersection(
         engine_module.RJSC_IN_SCOPE_RULE_IDS
     )
@@ -154,6 +155,7 @@ def test_one_missing_or_expired_persisted_approval_blocks_all_scoring(monkeypatc
     import app.rule_engine.engine as engine_module
     import canonical_architecture.legal_proposition as proposition_module
 
+    monkeypatch.setattr(engine_module, "acceptance_matrix_ready_for_scoring", lambda: True)
     required = sorted(
         engine_module.PRODUCT_SCORING_RULE_IDS.intersection(
             engine_module.RJSC_IN_SCOPE_RULE_IDS
@@ -243,3 +245,30 @@ def test_non_private_company_types_are_excluded_from_rjsc_assessment(company_typ
     assert output.score_breakdown.raw_total is None
     assert output.score_breakdown.risk_band == Severity.NOT_EVALUATED
     assert output.score_breakdown.override_reason == "COMPANY_TYPE_OUT_OF_SCOPE"
+
+
+
+def test_15_point_acceptance_matrix_is_a_mandatory_persisted_scoring_precondition(monkeypatch):
+    import app.rule_engine.engine as engine_module
+
+    monkeypatch.setattr(engine_module, "acceptance_matrix_ready_for_scoring", lambda: False)
+    company = CompanyProfile(
+        company_id="acceptance-matrix-block",
+        company_name="Synthetic acceptance-matrix block test",
+        legal_proposition_registry={"placeholder": object()},
+        qualified_legal_reviewer_ids=frozenset({"synthetic-reviewer"}),
+    )
+    assert engine_module.persisted_scoring_approval_snapshot_complete(company) is False
+
+
+def test_global_release_switch_cannot_bypass_incomplete_15_point_matrix(monkeypatch):
+    import app.rule_engine.engine as engine_module
+
+    required = engine_module.PRODUCT_SCORING_RULE_IDS.intersection(
+        engine_module.RJSC_IN_SCOPE_RULE_IDS
+    )
+    monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset(required))
+    monkeypatch.setattr(engine_module, "acceptance_matrix_ready_for_scoring", lambda: False)
+    monkeypatch.setattr(engine_module, "assert_rjsc_scope_parity", lambda registry: None)
+    assert engine_module.legal_score_is_released() is False

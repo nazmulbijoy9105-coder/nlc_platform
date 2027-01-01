@@ -53,6 +53,10 @@ jobs:
             --scope-source-completeness-check
       - name: Test consolidated authority register controls
         run: python -m pytest tests/unit/test_85_rule_authority_register.py -q --tb=short
+      - name: Validate 85-rule 15-point acceptance evidence matrix
+        run: python scripts/validate_85_rule_acceptance_matrix.py --report artifacts/85-rule-15-point-acceptance-check.json
+      - name: Test 85-rule 15-point acceptance and fail-closed controls
+        run: python -m pytest tests/unit/test_85_rule_acceptance_matrix.py -q --tb=short
       - name: Assert 85-rule catalogue cardinality
         run: |
           python - <<'PY'
@@ -135,6 +139,8 @@ jobs:
         run: python -m pytest tests/unit/test_not_evaluated_score_visibility.py -q --tb=short
       - name: Score release evidence gates
         run: python -m pytest tests/unit/test_score_release_evidence_gates.py -q --tb=short
+      - name: 15-point acceptance matrix runtime gate
+        run: python -m pytest tests/unit/test_engine_legal_approval_score_gate.py -q --tb=short
 
   legal-engine-p0:
     name: legal-engine-p0

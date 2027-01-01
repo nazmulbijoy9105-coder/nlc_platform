@@ -112,3 +112,17 @@ class SourceAcquisitionTests(unittest.TestCase):
                 capture.write_atomically(path, self.data)
         self.assertEqual(path.read_bytes(), b"previous evidence")
         self.assertEqual(list(self.root.iterdir()), [path])
+
+
+    def test_official_rjsc_form_and_ebrs_hosts_are_allowlisted(self):
+        urls = (
+            "https://roc.gov.bd/forms/form-ix.pdf",
+            "https://app.roc.gov.bd/Guidlines/Download/Form%20VI.htm",
+            "https://app1.roc.gov.bd/Guidlines/Download/rf_form_xviii.html",
+            "https://ebrs.roc.gov.bd/public/faqs",
+            "https://rjsc.gov.bd/forms",
+            "https://docs.rjsc.gov.bd/",
+        )
+        for url in urls:
+            with self.subTest(url=url):
+                self.assertTrue(capture.allowed_issuer_url(url))
