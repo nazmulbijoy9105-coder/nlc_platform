@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from datetime import date
+import hashlib
+import json
 from decimal import Decimal
 from typing import Any, Literal
 
@@ -68,7 +70,8 @@ class LegalSourceMetadata:
     source_revisions: tuple[LegalSourceRevision, ...]
     source_capture_status: str
     source_capture_sha256: str | None
-    operative_interval_status: str
+    source_revision_sha256: str
+    operative_interval_status:
     operative_interval_from: date | None
     operative_interval_to_exclusive: date | None
     operative_interval_reason: str
@@ -596,6 +599,16 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
     )
     source_approval = LEGAL_SOURCE_VERIFICATION_APPROVALS.get(rule_id, {})
     source_approval_status = str(source_approval.get("status") or "PENDING").upper()
+    # Approval binds not only the primary bytes and provision list, but the
+    # exact candidate amendment-chain snapshot. Any catalogue edit invalidates
+    # the approval until a reviewer rechecks and re-approves that chain.
+    revision_payload = json.dumps(
+        list(source_revisions_for_rule(rule_id)),
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    ).encode("utf-8")
+    source_revision_sha256 = hashlib.sha256(revision_payload).hexdigest()
     source_verified_by = str(source_approval.get("verified_by") or "").strip() or None
     source_verified_at = _parse_date(source_approval.get("verified_at"))
     source_verification_rationale = str(source_approval.get("rationale") or "").strip() or None
@@ -613,12 +626,21 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
             or approved_uri != str(source_uri)
             or not capture_hash_is_valid
             or approved_hash != str(source_capture_sha256).lower()
+            or source_approval.get("source_revision_sha256") != source_revision_sha256
             or not source_verified_by
             or source_verified_at is None
             or not source_verification_rationale
         ):
             raise RuntimeError(f"Invalid primary-source verification record for {rule_id}")
         raw_approved_provisions = source_approval.get("candidate_provisions")
+        raw_approved_source_ids = source_approval.get("source_record_ids")
+        if (
+            not isinstance(raw_approved_source_ids, list)
+            or not raw_approved_source_ids
+            or len(raw_approved_source_ids) != len(set(raw_approved_source_ids))
+            or tuple(raw_approved_source_ids) != source_ids
+        ):
+            raise RuntimeError(f"Verified source approval must bind the exact ordered source-record chain for {rule_id}")
         if (
             not isinstance(raw_approved_provisions, list)
             or not raw_approved_provisions
@@ -680,6 +702,7 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
         source_revisions=tuple(revisions),
         source_capture_status=capture_status,
         source_capture_sha256=(str(source_capture_sha256) if source_capture_sha256 else None),
+        source_revision_sha256=source_revision_sha256,
         operative_interval_status=operative_interval_status,
         operative_interval_from=operative_interval_from,
         operative_interval_to_exclusive=operative_interval_to,
