@@ -44,6 +44,10 @@ def rule_mapping_completion(rule_id: str) -> dict[str, Any]:
         blockers.append("PRIMARY_SOURCE_RECORD_ID_MISSING")
     if not source.source_revisions:
         blockers.append("AMENDMENT_HISTORY_NOT_RECORDED")
+    if len(source.source_revision_sha256) != 64 or any(
+        ch not in "0123456789abcdef" for ch in source.source_revision_sha256
+    ):
+        blockers.append("AMENDMENT_CHAIN_FINGERPRINT_INVALID")
     invalid_revisions = [
         revision.instrument_title
         for revision in source.source_revisions
@@ -142,6 +146,7 @@ def rule_mapping_completion(rule_id: str) -> dict[str, Any]:
         "official_source_uri": source.official_source_uri,
         "source_record_ids": list(source.source_record_ids),
         "source_revision_count": len(source.source_revisions),
+        "source_revision_sha256": source.source_revision_sha256,
         "source_status": source.source_status,
         "source_text_sha256_present": bool(source.source_text_sha256),
         "source_capture_sha256_present": bool(source.source_capture_sha256),
