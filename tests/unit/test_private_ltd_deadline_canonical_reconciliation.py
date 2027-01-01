@@ -3,6 +3,7 @@
 Identity matching is not legal approval. These tests intentionally prevent a
 nearby but different rule from being used as a convenient alias.
 """
+import hashlib
 import json
 from pathlib import Path
 
@@ -140,8 +141,12 @@ def test_2020_gazette_repository_bytes_hash_recomputed_and_matches():
         x for x in matrix["sources"]
         if x["source_id"] == "SRC-COMPANIES-SECOND-AMENDMENT-2020"
     )
-    assert gazette["repository_artifact_bytes"] == 205042
-    assert gazette["recomputed_sha256"] == gazette["recorded_sha256"]
+    artifact_path = ROOT / gazette["repository_artifact_path"]
+    artifact_bytes = artifact_path.read_bytes()
+    actual_sha256 = hashlib.sha256(artifact_bytes).hexdigest()
+    assert len(artifact_bytes) == gazette["repository_artifact_bytes"] == 205042
+    assert actual_sha256 == gazette["recorded_sha256"]
+    assert actual_sha256 == gazette["recomputed_sha256"]
     assert gazette["hash_matches_existing_register"] is True
     assert "INDEPENDENT_LEGAL_AUTHENTICATION_PENDING" in gazette["source_authentication_status"]
 
