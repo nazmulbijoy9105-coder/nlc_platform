@@ -2099,6 +2099,7 @@ class NLCRuleEngine:
                     evaluation_timestamp=self.today,
                     filing_absence_verified=absence_verified,
                     event_type=event_type,
+                    trigger_fact_key="incorporation_date",
                 )
                 if status == DeadlineStatus.VIOLATION:
                     due = deadline_due_date_for_rule("AUD-001", deadline_event_date, event_type=event_type, trigger_fact_key="incorporation_date")
@@ -3250,9 +3251,42 @@ class NLCRuleEngine:
                 and c.annual_list_anchor_verified is True
                 and bool(c.annual_list_anchor_evidence_ref)
             )
-            event_type = CalendarEventType.ANNUAL_RETURN
-            deadline = deadline_due_date_for_rule("AR-001", anchor_date, event_type=event_type, trigger_fact_key="agm_date")
-            deadline_definition = get_deadline_definition("AR-001", anchor_date, event_type=event_type, trigger_fact_key="agm_date")
+            first_list_status_verified = bool(
+                c.first_annual_list_status_verified is True
+                and c.first_annual_list_status_verified_at is not None
+                and bool(c.first_annual_list_status_verified_by)
+                and bool(c.first_annual_list_status_evidence_ref)
+            )
+            annual_return_status_verified = bool(
+                c.annual_list_filing_status_verified is True
+                and c.annual_list_filing_status_verified_at is not None
+                and bool(c.annual_list_filing_status_verified_by)
+                and bool(c.annual_list_filing_status_evidence_ref)
+            )
+            use_first_list_status = first_list_status_verified
+            filing_status_verified = (
+                first_list_status_verified or annual_return_status_verified
+            )
+            filing_status_value = (
+                c.first_annual_list_filed if use_first_list_status
+                else c.annual_list_filed
+            )
+            filing_date_value = (
+                c.first_annual_list_filed_date if use_first_list_status
+                else c.annual_list_filed_date
+            )
+            event_type = (
+                CalendarEventType.FIRST_ANNUAL_LIST
+                if use_first_list_status else CalendarEventType.ANNUAL_RETURN
+            )
+            deadline = deadline_due_date_for_rule(
+                "AR-001", anchor_date, event_type=event_type,
+                trigger_fact_key="agm_date",
+            )
+            deadline_definition = get_deadline_definition(
+                "AR-001", anchor_date, event_type=event_type,
+                trigger_fact_key="agm_date",
+            )
             period_value = (
                 deadline_definition.deadline_value
                 if deadline_definition and deadline_definition.deadline_value is not None
@@ -3288,7 +3322,7 @@ class NLCRuleEngine:
                     eval_state="UNKNOWN",
                     detail={"annual_list_anchor_date": str(anchor_date), "deadline": str(deadline)},
                 ))
-            elif c.annual_list_filed is False and self.today > deadline:
+            elif filing_status_value is False and self.today > deadline:
                 delay = (self.today - deadline).days
                 severity = Severity.RED if delay > 90 else Severity.YELLOW
                 self._add_flag(ComplianceFlag(
@@ -3456,6 +3490,7 @@ class NLCRuleEngine:
                         and bool(change.form_filed_evidence_ref)
                     ),
                     event_type=CalendarEventType.FORM_XII,
+                    trigger_fact_key="director_appointment_or_change_date",
                 )
                 if rule_id is not None and event_type_resolved
                 else DeadlineStatus.INSUFFICIENT_DATA
