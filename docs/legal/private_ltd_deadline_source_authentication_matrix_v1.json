@@ -64,13 +64,14 @@
           "effect": "amends Companies Act 1994 section 85(1)(a), replacing fourteen days with twenty-one days"
         }
       ],
-      "recorded_sha256": null,
-      "hash_status": "NOT_CAPTURED_IN_CURRENT_RUNTIME",
-      "original_bytes_available_in_staging": "NO",
+      "recorded_sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
+      "hash_status": "PREVIOUSLY_RECORDED_IN_EXISTING_CAPTURE_METADATA_NOT_RECOMPUTED_FROM_CURRENT_BYTES",
+      "original_bytes_available_in_staging": "NO; staging legal_source_artifacts has no captured_bytes; repository artifact is referenced by the existing source-capture register",
       "official_publisher_confirmed": true,
-      "source_authentication_status": "ISSUER_AND_GAZETTE_LOCATOR_CONFIRMED; ORIGINAL_BYTES_NOT_CAPTURED_OR_HASHED",
+      "source_authentication_status": "OFFICIAL_ISSUER_AND_GAZETTE_LOCATOR_CONFIRMED; EXISTING_HASH_RECORDED_NOT_RECOMPUTED; INDEPENDENT_AUTHENTICATION_PENDING",
       "legal_proposition_status": "SECTION_85_AMENDMENT_LOCATED; RULE_SPECIFIC_LEGAL_APPROVAL_PENDING",
-      "notes": "The Act was published in the official Gazette on 26 November 2020 and states immediate commencement. The 21-day change is not merely a PLC suffix change. Do not mark the 21-day notice rule as ORIGINAL."
+      "notes": "The Act was published in the official Gazette on 26 November 2020 and states immediate commencement. The 21-day change is not merely a PLC suffix change. Do not mark the 21-day notice rule as ORIGINAL.",
+      "repository_artifact_path": "capture/companies_act_1994/amendments/Act-24-2020-Gazette.pdf"
     },
     {
       "source_id": "SRC-RJSC-EBRS-FAQ",
