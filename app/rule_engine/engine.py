@@ -3275,6 +3275,18 @@ class NLCRuleEngine:
                 c.first_annual_list_filed_date if use_first_list_status
                 else c.annual_list_filed_date
             )
+            filing_evidence_ref = (
+                c.first_annual_list_status_evidence_ref if use_first_list_status
+                else c.annual_list_filing_status_evidence_ref
+            )
+            filing_verified_at = (
+                c.first_annual_list_status_verified_at if use_first_list_status
+                else c.annual_list_filing_status_verified_at
+            )
+            filing_verified_by = (
+                c.first_annual_list_status_verified_by if use_first_list_status
+                else c.annual_list_filing_status_verified_by
+            )
             event_type = (
                 CalendarEventType.FIRST_ANNUAL_LIST
                 if use_first_list_status else CalendarEventType.ANNUAL_RETURN
@@ -3348,9 +3360,9 @@ class NLCRuleEngine:
                             ) else None
                         ),
                         "section36_first_list_candidate_only": True,
-                        "evidence_ref": c.annual_list_filing_status_evidence_ref,
-                        "verified_at": str(c.annual_list_filing_status_verified_at),
-                        "verified_by": c.annual_list_filing_status_verified_by,
+                        "evidence_ref": filing_evidence_ref,
+                        "verified_at": str(filing_verified_at),
+                        "verified_by": filing_verified_by,
                     },
                 ))
             elif (
