@@ -53,8 +53,18 @@ def test_every_candidate_has_a_fail_closed_event_fact_connection():
         connection = row["event_fact_connection"]
         assert connection["trigger_fact_key"]
         assert connection["trigger_fact_required_status"] == "INDEPENDENTLY_VERIFIED"
+        assert connection["runtime_event_types"]
         assert connection["fallback_if_unverified"] == "UNKNOWN"
         assert connection["computation_allowed"] is False
+
+    schedule_x = next(
+        x for x in candidates["records"]
+        if x["candidate_id"] == "SCHEDULE-X-ANNUAL-RETURN"
+    )
+    assert schedule_x["event_fact_connection"]["runtime_event_types"] == [
+        "FIRST_ANNUAL_LIST",
+        "ANNUAL_RETURN",
+    ]
 
 
 def test_source_capture_matrix_does_not_mistake_metadata_for_captured_bytes():
