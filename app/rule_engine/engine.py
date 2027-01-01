@@ -2043,108 +2043,111 @@ class NLCRuleEngine:
                 "No unique source-linked AUD-001 deadline definition is loaded; no default period or anchor is inferred.",
             )
         else:
-            if deadline_definition.anchor_event == "incorporation_date":
+            form_marker = str(deadline_definition.form or "").strip().upper().replace(" ", "")
+            section_marker = str(deadline_definition.statutory_section or "").upper().replace(" ", "")
+            is_form_23b = "23B" in form_marker or "210(2)" in section_marker
+            if is_form_23b:
+                # Reject the legal proposition itself, even if a malformed
+                # registry row attempts to disguise it with an incorporation anchor.
+                add_aud001_unknown(
+                    "AUDITOR_DEADLINE_PROPOSITION_MISMATCH",
+                    "Form 23B / section 210(2) is a separate auditor-to-Registrar notice and is not the first-auditor appointment duty under section 210(6).",
+                )
+            elif deadline_definition.anchor_event != "incorporation_date":
+                is_receipt_anchor = deadline_definition.anchor_event == "appointment_info_received_date"
+                description = (
+                    "The appointment-information receipt anchor belongs to the separate Form 23B proposition and cannot be evaluated under AUD-001."
+                    if is_receipt_anchor
+                    else "AUD-001 requires the verified incorporation date; the configured anchor is unsupported."
+                )
+                add_aud001_unknown("AUDITOR_DEADLINE_ANCHOR_MISMATCH", description)
+            else:
                 deadline_event_date = (
                     reg_date if "incorporation_date" in verified else None
                 )
-            else:
-                # AUD-001 is the first-auditor appointment deadline (s.210(6)),
-                # anchored to incorporation/registration. Form 23B under s.210(2)
-                # is a distinct auditor-to-Registrar notice triggered by the
-                # auditor's receipt of the company's appointment intimation.
-                # It has no exact identity in the current 85-rule catalogue and
-                # must never be evaluated or scored as AUD-001.
-                deadline_event_date = None
-                add_aud001_unknown(
-                    "AUDITOR_DEADLINE_ANCHOR_MISMATCH",
-                    "AUD-001 requires the verified incorporation date. An appointment-information receipt anchor belongs to the separate Form 23B proposition and cannot be evaluated under AUD-001.",
+                appointment_evidence_verified = (
+                    c.first_auditor_appointment_verified is True
+                    and bool(c.first_auditor_appointment_evidence_ref)
+                    and c.first_auditor_appointment_verified_at is not None
+                    and bool(c.first_auditor_appointment_verified_by)
+                    and "first_auditor_appointed" in verified
                 )
-
-            appointment_evidence_verified = (
-                c.first_auditor_appointment_verified is True
-                and bool(c.first_auditor_appointment_evidence_ref)
-                and c.first_auditor_appointment_verified_at is not None
-                and bool(c.first_auditor_appointment_verified_by)
-                and "first_auditor_appointed" in verified
-            )
-            appointment_date_verified = (
-                c.first_auditor_appointment_date is not None
-                and "first_auditor_appointment_date" in verified
-            )
-            if appointment_date_verified and c.first_auditor_appointed is False:
-                add_aud001_unknown(
-                    "FIRST_AUDITOR_EVIDENCE_CONTRADICTORY",
-                    "A verified appointment date conflicts with the recorded non-appointment status; reconcile the evidence before deadline evaluation.",
+                appointment_date_verified = (
+                    c.first_auditor_appointment_date is not None
+                    and "first_auditor_appointment_date" in verified
                 )
-                appointment_date_verified = False
-            absence_verified = (
-                appointment_evidence_verified
-                and c.first_auditor_appointed is False
-                and not appointment_date_verified
-            )
-            status = evaluate_deadline(
-                "AUD-001",
-                deadline_event_date,
-                c.first_auditor_appointment_date if appointment_date_verified else None,
-                evaluation_timestamp=self.today,
-                filing_absence_verified=absence_verified,
-                event_type=event_type,
-            )
-            if status == DeadlineStatus.VIOLATION:
-                due = deadline_due_date_for_rule("AUD-001", deadline_event_date, event_type=event_type)
-                delay = (self.today - due).days if not appointment_date_verified and due else (
-                    (c.first_auditor_appointment_date - due).days
-                    if due and c.first_auditor_appointment_date else 0
+                if appointment_date_verified and c.first_auditor_appointed is False:
+                    add_aud001_unknown(
+                        "FIRST_AUDITOR_EVIDENCE_CONTRADICTORY",
+                        "A verified appointment date conflicts with the recorded non-appointment status; reconcile the evidence before deadline evaluation.",
+                    )
+                    appointment_date_verified = False
+                absence_verified = (
+                    appointment_evidence_verified
+                    and c.first_auditor_appointed is False
+                    and not appointment_date_verified
                 )
-                self._add_flag(ComplianceFlag(
-                    rule_id="AUD-001",
-                    flag_code=(
-                        "FIRST_AUDITOR_NOT_APPOINTED"
-                        if absence_verified else "FIRST_AUDITOR_APPOINTED_LATE"
-                    ),
-                    severity=Severity.YELLOW,
-                    score_impact=10,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        "The verified first-auditor appointment event is later than "
-                        "the source-linked deadline. Confirm the governing instrument "
-                        "and any applicable extension before taking action."
-                    ),
-                    statutory_basis=deadline_definition.statutory_section,
-                    state=RuleState.NON_COMPLIANT,
-                    eval_state="VIOLATION",
-                    detail={
-                        "form": deadline_definition.form,
-                        "anchor_event": deadline_definition.anchor_event,
-                        "event_date": str(deadline_event_date),
-                        "deadline_date": str(due) if due else None,
-                        "deadline_unit": deadline_definition.deadline_unit,
-                        "deadline_value": (
-                            deadline_definition.deadline_value
-                            if deadline_definition.deadline_value is not None
-                            else deadline_definition.deadline_days
+                status = evaluate_deadline(
+                    "AUD-001",
+                    deadline_event_date,
+                    c.first_auditor_appointment_date if appointment_date_verified else None,
+                    evaluation_timestamp=self.today,
+                    filing_absence_verified=absence_verified,
+                    event_type=event_type,
+                )
+                if status == DeadlineStatus.VIOLATION:
+                    due = deadline_due_date_for_rule("AUD-001", deadline_event_date, event_type=event_type)
+                    delay = self.today - due if not appointment_date_verified and due else (
+                        c.first_auditor_appointment_date - due
+                        if due and c.first_auditor_appointment_date else timedelta(0)
+                    )
+                    self._add_flag(ComplianceFlag(
+                        rule_id="AUD-001",
+                        flag_code=(
+                            "FIRST_AUDITOR_NOT_APPOINTED"
+                            if absence_verified else "FIRST_AUDITOR_APPOINTED_LATE"
                         ),
-                        "delay_days": delay,
-                        "source_url": deadline_definition.source_url,
-                        "source_sha256": deadline_definition.source_sha256,
-                        "appointment_evidence_ref": c.first_auditor_appointment_evidence_ref,
-                        "anchor_fact_evidence_ref": (
-                            (getattr(c, "verified_fact_context", {}) or {})
-                            .get("auditor_appointment_info_received_date", {})
-                            .get("source_reference")
-                            or (getattr(c, "verified_fact_context", {}) or {})
-                            .get("auditor_appointment_info_received_date", {})
-                            .get("document_id")
+                        severity=Severity.YELLOW,
+                        score_impact=10,
+                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                        description=(
+                            "The verified first-auditor appointment event is later than "
+                            "the source-linked deadline. Confirm the governing instrument "
+                            "and any applicable extension before taking action."
                         ),
-                    },
-                ))
-            elif status == DeadlineStatus.COMPLIANT:
-                pass
-            else:
-                add_aud001_unknown(
-                    "AUDITOR_DEADLINE_INSUFFICIENT_DATA",
-                    "AUD-001 requires a verified anchor date, appointment date or verified non-appointment evidence, and one enabled source-linked definition.",
-                )
+                        statutory_basis=deadline_definition.statutory_section,
+                        state=RuleState.NON_COMPLIANT,
+                        eval_state="VIOLATION",
+                        detail={
+                            "form": deadline_definition.form,
+                            "anchor_event": deadline_definition.anchor_event,
+                            "event_date": str(deadline_event_date),
+                            "deadline_date": str(due) if due else None,
+                            "deadline_unit": deadline_definition.deadline_unit,
+                            "deadline_value": (
+                                deadline_definition.deadline_value
+                                if deadline_definition.deadline_value is not None
+                                else deadline_definition.deadline_days
+                            ),
+                            "delay_days": delay.days if hasattr(delay, "days") else 0,
+                            "source_url": deadline_definition.source_url,
+                            "source_sha256": deadline_definition.source_sha256,
+                            "appointment_evidence_ref": c.first_auditor_appointment_evidence_ref,
+                            "anchor_fact_evidence_ref": (
+                                (getattr(c, "verified_fact_context", {}) or {})
+                                .get("incorporation_date", {})
+                                .get("source_reference")
+                                or (getattr(c, "verified_fact_context", {}) or {})
+                                .get("incorporation_date", {})
+                                .get("document_id")
+                            ),
+                        },
+                    ))
+                elif status != DeadlineStatus.COMPLIANT:
+                    add_aud001_unknown(
+                        "AUDITOR_DEADLINE_INSUFFICIENT_DATA",
+                        "AUD-001 requires a verified incorporation date, appointment date or verified non-appointment evidence, and one enabled source-linked definition.",
+                    )
 
         if c.agm_scheduled_date and c.audit_complete is False:
             audit_status_verified = (
