@@ -2101,7 +2101,7 @@ class NLCRuleEngine:
                     event_type=event_type,
                 )
                 if status == DeadlineStatus.VIOLATION:
-                    due = deadline_due_date_for_rule("AUD-001", deadline_event_date, event_type=event_type)
+                    due = deadline_due_date_for_rule("AUD-001", deadline_event_date, event_type=event_type, trigger_fact_key="incorporation_date")
                     delay = self.today - due if not appointment_date_verified and due else (
                         c.first_auditor_appointment_date - due
                         if due and c.first_auditor_appointment_date else timedelta(0)
@@ -2328,7 +2328,8 @@ class NLCRuleEngine:
             return None
 
         interval_deadline = deadline_due_date_for_rule(
-            "AGM-002", preceding_agm_date, event_type=CalendarEventType.SUBSEQUENT_AGM
+            "AGM-002", preceding_agm_date, event_type=CalendarEventType.SUBSEQUENT_AGM,
+            trigger_fact_key="last_agm_date",
         )
         if interval_deadline is None:
             return None
@@ -2337,6 +2338,7 @@ class NLCRuleEngine:
                 "AGM-001",
                 c.incorporation_date,
                 event_type=CalendarEventType.FIRST_AGM,
+                trigger_fact_key="incorporation_date",
             )
             if c.incorporation_date is not None
             and "incorporation_date" in verified_keys
@@ -2597,7 +2599,8 @@ class NLCRuleEngine:
                         else None
                     )
                     deadline = deadline_due_date_for_rule(
-                        "AGM-001", deadline_event_date, event_type=CalendarEventType.FIRST_AGM
+                        "AGM-001", deadline_event_date, event_type=CalendarEventType.FIRST_AGM,
+                        trigger_fact_key="incorporation_date",
                     )
                     if deadline is None:
                         self._add_flag(ComplianceFlag(
@@ -2808,7 +2811,7 @@ class NLCRuleEngine:
         if c.agm_scheduled_date and c.notice_sent_date:
             notice_days = (c.agm_scheduled_date - c.notice_sent_date).days
             notice_definition = get_deadline_definition("AGM-003")
-            notice_deadline = deadline_due_date_for_rule("AGM-003", c.agm_scheduled_date)
+            notice_deadline = deadline_due_date_for_rule("AGM-003", c.agm_scheduled_date, trigger_fact_key="agm_scheduled_date")
             notice_facts_verified = (
                 {"agm_scheduled_date", "notice_sent_date"}.issubset(verified_keys)
                 and self._facts_share_evidence_context(
@@ -2903,7 +2906,7 @@ class NLCRuleEngine:
 
         if c.agm_scheduled_date and c.notice_sent_date is None:
             notice_definition = get_deadline_definition("AGM-004")
-            warn = deadline_due_date_for_rule("AGM-004", c.agm_scheduled_date)
+            warn = deadline_due_date_for_rule("AGM-004", c.agm_scheduled_date, trigger_fact_key="agm_scheduled_date")
             notice_absence_verified = (
                 "notice_sent_date" in verified_keys
                 and self._fact_has_evidence_context(c, "notice_sent_date")
@@ -3247,7 +3250,7 @@ class NLCRuleEngine:
                 and bool(c.annual_list_anchor_evidence_ref)
             )
             event_type = CalendarEventType.ANNUAL_RETURN
-            deadline = deadline_due_date_for_rule("AR-001", anchor_date, event_type=event_type)
+            deadline = deadline_due_date_for_rule("AR-001", anchor_date, event_type=event_type, trigger_fact_key="agm_date")
             deadline_definition = get_deadline_definition("AR-001", anchor_date, event_type=event_type)
             period_value = (
                 deadline_definition.deadline_value
@@ -3576,7 +3579,8 @@ class NLCRuleEngine:
                     rule_id = "DIR-001"
                     flag_code = "FORM_XII_CHANGE_REQUIRES_REVIEW"
                 director_deadline = deadline_due_date_for_rule(
-                    rule_id, change.event_date, event_type=CalendarEventType.FORM_XII
+                    rule_id, change.event_date, event_type=CalendarEventType.FORM_XII,
+                    trigger_fact_key="director_appointment_or_change_date",
                 )
                 filing_or_assessment_date = getattr(change, "form_filed_date", None) or self.today
                 days_overdue = (
@@ -3584,7 +3588,8 @@ class NLCRuleEngine:
                     if director_deadline is not None else 0
                 )
                 director_definition = get_deadline_definition(
-                    rule_id, change.event_date, event_type=CalendarEventType.FORM_XII
+                    rule_id, change.event_date, event_type=CalendarEventType.FORM_XII,
+                    trigger_fact_key="director_appointment_or_change_date",
                 )
                 period_value = (
                     director_definition.deadline_value
@@ -3652,7 +3657,7 @@ class NLCRuleEngine:
                 and event.filing_status_verified
                 and event.filing_status is False
             ):
-                due_date = deadline_due_date_for_rule("SH-001", event.event_date)
+                due_date = deadline_due_date_for_rule("SH-001", event.event_date, trigger_fact_key="allotment_date")
                 if due_date is not None and self.today > due_date:
                     overdue_allotments.append((event, (self.today - due_date).days))
 
@@ -3673,13 +3678,13 @@ class NLCRuleEngine:
                 and event.filing_status_verified
                 and event.filing_status is False
             ):
-                due_date = deadline_due_date_for_rule("SH-003", event.event_date)
+                due_date = deadline_due_date_for_rule("SH-003", event.event_date, trigger_fact_key="capital_increase_date")
                 if due_date is not None and self.today > due_date:
                     overdue_capital_increases.append((event, (self.today - due_date).days))
 
         if overdue_allotments:
             event, delay = max(overdue_allotments, key=lambda item: item[1])
-            allotment_deadline = deadline_due_date_for_rule("SH-001", event.event_date)
+            allotment_deadline = deadline_due_date_for_rule("SH-001", event.event_date, trigger_fact_key="allotment_date")
             allotment_definition = get_deadline_definition("SH-001")
             allotment_period = (
                 allotment_definition.deadline_value
@@ -3737,7 +3742,7 @@ class NLCRuleEngine:
 
         if overdue_capital_increases:
             event, delay = max(overdue_capital_increases, key=lambda item: item[1])
-            capital_increase_deadline = deadline_due_date_for_rule("SH-003", event.event_date)
+            capital_increase_deadline = deadline_due_date_for_rule("SH-003", event.event_date, trigger_fact_key="capital_increase_date")
             capital_increase_definition = get_deadline_definition("SH-003")
             capital_increase_period = (
                 capital_increase_definition.deadline_value
@@ -4046,7 +4051,8 @@ class NLCRuleEngine:
             return
         resolution_definition = get_deadline_definition("OFF-001")
         deadline = deadline_due_date_for_rule(
-            "OFF-001", c.registered_office_change_date
+            "OFF-001", c.registered_office_change_date,
+            trigger_fact_key="office_establishment_or_change_date",
         )
         if deadline is None:
             self._add_flag(ComplianceFlag(
@@ -4177,7 +4183,8 @@ class NLCRuleEngine:
                 ))
             elif charge.registrable_under_s159 is True:
                 registration_deadline = deadline_due_date_for_rule(
-                    "CAP-002", charge.creation_date
+                    "CAP-002", charge.creation_date,
+                    trigger_fact_key="charge_creation_date",
                 )
                 registration_status = evaluate_deadline(
                     "CAP-002",
@@ -4303,7 +4310,8 @@ class NLCRuleEngine:
                     and charge.satisfaction_filed_date is not None
                 ):
                     satisfaction_deadline = deadline_due_date_for_rule(
-                        "CHG-001", charge.satisfaction_date
+                        "CHG-001", charge.satisfaction_date,
+                        trigger_fact_key="charge_satisfaction_date",
                     )
                     satisfaction_status = evaluate_deadline(
                         "CHG-001",
@@ -4346,7 +4354,8 @@ class NLCRuleEngine:
                     and charge.satisfaction_date is not None
                 ):
                     satisfaction_deadline = deadline_due_date_for_rule(
-                        "CHG-001", charge.satisfaction_date
+                        "CHG-001", charge.satisfaction_date,
+                        trigger_fact_key="charge_satisfaction_date",
                     )
                     satisfaction_delay = (self.today - charge.satisfaction_date).days
                     days_overdue = (
@@ -4419,7 +4428,8 @@ class NLCRuleEngine:
                 )
             )
             deadline = deadline_due_date_for_rule(
-                "CAP-004", c.special_resolution_date
+                "CAP-004", c.special_resolution_date,
+                trigger_fact_key="resolution_meeting_date",
             )
             resolution_definition = get_deadline_definition("CAP-004")
             if deadline is None:
@@ -6416,7 +6426,8 @@ class NLCRuleEngine:
             if c.incorporation_date is None:
                 return 0
             deadline: date | None = deadline_due_date_for_rule(
-                "AGM-001", c.incorporation_date, event_type=CalendarEventType.FIRST_AGM
+                "AGM-001", c.incorporation_date, event_type=CalendarEventType.FIRST_AGM,
+                trigger_fact_key="incorporation_date",
             )
         else:
             if c.last_agm_date is None:
