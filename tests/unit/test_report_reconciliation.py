@@ -39,6 +39,12 @@ def _enable_authorized_score_for_report_test(monkeypatch, rule_ids):
         "app.services.pdf_report_service.SCORE_DEDUCTION_RULE_IDS",
         frozenset(rule_ids),
     )
+    # These report arithmetic tests use a synthetic in-scope rule set. The
+    # production scope classifier remains fail-closed outside this fixture.
+    monkeypatch.setattr(
+        "app.services.pdf_report_service.is_rjsc_rule_in_scope",
+        lambda rule_id: rule_id in test_rules,
+    )
 
 FLAGS = [
     _flag("REG-002", "BLACK", 12),
@@ -58,9 +64,11 @@ def test_cap_adjustment_row_rendered(monkeypatch):
 
 def test_reconciliation_line_matches_score(monkeypatch):
     _enable_authorized_score_for_report_test(monkeypatch, {"REG-002", "AUD-001", "TL-001"})
-    page = build_compliance_report_html(_company(score=80), FLAGS, WHEN)
-    assert "effective deductions -20 pts" in page
-    assert "indicated score 80/100" in page
+    # REG is capped from 12 to 10; AUD and TL contribute 10 and 5.
+    # The displayed score must therefore reconcile to 100 - (10 + 10 + 5).
+    page = build_compliance_report_html(_company(score=75), FLAGS, WHEN)
+    assert "effective deductions -25 pts" in page
+    assert "indicated score 75/100" in page
 
 
 def test_no_caps_no_adjustment_rows(monkeypatch):
@@ -155,10 +163,10 @@ def test_real_evaluation_snapshot_reconciles_nominal_and_applied_impacts(monkeyp
         ),
     ]
 
-    page = build_compliance_report_html(_company(score=80), snapshot_flags, WHEN)
+    page = build_compliance_report_html(_company(score=75), snapshot_flags, WHEN)
     assert "raw deduction 12 pts capped to 10 pts" in page
-    assert "effective deductions -20 pts" in page
-    assert "indicated score 80/100" in page
+    assert "effective deductions -25 pts" in page
+    assert "indicated score 75/100" in page
 
 
 

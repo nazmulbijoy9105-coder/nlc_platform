@@ -33,7 +33,6 @@ def synthetic_deadline_registry_for_unit_tests():
         ("DIR-002", "FORM_XII", "director_cessation_date", "DAY", 14, "Section 115(2)", True, "AFTER_EVENT", "CALENDAR_DAYS"),
         ("DIR-003", "FORM_XII", "director_appointment_date", "DAY", 14, "Section 115(2)", True, "AFTER_EVENT", "CALENDAR_DAYS"),
         ("DIR-004", "FORM_XII", "director_cessation_date", "DAY", 14, "Section 115(2)", True, "AFTER_EVENT", "CALENDAR_DAYS"),
-        ("DIR-007", "FORM_IX", "director_appointment_date", "DAY", 30, "Section 93(2)", True, "AFTER_EVENT", "CALENDAR_DAYS"),
         ("INC-001", "UNRESOLVED", "UNRESOLVED", "DAY", None, "Section 23", False, "AFTER_EVENT", "CALENDAR_DAYS"),
         ("INC-003", "UNRESOLVED", "UNRESOLVED", "DAY", None, "Sections 90(1)-(2)", False, "AFTER_EVENT", "CALENDAR_DAYS"),
         ("OFF-001", "FORM_VI", "registered_office_change_date", "DAY", 28, "Section 77", True, "AFTER_EVENT", "CALENDAR_DAYS"),

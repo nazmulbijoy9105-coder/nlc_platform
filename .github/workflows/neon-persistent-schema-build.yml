@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - integration/nlc-production-baseline-20261219
+      - fix/rjsc-inc006-source-gate-20261231
     paths:
       - "scripts/rehearse_neon_staging_fresh_install.py"
       - "requirements.txt"
@@ -40,7 +41,9 @@ jobs:
       (github.event_name == 'workflow_dispatch' &&
        github.ref == 'refs/heads/integration/nlc-production-baseline-20261219') ||
       (github.event_name == 'push' &&
-       github.ref == 'refs/heads/integration/nlc-production-baseline-20261219')
+       github.ref == 'refs/heads/integration/nlc-production-baseline-20261219') ||
+      (github.event_name == 'push' &&
+       github.ref == 'refs/heads/fix/rjsc-inc006-source-gate-20261231')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:

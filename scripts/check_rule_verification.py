@@ -320,9 +320,8 @@ def main() -> int:
         and isinstance(node.func.value, ast.Name)
         and node.func.value.id == "required_rule_ids"
         and len(node.args) == 1
-        and isinstance(node.args[0], ast.Call)
-        and isinstance(node.args[0].func, ast.Name)
-        and node.args[0].func.id == "release_rule_ids"
+        and isinstance(node.args[0], ast.Name)
+        and node.args[0].id == "VERIFIED_RULE_IDS"
         for node in returned_nodes
     )
     scoped_assignment = next(

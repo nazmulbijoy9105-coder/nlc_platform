@@ -28,9 +28,6 @@ Usage:
 """
 
 from __future__ import annotations
-import os
-# Existing suites exercise the review-gated policy; the default-off policy has its own tests.
-os.environ.setdefault("LEGAL_REVIEW_REQUIRED", "true")
 
 import asyncio
 import os
@@ -304,6 +301,7 @@ async def test_engine(request):
             "DATABASE_URL": TEST_DATABASE_URL,
             "MIGRATION_DATABASE_URL": TEST_DATABASE_MIGRATION_URL,
             "NLC_RLS_HMAC_SECRET": TEST_RLS_HMAC_SECRET,
+            "NLC_ATOMIC_MIGRATION_CHAIN": "0",
         },
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
@@ -320,6 +318,7 @@ async def test_engine(request):
             "DATABASE_URL": TEST_DATABASE_URL,
             "MIGRATION_DATABASE_URL": TEST_DATABASE_MIGRATION_URL,
             "NLC_RLS_HMAC_SECRET": TEST_RLS_HMAC_SECRET,
+            "NLC_ATOMIC_MIGRATION_CHAIN": "0",
         },
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
@@ -345,6 +344,7 @@ async def test_engine(request):
             "DATABASE_URL": TEST_DATABASE_URL,
             "MIGRATION_DATABASE_URL": TEST_DATABASE_MIGRATION_URL,
             "NLC_RLS_HMAC_SECRET": TEST_RLS_HMAC_SECRET,
+            "NLC_ATOMIC_MIGRATION_CHAIN": "0",
         },
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
@@ -725,9 +725,13 @@ def rule_engine(monkeypatch):
         legal_proposition_module,
         "proposition_authorization_status",
         lambda _rule_id, **_kwargs: {
-            "status": "AUTHORIZED",
-            "authorized": True,
-            "reason": "SYNTHETIC_TEST_FIXTURE",
+            "status": "RECONCILE" if _rule_id == "DIR-007" else "AUTHORIZED",
+            "authorized": _rule_id != "DIR-007",
+            "reason": (
+                "CONFLICTING_SECTION_ANCHORS"
+                if _rule_id == "DIR-007"
+                else "SYNTHETIC_TEST_FIXTURE"
+            ),
         },
     )
     monkeypatch.setattr(

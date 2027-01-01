@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - integration/nlc-production-baseline-20261219
+      - fix/rjsc-inc006-source-gate-20261231
   pull_request:
     paths:
       - "alembic/versions/**"
@@ -29,7 +30,9 @@ jobs:
       (github.event_name == 'workflow_dispatch' &&
        github.ref == 'refs/heads/integration/nlc-production-baseline-20261219') ||
       (github.event_name == 'push' &&
-       github.ref == 'refs/heads/integration/nlc-production-baseline-20261219')
+       github.ref == 'refs/heads/integration/nlc-production-baseline-20261219') ||
+      (github.event_name == 'push' &&
+       github.ref == 'refs/heads/fix/rjsc-inc006-source-gate-20261231')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -50,7 +53,7 @@ jobs:
         run: python -m py_compile scripts/rehearse_neon_staging_fresh_install.py scripts/rehearse_neon_staging_upgrade.py alembic/env.py
       - name: Create disposable child, migrate to current head, and audit with read-only role
         run: python scripts/rehearse_neon_staging_fresh_install.py
-      - name: Run isolated 0144-to-0149 upgrade rehearsal
+      - name: Run isolated 0144-to-0152 staged upgrade rehearsal
         run: python scripts/rehearse_neon_staging_upgrade.py
       - name: Upload Neon staging fresh-install report
         if: always() && hashFiles('artifacts/neon-staging-fresh-install-rehearsal.json') != ''

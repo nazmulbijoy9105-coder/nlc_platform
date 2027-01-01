@@ -41,6 +41,29 @@ def _auth(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
+async def _create_released_document(
+    api_client, db, admin_token, *, company_id, document_type, title, s3_key=None
+):
+    """Use the signed staff workflow so the approval records a real test actor."""
+    from app.models.documents import Document
+
+    document = Document(
+        id=uuid.uuid4(), company_id=company_id, document_type=document_type,
+        title=title, s3_key=s3_key, auto_sent_blocked=True,
+    )
+    db.add(document)
+    await db.flush()
+
+    for action in ("approve", "release"):
+        response = await api_client.post(
+            f"/api/v1/documents/detail/{document.id}/{action}",
+            headers=_auth(admin_token),
+            json={"notify_client": False} if action == "release" else {},
+        )
+        assert response.status_code == 200, response.text
+    return document
+
+
 # =============================================================================
 # HEALTH ENDPOINTS
 # =============================================================================
@@ -402,7 +425,7 @@ class TestCompanies:
             "risk_band": "NOT_EVALUATED",
             "scoring_data": "WITHHELD",
             "engine_version": run.engine_version,
-            "rjsc_scope_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.1",
+            "rjsc_scope_version": "RJSC_PRIVATE_LIMITED_SCOPE_2026-12-19.2",
             "legal_evaluation_status": "NOT_EVALUATED_PRODUCT_SCORING_DISABLED",
             "scoring_spec_version": "2.0.0",
             "ilrmf_version": "2.3",
@@ -1017,20 +1040,15 @@ class TestDocuments:
 
     @pytest.mark.asyncio
     async def test_client_document_detail_requires_entitlement(
-        self, api_client, db_client_user, db_company, db
+        self, api_client, admin_token, db_client_user, db_company, db
     ):
         from app.core.security import create_access_token
-        from app.models.documents import Document
         from app.models.enums import DocumentType
 
-        doc = Document(
-            id=uuid.uuid4(), company_id=db_company.id,
+        doc = await _create_released_document(
+            api_client, db, admin_token, company_id=db_company.id,
             document_type=DocumentType.AGM_MINUTES, title="Client-visible document",
-            notes="Approved sample", human_approved=True, in_review_queue=False,
-            auto_sent_blocked=True, is_client_visible=True,
         )
-        db.add(doc)
-        await db.flush()
         client_tok = create_access_token({
             "sub": str(db_client_user.id), "user_id": str(db_client_user.id),
             "type": "access", "role": "CLIENT_DIRECTOR",
@@ -1043,20 +1061,15 @@ class TestDocuments:
 
     @pytest.mark.asyncio
     async def test_client_document_pdf_requires_entitlement(
-        self, api_client, db_client_user, db_company, db
+        self, api_client, admin_token, db_client_user, db_company, db
     ):
         from app.core.security import create_access_token
-        from app.models.documents import Document
         from app.models.enums import DocumentType
 
-        doc = Document(
-            id=uuid.uuid4(), company_id=db_company.id,
+        doc = await _create_released_document(
+            api_client, db, admin_token, company_id=db_company.id,
             document_type=DocumentType.AGM_MINUTES, title="Client-visible PDF",
-            notes="Approved sample", human_approved=True, in_review_queue=False,
-            auto_sent_blocked=True, is_client_visible=True,
         )
-        db.add(doc)
-        await db.flush()
         client_tok = create_access_token({
             "sub": str(db_client_user.id), "user_id": str(db_client_user.id),
             "type": "access", "role": "CLIENT_DIRECTOR",
@@ -1745,23 +1758,16 @@ class TestSubscriptionEntitlementRouteGates:
 
     @pytest.mark.asyncio
     async def test_client_document_pdf_requires_paid_entitlement(
-        self, api_client, db_client_user, db_company, db
+        self, api_client, admin_token, db_client_user, db_company, db
     ):
         from app.core.security import create_access_token
-        from app.models.documents import Document
         from app.models.enums import DocumentType
 
-        document = Document(
-            company_id=db_company.id,
-            document_type=DocumentType.OTHER,
-            title="Entitlement gate regression",
+        document = await _create_released_document(
+            api_client, db, admin_token, company_id=db_company.id,
+            document_type=DocumentType.OTHER, title="Entitlement gate regression",
             s3_key="private/entitlement-gate-regression.pdf",
-            human_approved=True,
-            is_client_visible=True,
         )
-        db.add(document)
-        await db.flush()
-
         token = create_access_token({
             "sub": str(db_client_user.id),
             "user_id": str(db_client_user.id),

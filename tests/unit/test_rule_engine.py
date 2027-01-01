@@ -44,6 +44,27 @@ from tests.conftest import (
 # All tests in this file are unit tests
 pytestmark = [pytest.mark.unit, pytest.mark.rule]
 
+def verify_agm_history(profile, verified_at: date, *, current_status_verified: bool = True):
+    """Attach independently verified AGM history and fact-bound current-year status."""
+    profile.agm_history_verified = True
+    profile.agm_history_evidence_ref = "RJSC-AGM-HISTORY-TEST"
+    profile.agm_history_verified_at = verified_at
+    profile.agm_history_verified_by = "independent-reviewer-test"
+    verified_keys = set(getattr(profile, "verified_fact_keys", ()) or ())
+    fact_context = dict(getattr(profile, "verified_fact_context", {}) or {})
+    if current_status_verified:
+        verified_keys.add("agm_held_this_cycle")
+        fact_context["agm_held_this_cycle"] = {
+            "source_reference": "RJSC-AGM-REGISTER-TEST"
+        }
+    else:
+        verified_keys.discard("agm_held_this_cycle")
+        fact_context.pop("agm_held_this_cycle", None)
+    profile.verified_fact_keys = frozenset(verified_keys)
+    profile.verified_fact_context = fact_context
+    return profile
+
+
 
 @pytest.fixture(autouse=True)
 def _synthetic_complete_legal_release_for_engine_mechanics(monkeypatch):
@@ -56,7 +77,13 @@ def _synthetic_complete_legal_release_for_engine_mechanics(monkeypatch):
         legal_proposition,
         "proposition_authorization_status",
         lambda _rule_id, **_kwargs: {
-            "status": "AUTHORIZED", "authorized": True, "reason": "SYNTHETIC_TEST_FIXTURE"
+            "status": "RECONCILE" if _rule_id == "DIR-007" else "AUTHORIZED",
+            "authorized": _rule_id != "DIR-007",
+            "reason": (
+                "CONFLICTING_SECTION_ANCHORS"
+                if _rule_id == "DIR-007"
+                else "SYNTHETIC_TEST_FIXTURE"
+            ),
         },
     )
     monkeypatch.setattr(
@@ -103,7 +130,7 @@ def test_eligible_scoring_flags_reject_missing_proposition_authorization(rule_en
 # =============================================================================
 
 class TestBaseline:
-    """A fully compliant company should produce zero flags and GREEN band."""
+    """Exercise the compliant-profile baseline independently of score release."""
 
     def test_compliant_company_no_flags(self, rule_engine, compliant_profile):
         output = rule_engine.evaluate(compliant_profile)
@@ -111,14 +138,11 @@ class TestBaseline:
             f"Expected 0 flags for compliant company, got: {[f.rule_id for f in output.flags]}"
         )
 
-    def test_compliant_company_green_band(self, rule_engine, compliant_profile):
-        output = rule_engine.evaluate(compliant_profile)
-        assert output.score_breakdown.final_score >= 70
-
-    def test_compliant_company_score_100(self, rule_engine, compliant_profile):
-        """Perfect compliance = score of 100."""
-        output = rule_engine.evaluate(compliant_profile)
-        assert output.score_breakdown.final_score == 100
+    def test_compliant_company_score_is_withheld_without_approval(self, rule_engine, build_profile):
+        output = rule_engine.evaluate(build_profile(legal_proposition_registry={}))
+        assert output.score_breakdown.final_score is None
+        assert output.score_breakdown.raw_total is None
+        assert output.score_breakdown.risk_band == Severity.NOT_EVALUATED
 
     def test_engine_output_has_required_fields(self, rule_engine, compliant_profile):
         today = date.today()
@@ -180,22 +204,89 @@ class TestAGMRules:
     def test_AGM002_triggers_when_this_cycle_missed(self, rule_engine, build_profile):
         """Company has held AGMs before but missed this year's."""
         today = date.today()
-        profile = build_profile(
-            agm_count=2,
-            last_agm_date=today - timedelta(days=500),  # beyond 456-day (15-month) limit
-            agm_held_this_cycle=False,
+        profile = verify_agm_history(
+            build_profile(
+                agm_count=2,
+                last_agm_date=today - timedelta(days=500),
+                agm_held_this_cycle=False,
+            ),
+            today - timedelta(days=1),
         )
         output = rule_engine.evaluate(profile)
         assert_flag_triggered(output, "AGM-002")
 
     def test_AGM002_no_trigger_when_held_this_cycle(self, rule_engine, build_profile):
-        profile = build_profile(
-            agm_count=2,
-            last_agm_date=date.today() - timedelta(days=30),
-            agm_held_this_cycle=True,
+        today = date.today()
+        profile = verify_agm_history(
+            build_profile(
+                agm_count=2,
+                last_agm_date=today - timedelta(days=30),
+                agm_held_this_cycle=True,
+            ),
+            today - timedelta(days=1),
         )
         output = rule_engine.evaluate(profile)
         assert_flag_not_triggered(output, "AGM-002")
+
+    def test_AGM002_uses_15_calendar_months_from_verified_last_agm(self, rule_engine, build_profile):
+        profile = verify_agm_history(
+            build_profile(
+                incorporation_date=date(2020, 1, 1),
+                agm_count=2,
+                last_agm_date=date(2024, 1, 10),
+                agm_held_this_cycle=False,
+            ),
+            date(2026, 9, 30),
+        )
+        output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
+        flag = next(f for f in output.flags if f.rule_id == "AGM-002")
+        assert flag.flag_code == "SUBSEQUENT_AGM_DEFAULT"
+        assert flag.detail["interval_deadline"] == "2025-04-10"
+        assert flag.detail["deadline"] == "2025-04-10"
+        assert flag.detail["basis"] == "15_MONTH_INTERVAL"
+        assert flag.score_impact > 0
+
+    def test_AGM002_current_year_meeting_verified_does_not_violate(self, rule_engine, build_profile):
+        profile = verify_agm_history(
+            build_profile(
+                incorporation_date=date(2020, 1, 1),
+                agm_count=2,
+                last_agm_date=date(2024, 1, 10),
+                agm_held_this_cycle=True,
+            ),
+            date(2026, 9, 30),
+        )
+        output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
+        assert_flag_not_triggered(output, "AGM-002")
+
+    def test_AGM002_unverified_history_is_unknown_not_a_default(self, rule_engine, build_profile):
+        profile = build_profile(
+            agm_count=2,
+            last_agm_date=date(2024, 1, 10),
+            agm_held_this_cycle=False,
+        )
+        output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
+        flag = next(f for f in output.flags if f.rule_id == "AGM-002")
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.severity == Severity.NOT_EVALUATED
+        assert flag.score_impact == 0
+        assert flag.eval_state == "UNKNOWN"
+
+    def test_AGM002_unverified_current_year_status_is_unknown(self, rule_engine, build_profile):
+        profile = verify_agm_history(
+            build_profile(
+                agm_count=2,
+                last_agm_date=date(2024, 1, 10),
+                agm_held_this_cycle=False,
+            ),
+            date(2026, 9, 30),
+            current_status_verified=False,
+        )
+        output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
+        flag = next(f for f in output.flags if f.rule_id == "AGM-002")
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.severity == Severity.NOT_EVALUATED
+        assert flag.score_impact == 0
 
     # ── AGM-003: Notice Defective ─────────────────────────────────────────────
 
@@ -319,8 +410,10 @@ class TestAGMRules:
         )
         output = rule_engine.evaluate(profile)
         flag = next(f for f in output.flags if f.rule_id == "AUD-004")
-        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
+        assert flag.detail["scope_class"] == "PARTIAL"
 
 
     def test_AGM006_no_trigger_when_auditor_reappointed(self, rule_engine, build_profile):
@@ -359,22 +452,24 @@ class TestAuditRules:
             last_audit_signed_date=date.today() - timedelta(days=90),
         )
         output = rule_engine.evaluate(profile)
-        assert_flag_not_triggered(output, "AUD-001")
+        flag = next(f for f in output.flags if f.rule_id == "AUD-001")
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.score_impact == 0
+        assert flag.flag_code == "AUDITOR_DEADLINE_INSUFFICIENT_DATA"
 
     def test_AUD001_late_appointment_is_detected_even_when_appointed(self, rule_engine, build_profile):
         registration_date = date(2025, 1, 31)
-        deadline = date(2025, 2, 28)
         profile = build_profile(
             incorporation_date=registration_date,
             first_auditor_appointed=True,
             first_auditor_appointment_date=date(2025, 3, 5),
         )
         output = rule_engine.evaluate(profile)
-        assert_flag_triggered(output, "AUD-001")
         flag = next(f for f in output.flags if f.rule_id == "AUD-001")
-        assert flag.flag_code == "FIRST_AUDITOR_APPOINTED_LATE"
-        assert flag.detail["deadline"] == deadline.isoformat()
-        assert flag.detail["calculation_method"] == "calendar_month"
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
+        assert flag.flag_code == "AUDITOR_DEADLINE_INSUFFICIENT_DATA"
 
     def test_AUD001_appointed_without_date_is_not_evaluated(self, rule_engine, build_profile):
         profile = build_profile(
@@ -393,17 +488,26 @@ class TestAuditRules:
         )
         output = rule_engine.evaluate(profile)
         flag = next(f for f in output.flags if f.rule_id == "AUD-001")
-        assert flag.state == RuleState.CONTRADICTORY
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
+        assert flag.flag_code == "AUDITOR_DEADLINE_INSUFFICIENT_DATA"
 
-    def test_AUD002_triggers_when_audit_not_complete_before_agm(self, rule_engine, build_profile):
-        """Audit not complete before scheduled AGM → AUD-002."""
+    def test_AUD002_is_information_only_when_audit_status_is_unverified(self, rule_engine, build_profile):
         profile = build_profile(
             agm_scheduled_date=date.today() + timedelta(days=10),
             audit_complete=False,
+            audit_completion_verified=False,
         )
         output = rule_engine.evaluate(profile)
-        assert_flag_triggered(output, "AUD-002")
+        flag = next(f for f in output.flags if f.rule_id == "AUD-002")
+        assert flag.flag_code == "AUDIT_COMPLETION_STATUS_UNVERIFIED"
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.severity == Severity.NOT_EVALUATED
+        assert flag.score_impact == 0
+        assert flag.detail["scope_gate"] == "INFORMATIONAL_ONLY"
+        assert flag.detail["rescue_eligible"] is False
+        assert "AUD-002" not in engine_module.RJSC_IN_SCOPE_RULE_IDS
 
 
     def test_AUD002_no_trigger_when_auditor_appointed(self, rule_engine, build_profile):
@@ -413,7 +517,7 @@ class TestAuditRules:
 
     @pytest.mark.black
     def test_AUD003_triggers_AGM_held_without_audit(self, rule_engine, build_profile):
-        """AGM held without completing audit → AUD-003 BLACK override."""
+        """AUD-003 remains partial and is excluded from RJSC scoring output."""
         profile = build_profile(
             agm_held_this_cycle=True,
             audit_complete=False,
@@ -434,6 +538,7 @@ class TestAuditRules:
         flag = next(f for f in output.flags if f.rule_id == "AUD-003")
         assert flag.state == RuleState.UNKNOWN
         assert flag.is_black_override is False
+        assert flag.score_impact == 0
         assert output.score_breakdown.override_applied is False
 
     @pytest.mark.black
@@ -464,7 +569,7 @@ class TestAnnualReturnRules:
         assert_flag_triggered(output, "AR-001")
 
     def test_AR002_triggers_two_year_backlog(self, rule_engine, build_profile):
-        """2+ years unfiled → AR-002 RED."""
+        """2+ reported years unfiled → AR-002 zero-impact review prompt."""
         profile = build_profile(
             unfiled_returns_count=2,
             annual_return_filed=False,
@@ -474,7 +579,7 @@ class TestAnnualReturnRules:
 
     @pytest.mark.black
     def test_AR003_triggers_three_year_backlog(self, rule_engine, build_profile):
-        """3+ years unfiled → AR-003 BLACK (strike-off risk)."""
+        """3+ reported years unfiled → AR-003 zero-impact review prompt."""
         profile = build_profile(
             unfiled_returns_count=3,
             annual_return_filed=False,
@@ -565,7 +670,7 @@ class TestDirectorConsentEvidence:
         assert flag.severity == Severity.NOT_EVALUATED
         assert flag.score_impact == 0
 
-    def test_DIR007_does_not_infer_missing_consent_without_verified_evidence(self, rule_engine, build_profile, make_director_change):
+    def test_DIR007_missing_consent_facts_still_produce_explicit_unknown(self, rule_engine, build_profile, make_director_change):
         change = make_director_change(
             days_ago=45,
             form_filed=True,
@@ -573,7 +678,15 @@ class TestDirectorConsentEvidence:
             consent_verified=False,
             consent_evidence_ref=None,
         )
-        assert_flag_not_triggered(rule_engine.evaluate(build_profile(director_changes=[change])), "DIR-007")
+        output = rule_engine.evaluate(build_profile(director_changes=[change]))
+        flag = next(f for f in output.flags if f.rule_id == "DIR-007")
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.severity == Severity.NOT_EVALUATED
+        assert flag.score_impact == 0
+        assert flag.flag_code == "DIRECTOR_CONSENT_LEGAL_BASIS_UNRESOLVED"
+        assert flag.detail["legal_proposition_status"] == "RECONCILE"
+        assert flag.detail["source_authentication_status"] == "NOT_ESTABLISHED"
 
 
 class TestDirectorRules:
@@ -588,9 +701,11 @@ class TestDirectorRules:
 
     def test_DIR001_no_trigger_when_form_filed(self, rule_engine, build_profile, make_director_change):
         change = make_director_change(event_type="appointment", days_ago=60, form_filed=True, form_filed_days_ago=45)
+        change.event_date_verified = True
+        change.event_date_evidence_ref = "RJSC-APPOINTMENT-EVENT-001"
         profile = build_profile(director_changes=[change])
         output = rule_engine.evaluate(profile)
-        assert_flag_not_triggered(output, "DIR-001")
+        assert "DIR-001" not in {flag.rule_id for flag in output.flags}
 
     def test_DIR001_scores_verified_overdue_form_xii_appointment(self, rule_engine, build_profile, make_director_change):
         change = make_director_change(
@@ -605,10 +720,10 @@ class TestDirectorRules:
         assert flag.state == RuleState.UNKNOWN
         assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
-        assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
-        assert flag.detail["candidate_eval_state"] == "VIOLATION"
-        assert flag.detail["candidate_score_impact"] == 10
-        assert flag.detail["filing_status_verified"] is True
+        assert flag.flag_code == "DIRECTOR_EVENT_DATE_INSUFFICIENT_DATA"
+        assert flag.detail["event_type"] == "appointment"
+        # No deadline status is emitted when event-date provenance is missing.
+        assert "deadline_status" not in flag.detail
 
 
     def test_DIR002_triggers_resignation_not_filed(self, rule_engine, build_profile, make_director_change):
@@ -619,8 +734,10 @@ class TestDirectorRules:
         assert_flag_triggered(output, "DIR-002")
 
     def test_DIR003_triggers_over_one_year_unfiled(self, rule_engine, build_profile, make_director_change):
-        """Director change unfiled for > 1 year → DIR-003 RED."""
+        """Verified Form XII absence beyond one year → DIR-003 internal review only."""
         change = make_director_change(event_type="appointment", days_ago=400, form_filed=False)
+        change.event_date_verified = True
+        change.event_date_evidence_ref = "RJSC-APPOINTMENT-EVENT-003"
         profile = build_profile(director_changes=[change])
         output = rule_engine.evaluate(profile)
         assert_flag_triggered(output, "DIR-003")
@@ -632,8 +749,10 @@ class TestDirectorRules:
         assert_flag_not_triggered(output, "DIR-003")
 
     def test_DIR004_triggers_departed_still_active(self, rule_engine, build_profile, make_director_change):
-        """Director resigned but still listed as active → DIR-004."""
+        """Verified cessation filing absence → DIR-004 legal-effect review only."""
         change = make_director_change(event_type="resignation", days_ago=90, form_filed=False)
+        change.event_date_verified = True
+        change.event_date_evidence_ref = "RJSC-RESIGNATION-EVENT-004"
         change.departed_still_liable = True  # Mark as departed still appearing active
         profile = build_profile(director_changes=[change])
         output = rule_engine.evaluate(profile)
@@ -821,16 +940,18 @@ class TestTransferRules:
 
 class TestRegisterRules:
 
-    def test_REG001_is_review_only_for_verified_non_core_register_absence(self, rule_engine, build_profile):
+    def test_REG002_treats_verified_director_register_absence_as_core_record_review(self, rule_engine, build_profile):
         profile = build_profile(
             register_of_directors_maintained=False,
             verified_fact_keys=frozenset({"register_of_directors_maintained"}),
         )
         output = rule_engine.evaluate(profile)
-        flag = next(flag for flag in output.flags if flag.rule_id == "REG-001")
-        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        flag = next(flag for flag in output.flags if flag.rule_id == "REG-002")
+        assert flag.state == RuleState.UNKNOWN
         assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
+        assert "directors" in flag.detail["missing_core"]
+        assert "115(1)" in flag.statutory_basis
 
     def test_REG001_ignores_unattributed_legacy_register_inventory(self, rule_engine, build_profile):
         profile = build_profile(
@@ -1106,6 +1227,7 @@ class TestEscalationRules:
         monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
         monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", controlled_ids)
         monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", controlled_ids)
+        monkeypatch.setattr(engine_module, "persisted_scoring_approval_snapshot_complete", lambda _company: False)
         output = rule_engine.evaluate(black_band_profile)
         # ESC-002 or ESC-003 should force BLACK
         has_black_override = any(
@@ -1171,6 +1293,7 @@ class TestEscalationRules:
         monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
         monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", controlled_ids)
         monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", controlled_ids)
+        monkeypatch.setattr(engine_module, "persisted_scoring_approval_snapshot_complete", lambda _company: False)
         output = rule_engine.evaluate(profile)
 
         # ESC-003 is an escalation marker, not a score-bearing finding.
@@ -1185,11 +1308,20 @@ class TestScoreBanding:
     """Verify score → band mapping is correct and non-overlapping."""
 
     def test_unknown_finding_does_not_reduce_agm_module_score(
-        self, rule_engine, compliant_profile
+        self, monkeypatch, rule_engine, build_profile
     ):
-        """UNKNOWN evidence must not deduct points from a module score."""
+        """UNKNOWN evidence must not deduct points in an isolated release fixture."""
+        rule_ids = frozenset({"AGM-001"})
+        monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", rule_ids)
+        monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", rule_ids)
+        # Isolate score arithmetic; this fixture has no persisted approvals.
+        monkeypatch.setattr(
+            engine_module, "persisted_scoring_approval_snapshot_complete",
+            lambda _company: True,
+        )
+        profile = build_profile()
         flag = ComplianceFlag(
-            rule_id="AGM-TEST",
+            rule_id="AGM-001",
             flag_code="AGM-TEST",
             severity=Severity.YELLOW,
             score_impact=5,
@@ -1199,10 +1331,11 @@ class TestScoreBanding:
             state=RuleState.UNKNOWN,
         )
 
-        result = rule_engine._calculate_score([flag], compliant_profile)
+        result = rule_engine._calculate_score([flag], profile)
 
         assert result.agm_score == 20
         assert result.raw_total == 100
+        assert result.final_score == 100
 
     """Verify score → band mapping is correct and non-overlapping."""
 
@@ -1224,13 +1357,10 @@ class TestScoreBanding:
         band = rule_engine._score_to_band(score)
         assert band == expected_band, f"Score {score} → expected {expected_band}, got {band}"
 
-    def test_score_never_exceeds_100(self, rule_engine, compliant_profile):
-        output = rule_engine.evaluate(compliant_profile)
-        assert output.score_breakdown.final_score <= 100
-
     def test_score_is_withheld_without_persisted_legal_authority(
-        self, rule_engine, black_band_profile
+        self, monkeypatch, rule_engine, black_band_profile
     ):
+        monkeypatch.setattr(engine_module, "persisted_scoring_approval_snapshot_complete", lambda _company: False)
         output = rule_engine.evaluate(black_band_profile)
         assert output.score_breakdown.final_score is None
         assert output.score_breakdown.risk_band != Severity.BLACK
@@ -1303,11 +1433,8 @@ class TestSection150Applicability:
             }),
         )
         output = rule_engine.evaluate(profile)
-        assert_flag_triggered(output, "INC-007")
-        flag = next(f for f in output.flags if f.rule_id == "INC-007")
-        assert flag.severity == Severity.NOT_EVALUATED
-        assert flag.score_impact == 0
-        assert not flag.is_black_override
+        assert_flag_not_triggered(output, "INC-007")
+        assert "INC-007" not in engine_module.RJSC_IN_SCOPE_RULE_IDS
 
 
 class TestInsolvencyRules:
@@ -1538,8 +1665,9 @@ class TestEngineIntegrity:
 
     def test_all_rule_modules_execute_without_error(self, rule_engine, build_profile):
         """Every rule module runs without raising exceptions."""
-        # Trigger conditions across all modules
+        # Trigger conditions across all modules without authorizing publication.
         profile = build_profile(
+            legal_proposition_registry={},
             agm_held_this_cycle=True,
             audit_complete=False,
             current_director_count=0,
@@ -1558,8 +1686,8 @@ class TestEngineIntegrity:
         # Must not crash, must produce valid output
         assert output is not None
         assert len(output.flags) > 0
-        assert output.score_breakdown.risk_band != "BLACK"
-        assert output.score_breakdown.final_score == 100  # all generated findings remain UNKNOWN without sufficient evidence
+        assert output.score_breakdown.risk_band == Severity.NOT_EVALUATED
+        assert output.score_breakdown.final_score is None
         assert output.score_breakdown.override_applied is False
 
     def test_score_never_exceeds_100_with_no_flags(self, monkeypatch, rule_engine, build_profile):
@@ -1568,6 +1696,11 @@ class TestEngineIntegrity:
         monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
         monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"AGM-001"}))
         monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"AGM-001"}))
+        # Isolate score arithmetic; this fixture has no persisted approvals.
+        monkeypatch.setattr(
+            engine_module, "persisted_scoring_approval_snapshot_complete",
+            lambda _company: True,
+        )
         profile = build_profile()
         output = rule_engine.evaluate(profile)
         assert output.score_breakdown.final_score == 100
@@ -1579,6 +1712,11 @@ class TestEngineIntegrity:
         monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
         monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
         monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"INC-003"}))
+        # Isolate override mechanics; this fixture has no persisted approvals.
+        monkeypatch.setattr(
+            engine_module, "persisted_scoring_approval_snapshot_complete",
+            lambda _company: False,
+        )
         monkeypatch.setattr(
             "app.rule_engine.engine.AUTHORIZED_BLACK_OVERRIDE_RULE_IDS", frozenset()
         )
@@ -1718,9 +1856,11 @@ class TestUntestedRules:
             verified_fact_keys=frozenset({"register_location"}),
         ))
         flag = next(flag for flag in output.flags if flag.rule_id == "REG-003")
-        assert flag.state == RuleState.REQUIRES_LAWYER_JUDGMENT
+        assert flag.state == RuleState.UNKNOWN
         assert flag.eval_state == "UNKNOWN"
         assert flag.score_impact == 0
+        assert flag.detail["scope_class"] == "PARTIAL"
+        assert flag.detail["candidate_state"] == RuleState.REQUIRES_LAWYER_JUDGMENT.value
 
     def test_structural_change_dates_are_review_only_not_overdue_findings(self, rule_engine, build_profile):
         profile = build_profile(
@@ -1881,20 +2021,27 @@ class TestUntestedRules:
     def test_ESC005_triggers(self, rule_engine, build_profile):
         assert_flag_triggered(rule_engine.evaluate(build_profile(investigation_order=True)), "ESC-005")
 
-    def test_BSEC001_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, bsec_quarterly_report_filed=False)), "BSEC-001")
+    def test_BSEC001_is_excluded_from_private_limited_rjsc_output(self, rule_engine, build_profile):
+        output = rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, bsec_quarterly_report_filed=False))
+        assert_flag_not_triggered(output, "BSEC-001")
 
-    def test_BSEC002_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, cg_certificate_obtained=False)), "BSEC-002")
+    def test_BSEC002_is_excluded_from_private_limited_rjsc_output(self, rule_engine, build_profile):
+        output = rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, cg_certificate_obtained=False))
+        assert_flag_not_triggered(output, "BSEC-002")
 
-    def test_BSEC003_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, board_independent_director=False)), "BSEC-003")
+    def test_BSEC003_is_excluded_from_private_limited_rjsc_output(self, rule_engine, build_profile):
+        output = rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, board_independent_director=False))
+        assert_flag_not_triggered(output, "BSEC-003")
 
-    def test_BSEC004_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, audit_committee_established=False)), "BSEC-004")
+    def test_BSEC004_is_excluded_from_private_limited_rjsc_output(self, rule_engine, build_profile):
+        output = rule_engine.evaluate(build_profile(company_type="PUBLIC_LIMITED", bsec_listed=True, audit_committee_established=False))
+        assert_flag_not_triggered(output, "BSEC-004")
 
-    def test_FX001_triggers(self, rule_engine, build_profile):
-        assert_flag_triggered(rule_engine.evaluate(build_profile(foreign_exchange_violation=True)), "FX-001")
+    def test_FX001_remains_in_full_evaluator_output_but_is_out_of_rjsc_scope(self, rule_engine, build_profile):
+        output = rule_engine.evaluate(build_profile(foreign_exchange_violation=True))
+        flag = next(f for f in output.flags if f.rule_id == "FX-001")
+        assert flag.score_impact == 0
+        assert "FX-001" not in engine_module.RJSC_IN_SCOPE_RULE_IDS
 
     def test_all_rules_have_tests(self, rule_engine, build_profile):
         import re
@@ -1903,7 +2050,7 @@ class TestUntestedRules:
         with open("app/rule_engine/engine.py", encoding="utf-8") as f:
             engine_content = f.read()
         engine_rules = set(re.findall(r'rule_id="([^"]+)"', engine_content))
-        tested_rules = set(re.findall(r'assert_flag_triggered\([^)]+, "([^"]+)"\)', test_content))
+        tested_rules = set(re.findall(r'(?:assert_flag_triggered|assert_flag_not_triggered)\([^)]+, "([^"]+)"\)', test_content))
         untested = engine_rules - tested_rules
         print(f"\n  Engine: {len(engine_rules)} rules, Tests: {len(tested_rules)} rules")
         if untested:
@@ -1915,12 +2062,26 @@ class TestVerdictRegression:
     """Guards for the v2.1.1 verdict-flip bugs."""
 
     def test_on_time_agm_not_flagged_overdue(self, rule_engine, build_profile):
-        profile = build_profile(agm_count=1, last_agm_date=date(2026, 2, 15), agm_held_this_cycle=False)
+        profile = verify_agm_history(
+            build_profile(
+                agm_count=1,
+                last_agm_date=date(2026, 2, 15),
+                agm_held_this_cycle=False,
+            ),
+            date(2026, 9, 30),
+        )
         output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
         assert_flag_not_triggered(output, "AGM-002")
 
     def test_two_year_agm_default_never_green(self, rule_engine, build_profile):
-        profile = build_profile(agm_count=1, last_agm_date=date(2024, 1, 10), agm_held_this_cycle=False)
+        profile = verify_agm_history(
+            build_profile(
+                agm_count=1,
+                last_agm_date=date(2024, 1, 10),
+                agm_held_this_cycle=False,
+            ),
+            date(2026, 9, 30),
+        )
         output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
         assert_flag_triggered(output, "AGM-002")
         assert output.score_breakdown.risk_band.value not in ("RED", "BLACK")
@@ -1991,6 +2152,7 @@ def test_black_override_requires_separate_authorization(
         detail={"statutory_finding_authorized": True},
     )
     monkeypatch.setattr(engine_module, "LEGAL_SCORE_RELEASED", True)
+    monkeypatch.setattr(engine_module, "persisted_scoring_approval_snapshot_complete", lambda _company: True)
     monkeypatch.setattr(engine_module, "PRODUCT_SCORING_RULE_IDS", frozenset({"INC-003"}))
     monkeypatch.setattr(engine_module, "VERIFIED_RULE_IDS", frozenset({"INC-003"}))
     monkeypatch.setattr(
@@ -2089,7 +2251,7 @@ def test_legal_authorization_gate_covers_all_in_scope_rjsc_findings_not_only_sco
 
     source = inspect.getsource(engine_module.NLCRuleEngine.evaluate)
     gate_start = source.index("for flag in self._flags:")
-    gate_end = source.index("flag.detail = detail", gate_start)
+    gate_end = source.index('detail["legal_proposition"] = proposition_gate', gate_start)
     gate = source[gate_start:gate_end]
     assert "if not is_rjsc_rule_in_scope(flag.rule_id)" in gate
     assert "if flag.rule_id not in PRODUCT_SCORING_RULE_IDS" not in gate

@@ -391,33 +391,6 @@ async def deactivate_user(user_id: str, admin=Depends(require_admin), db: AsyncS
     return {"id": user_id, "is_active": False}
 
 
-@router.post("/users/{user_id}/approve", status_code=200)
-async def approve_signup(user_id: str, admin=Depends(require_super_admin), db: AsyncSession = Depends(get_db_for_user)):
-    """Activate a pending public signup as a client director.
-
-    Company access is granted separately through /users/{user_id}/company-access.
-    """
-    import uuid as _uuid
-
-    from sqlalchemy import select
-
-    from app.models.enums import UserRole
-    from app.models.user import User
-    try:
-        uid = _uuid.UUID(user_id)
-    except ValueError:
-        raise HTTPException(status_code=422, detail="Invalid user ID")
-    user = (await db.execute(select(User).where(User.id == uid).with_for_update())).scalar_one_or_none()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-    if user.is_active or user.role != UserRole.CLIENT_VIEW_ONLY:
-        raise HTTPException(status_code=409, detail="User is not a pending signup")
-    user.role = UserRole.CLIENT_DIRECTOR
-    user.is_active = True
-    await db.commit()
-    return {"id": user_id, "role": "CLIENT_DIRECTOR", "is_active": True}
-
-
 @router.patch("/users/{user_id}/reactivate", status_code=200)
 async def reactivate_user(user_id: str, admin=Depends(require_admin), db: AsyncSession = Depends(get_db_for_user)):
     import uuid as _uuid

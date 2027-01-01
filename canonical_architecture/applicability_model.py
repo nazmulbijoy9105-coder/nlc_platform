@@ -81,12 +81,17 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
     # ── Registers Module (Sections 34-36, 89, 115, 159, 174) ────────
     "REG-001": ApplicabilityRule(
         "REG-001", ("ALL",), ("is_active",), (),
-        "S34: Every company must maintain register of members."
+        "Aggregate non-core register inventory review only. Core register duties "
+        "are assessed separately under REG-002; do not infer a statutory breach "
+        "from an incomplete inventory or assign a universal provision here."
     ),
     "REG-002": ApplicabilityRule(
         "REG-002", ("ALL",), ("is_active",), (),
-        "S34-36, 89, 115, 159, 174: Core registers: members, directors, "
-        "charges, minutes. No exceptions for company type."
+        "Sections 34, 89, 115(1), 174: core records are the registers of "
+        "members, directors/managers and charges, plus meeting minutes. "
+        "Form XII under Section 115(2) is a separate filing and does not "
+        "prove maintenance of the internal directors register. No company-type "
+        "exception is assumed; the legal proposition remains unapproved."
     ),
     "REG-003": ApplicabilityRule(
         "REG-003", ("ALL",), ("is_active",), ("register_at_approved_location",),
@@ -104,16 +109,16 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
     # ── Directors Module (Sections 92, 93, 94, 104, 110, 115) ──────
     "DIR-001": ApplicabilityRule(
         "DIR-001", ("ALL",), ("director_appointed", "directors_verified"), (),
-        "S92: 14-day filing of director appointment via Form XII. "
-        "NOT 30 days — the 14-day deadline is statutory."
+        "S115(2): 14-day filing of director particulars via Form XII. "
+        "Keep this separate from the director's 30-day consent filing under s.93(2)."
     ),
     "DIR-002": ApplicabilityRule(
         "DIR-002", ("ALL",), ("director_departed",), (),
-        "S92: 14-day filing of director departure. Same deadline as appointment."
+        "S115(2): 14-day filing of director cessation/change particulars via Form XII."
     ),
     "DIR-003": ApplicabilityRule(
         "DIR-003", ("ALL",), ("director_change_unfiled_over_1_year",), (),
-        "S92: Continuing offence. Each day of default adds to fine."
+        "S115(2): Form XII particulars/change filing is due within 14 days. The >1-year threshold is NLC escalation policy only; no continuing-offence consequence is inferred."
     ),
     "DIR-004": ApplicabilityRule(
         "DIR-004", ("ALL",), ("departed_director_on_register",), (),
@@ -125,11 +130,12 @@ APPLICABILITY_REGISTRY: dict[str, ApplicabilityRule] = {
         ("UNCONFIRMED_REQUIRES_COUNSEL_MAPPING",),
         ("director_appointed",),
         (),
-        "UNRESOLVED — director_appointed is only a candidate event input, not a "
-        "validated applicability or deadline rule. The statutory s.92 / s.93(2) "
-        "mapping and RJSC Form IX instructions require independent reconciliation. "
-        "Do not infer a filing breach, universal company scope or a 30-day deadline "
-        "from this entry. Keep the finding NOT_EVALUATED pending source and counsel review."
+        "Director-consent filing duty, operative statutory provision, trigger "
+        "and filing period are unresolved. RJSC Form IX materials cross-reference "
+        "Section 92, while an earlier candidate mapping asserted Section 93(2). "
+        "Neither candidate is treated as operative law until authenticated text "
+        "and persisted legal approval resolve the conflict. Do not calculate a "
+        "deadline or determine breach; retain UNKNOWN and zero impact."
     ),
     "DIR-008": ApplicabilityRule(
         "DIR-008", ("ALL",), ("director_holds_office_of_profit",), ("company_consent_given",),

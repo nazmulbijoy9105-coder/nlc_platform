@@ -63,6 +63,9 @@ def _source_index(hash_register: dict) -> dict[str, dict]:
             and isinstance(capture_status, str)
             and capture_status.startswith("BYTES_CAPTURED")
         ):
+            previous = idx.get(sid)
+            if previous is not None and previous != rec:
+                raise ValueError(f"Conflicting source records share source_id: {sid}")
             idx[sid] = rec
     # related_sources are not referenced by any rule per the diagnostic
     for rec in hash_register.get("related_sources", []) or []:
@@ -88,6 +91,11 @@ def _rule_to_source(hash_register: dict) -> dict[str, str]:
         if isinstance(row, (list, tuple)) and len(row) == 2:
             rid, sid = row[0], row[1]
             if rid and sid:
+                previous = out.get(rid)
+                if previous is not None and previous != sid:
+                    raise ValueError(
+                        f"Conflicting source mappings for rule {rid}: {previous} vs {sid}"
+                    )
                 out[rid] = sid
     return out
 
@@ -96,6 +104,8 @@ def _populate_workpack_rule(rule: dict, source_id: str | None, src: dict | None)
     """Write the 4 required fields + URL mismatch flag. Returns 'joined'/'unresolved'/'skipped'."""
     sv = rule.setdefault("source_validation", {})
 
+    # Always reconcile from the authoritative capture register. A populated
+    # hash is not proof that its source ID, URL, status or authority mirror is current.
     if src is None:
         # Refresh every derived field from the current source mapping. A
         # removed/changed source must clear stale hashes and capture metadata.
@@ -103,15 +113,16 @@ def _populate_workpack_rule(rule: dict, source_id: str | None, src: dict | None)
         rule["source_hash_source_id"] = None
         rule["source_hash_status"] = UNRESOLVED
         for key in (
-            "source_capture_sha256", "source_capture_source_id",
-            "source_capture_url", "source_capture_bytes",
-            "source_capture_content_type", "source_capture_retrieved_at_utc",
-            "source_capture_artifact_path", "source_capture_workflow_id",
-            "source_url_declared", "source_url_captured",
+            "source_capture_source_id", "source_capture_url",
+            "source_capture_bytes", "source_capture_content_type",
+            "source_capture_retrieved_at_utc", "source_capture_artifact_path",
+            "source_capture_workflow_id", "source_url_declared",
+            "source_url_captured",
         ):
             sv.pop(key, None)
-        # Keep an explicit unresolved state, but do not publish null digest or
-        # source-identity fields as if a rule had a captured artifact.
+        # Preserve an explicit unresolved digest/status pair. None is not a
+        # capture hash; it makes the missing source mapping machine-readable.
+        sv["source_capture_sha256"] = None
         sv["source_capture_status"] = UNRESOLVED
         sv["source_url_mismatch"] = False
         return "unresolved"
@@ -138,6 +149,7 @@ def _populate_workpack_rule(rule: dict, source_id: str | None, src: dict | None)
         sv["source_url_declared"] = declared
         sv["source_url_captured"] = captured
     else:
+        # A corrected URL mapping must not retain the prior mismatch details.
         sv.pop("source_url_declared", None)
         sv.pop("source_url_captured", None)
 
@@ -160,12 +172,17 @@ def _populate_authority_rule(ar: dict, source_id: str | None, src: dict | None) 
         ar["source_hash"] = None
         ar["source_hash_source_id"] = None
         ar["source_hash_status"] = UNRESOLVED
+        # Clear nested authority-register mirrors as well as the top-level
+        # fields; unresolved sources must not retain apparently current hashes.
         for key in capture_fields:
             ar.pop(key, None)
         references = ar.get("source_references")
         if isinstance(references, dict):
             for key in capture_fields:
                 references.pop(key, None)
+            # Preserve an explicit unresolved marker in the nested mirror too;
+            # never retain a previous digest or its capture metadata.
+            references["source_capture_sha256"] = None
             references["source_capture_status"] = UNRESOLVED
         return
 
