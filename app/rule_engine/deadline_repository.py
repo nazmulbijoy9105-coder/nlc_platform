@@ -28,6 +28,7 @@ from .deadlines import (
     DeadlineDefinition,
     configure_deadline_registry,
     validate_deadline_registry,
+    canonical_deadline_trigger_fact_key_matches,
 )
 
 
@@ -65,6 +66,10 @@ def _deadline_definition_has_current_approval(
         or definition.anchor_event.strip().upper() == "UNRESOLVED"
         or not definition.trigger_fact_key
         or not definition.trigger_fact_key.strip()
+        or not canonical_deadline_trigger_fact_key_matches(
+            definition.rule_id,
+            definition.trigger_fact_key,
+        )
         or not definition.statutory_section
         or not definition.source_url
         or not definition.source_url.startswith("https://")
