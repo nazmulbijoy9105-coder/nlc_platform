@@ -268,6 +268,63 @@ def test_form_23b_receipt_anchor_cannot_be_evaluated_as_aud001():
         engine._run_auditor_rules(company)
 
     flags = [flag for flag in engine._flags if flag.rule_id == "AUD-001"]
-    assert any(flag.flag_code == "AUDITOR_DEADLINE_ANCHOR_MISMATCH" for flag in flags)
-    assert all(flag.eval_state != "VIOLATION" for flag in flags)
+    mismatch_flags = [
+        flag for flag in flags
+        if flag.flag_code == "AUDITOR_DEADLINE_ANCHOR_MISMATCH"
+    ]
+    assert len(mismatch_flags) == 1
+    assert mismatch_flags[0].eval_state == "UNKNOWN"
+    assert all(flag.eval_state == "UNKNOWN" for flag in flags)
     assert all(flag.score_impact == 0 for flag in flags)
+
+
+@pytest.mark.parametrize(
+    ("form", "statutory_section"),
+    [("Form 23B", "Section 210(6)"), ("AUDITOR_APPOINTMENT", "Section 210(2)")],
+)
+def test_form_23b_proposition_cannot_be_disguised_with_incorporation_anchor(
+    form, statutory_section
+):
+    definition = replace(
+        _definition("AUD-001", CalendarEventType.AUDITOR_APPOINTMENT, 30),
+        anchor_event="incorporation_date",
+        form=form,
+        statutory_section=statutory_section,
+    )
+    engine = NLCRuleEngine(today=date(2026, 2, 1))
+    engine._catalogue_binding_required = False
+    company = CompanyProfile(
+        company_id="synthetic-auditor-company",
+        company_name="Synthetic auditor company",
+        incorporation_date=date(2026, 1, 1),
+        first_auditor_appointed=True,
+        first_auditor_appointment_date=date(2026, 1, 20),
+        verified_fact_keys=frozenset({
+            "incorporation_date",
+            "first_auditor_appointed",
+            "first_auditor_appointment_date",
+        }),
+        verified_fact_context={
+            "incorporation_date": {
+                "document_id": "synthetic-incorporation-certificate",
+                "source_reference": "synthetic://incorporation-certificate",
+            },
+            "first_auditor_appointed": {
+                "document_id": "synthetic-auditor-appointment",
+                "source_reference": "synthetic://auditor-appointment",
+            },
+            "first_auditor_appointment_date": {
+                "document_id": "synthetic-auditor-appointment",
+                "source_reference": "synthetic://auditor-appointment",
+            },
+        },
+    )
+
+    with use_deadline_registry((definition,)):
+        engine._run_auditor_rules(company)
+
+    flags = [flag for flag in engine._flags if flag.rule_id == "AUD-001"]
+    [flag] = flags
+    assert flag.flag_code == "AUDITOR_DEADLINE_PROPOSITION_MISMATCH"
+    assert flag.eval_state == "UNKNOWN"
+    assert flag.score_impact == 0
