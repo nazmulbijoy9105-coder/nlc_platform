@@ -4429,7 +4429,7 @@ class NLCRuleEngine:
             )
             deadline = deadline_due_date_for_rule(
                 "CAP-004", c.special_resolution_date,
-                trigger_fact_key="resolution_meeting_date",
+                trigger_fact_key="special_resolution_date",
             )
             resolution_definition = get_deadline_definition("CAP-004")
             if deadline is None:
