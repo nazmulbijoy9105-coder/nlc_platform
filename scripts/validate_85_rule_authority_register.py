@@ -187,9 +187,7 @@ def assess_captured_source_bytes(hash_register: dict[str, Any], root: Path = ROO
     if not url_capture_complete:
         errors.append("REGISTERED_SOURCE_URL_CAPTURE_INCOMPLETE")
     errors.extend(mapping_errors)
-    byte_integrity_complete = bool(results) and verified == len(results) and not any(
-        item for item in errors if not item.startswith("REGISTERED_SOURCE_URL_CAPTURE_INCOMPLETE")
-    )
+    byte_integrity_complete = bool(results) and verified == len(results)
     return {
         "checked_source_count": len(results),
         "verified_byte_count": verified,
