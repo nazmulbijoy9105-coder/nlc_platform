@@ -70,6 +70,8 @@ def rule_mapping_completion(rule_id: str) -> dict[str, Any]:
         blockers.append("COMPANY_CLASS_APPLICABILITY_MISSING")
     if rule.applicability_mapping_status != "VERIFIED_RULE_SPECIFIC_APPLICABILITY":
         blockers.append("APPLICABILITY_REQUIRES_RULE_SPECIFIC_VALIDATION")
+    if not rule.exception_conditions:
+        blockers.append("RULE_SPECIFIC_EXCEPTIONS_NOT_EXPLICITLY_RECORDED")
     provisional_types = [item.key for item in rule.fact_inputs if item.type_mapping_status == "PROVISIONAL_STRING_FALLBACK_REQUIRES_DOMAIN_VALIDATION"]
     if provisional_types:
         blockers.append("FACT_INPUT_TYPES_REQUIRE_DOMAIN_VALIDATION")
@@ -163,6 +165,8 @@ def rule_mapping_completion(rule_id: str) -> dict[str, Any]:
         "operative_interval_from": source.operative_interval_from.isoformat() if source.operative_interval_from else None,
         "operative_interval_to_exclusive": source.operative_interval_to_exclusive.isoformat() if source.operative_interval_to_exclusive else None,
         "applicability_mapping_status": rule.applicability_mapping_status,
+        "exception_conditions": list(rule.exception_conditions),
+        "exception_conditions_explicit": bool(rule.exception_conditions),
         "fact_input_count": len(rule.fact_inputs),
         "fact_input_contracts_complete": not malformed_fact_contracts,
         "malformed_fact_contract_keys": malformed_fact_contracts,
