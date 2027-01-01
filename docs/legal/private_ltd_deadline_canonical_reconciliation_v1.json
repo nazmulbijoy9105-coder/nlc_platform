@@ -1,6 +1,6 @@
 {
   "schema": "nlc.bd.private_ltd_deadline_canonical_reconciliation",
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "jurisdiction": "BD",
   "entity_scope": "ORDINARY_PRIVATE_LIMITED_COMPANY",
   "canonical_catalogue_count": 85,
@@ -11,7 +11,7 @@
     "no_new_canonical_identity_created": true,
     "no_unmatched_candidate_forced_into_existing_rule": true,
     "no_ledger_row_enabled": true,
-    "ledger_population_requires": "Exact source artifact, rule-specific operative interval, event fact contract, mapping row, and separate authenticated source plus qualified legal review and product-owner approval.",
+    "ledger_population_requires": "Exact source artifact, rule-specific operative interval, canonical mapping, trigger_fact_key, event fact provenance, separate authenticated source plus qualified legal review and product-owner approval.",
     "unresolved_status": "UNRESOLVED_ANCHOR"
   },
   "sources": [
@@ -200,6 +200,16 @@
       "open": "Section 172(1) states the 21-day company-to-Registrar intimation duty after payment/satisfaction of a registrable charge. Reconcile the RJSC FAQ's Form XXVIII cross-reference to ss.12 and 391 against the operative statutory text and prescribed form before approval."
     },
     {
+      "candidate_id": "AUDITOR-FIRST-APPOINTMENT-1M",
+      "canonical_rule_ids": [
+        "AUD-001"
+      ],
+      "mapping": "EXACT_IDENTITY",
+      "deadline_type": "FIXED_FROM_INCORPORATION",
+      "source": "Companies Act 1994 s.210(6)",
+      "open": "Existing AUD-001 is the Board's first-auditor appointment within one calendar month after registration. Keep separate from Form 23B under s.210(2), whose trigger is actual receipt of appointment information by the auditor."
+    },
+    {
       "candidate_id": "FORM-23B-AUDITOR-NOTICE",
       "canonical_rule_ids": [],
       "mapping": "NO_EXACT_CANONICAL_IDENTITY",
@@ -237,6 +247,14 @@
     {
       "issue": "Charge satisfaction",
       "finding": "Section 172(1) is the operative 21-day company intimation provision for satisfaction of a registrable charge; the RJSC FAQ's cross-reference to sections 12 and 391 must be reconciled rather than copied blindly."
+    },
+    {
+      "id": "AR-001-FIRST-LIST-CLOCK",
+      "correction": "Removed the unsupported separate 18-month Schedule X/annual-list deadline from AR-001. The 18-month period belongs to the first AGM under s.81; Schedule X under s.36 is evaluated after the relevant AGM. A missing AGM anchor remains UNKNOWN."
+    },
+    {
+      "id": "AUD-001-FORM-23B-SEPARATION",
+      "correction": "Added the existing canonical AUD-001 first-auditor appointment deadline under s.210(6), one calendar month from registration. Form 23B under s.210(2) remains unmapped and uses actual auditor receipt of the company's appointment intimation."
     }
   ],
   "ledger_state": {
@@ -245,7 +263,7 @@
     "new_migration_required": false,
     "definitions_inserted": 0,
     "reason": "Current source/effect/authentication and mapping gates are unresolved; the schema requires a concrete effective_from and source/mapping FKs. No fabricated interval or legal source-authentication event was inserted.",
-    "runtime_integration": "Existing deadline_repository loads approved, authenticated, effective rows; engine.py already consumes source-linked deadline definitions and verified event facts for AGM, annual return, director, allotment, charge and auditor-related paths. The missing work is to complete correct per-rule definitions and resolve event-specific mapping; do not create a parallel runtime."
+    "runtime_integration": "Existing migration 0146 and legal_deadline_definitions.trigger_fact_key are reused. DeadlineDefinition now carries trigger_fact_key; source authentication and product-owner approval snapshots bind the exact key; deadline_due_date_for_rule returns no date if the caller's verified event key is missing or mismatched. Existing engine event paths provide provenance for AGM, annual return, director, allotment, charge, registered office and special resolution; event models with missing provenance remain UNKNOWN. No parallel registry or migration."
   },
   "database_inspection": {
     "mode": "READ_ONLY",
@@ -264,6 +282,9 @@
     "legal_rule_release_events": 0,
     "company_rows": 0,
     "user_rows": 0,
-    "conclusion": "Schema is present through 0149 but its source/mapping/authentication/deadline ledgers are empty. No user row exists for the required created_by foreign keys. Do not write synthetic user IDs, fabricate source records or seed deadline rows until an authorized user is provisioned and source/interval/legal gates are satisfied."
+    "conclusion": "Schema is present through 0149 but its source/mapping/authentication/deadline ledgers are empty. No user row exists for the required created_by foreign keys. Do not write synthetic user IDs, fabricate source records or seed deadline rows until an authorized user is provisioned and source/interval/legal gates are satisfied.",
+    "legal_source_artifacts_metadata_rows": 11,
+    "legal_source_artifacts_with_captured_bytes": 0,
+    "note": "Read-only verification confirms source artifact metadata exists, but captured_bytes is NULL for all 11 rows; legal_sources, mappings, authentications, deadline definitions, release events, users and companies remain empty. No synthetic source or reviewer rows inserted."
   }
 }
