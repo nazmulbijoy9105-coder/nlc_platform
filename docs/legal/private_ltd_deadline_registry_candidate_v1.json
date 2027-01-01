@@ -235,7 +235,7 @@
       "period": 30,
       "unit": "DAYS",
       "calculation_kind": "EVENT_TRIGGERED",
-      "authority": "Companies Act 1994 section 92",
+      "authority": "Companies Act 1994 section 93(2) (30-day post-appointment consent filing); prescribed Form IX itself says see section 92(1)(ka)",
       "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
       "release_state": "BLOCKED_CANONICAL_RULE_MAPPING_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
       "runtime_enabled": false,
@@ -243,7 +243,8 @@
         "DIR-007"
       ],
       "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_DIR-007_SECTION_93_2_MAPPING_REQUIRES_FINAL_REVIEW",
-      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
+      "open_issue": "Material provision/form mismatch: the prescribed Form IX says 'See sec. 92' and cites s.92(1)(ka), while s.93(2) contains the 30-day post-appointment filing obligation. Do not assume the form heading and the 30-day deadline have identical triggers; reconcile exact prescribed form, statutory actor, event and obligation."
     },
     {
       "candidate_id": "FORM-XII-DIRECTOR-PARTICULARS",
@@ -330,7 +331,7 @@
       "period": 21,
       "unit": "DAYS",
       "calculation_kind": "EVENT_TRIGGERED",
-      "authority": "Companies Act 1994 sections 12 and 391",
+      "authority": "Companies Act 1994 section 172(1), read with section 159",
       "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
       "release_state": "BLOCKED_CANONICAL_RULE_MAPPING_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
       "runtime_enabled": false,
@@ -338,7 +339,8 @@
         "CHG-001"
       ],
       "identity_reconciliation_status": "RELATED_IDENTITY_CHG-001_BUT_STATUTORY_PROVISION_MISMATCH_REQUIRES_RECONCILIATION",
-      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
+      "open_issue": "Section 172(1) states the company must notify the Registrar within 21 days after payment/satisfaction of a registrable mortgage or charge. RJSC FAQ currently cross-references sections 12 and 391 for Form XXVIII; reconcile this administrative cross-reference against the operative statutory duty before approval."
     },
     {
       "candidate_id": "FORM-23B-AUDITOR-NOTICE",
