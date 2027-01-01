@@ -1,6 +1,6 @@
 {
   "schema": "nlc.bd.private_limited_deadline_candidate_registry",
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "jurisdiction": "BD",
   "entity_scope": "ORDINARY_PRIVATE_LIMITED_COMPANY",
   "status": "ENGINEERING_CANDIDATE_ONLY",
@@ -61,7 +61,20 @@
         "AGM-001"
       ],
       "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_LEGAL_REVIEW_PENDING",
-      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
+      "event_fact_connection": {
+        "trigger_fact_key": "incorporation_date",
+        "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
+        "accepted_evidence_types": [
+          "CERTIFICATE_OF_INCORPORATION",
+          "RJSC_INCORPORATION_CERTIFICATE"
+        ],
+        "fact_source": "company_facts",
+        "persisted_status_mapping": "company_facts.verification_status=VERIFIED; effective_verification_status=VERIFIED; trust_level=AUTHORIZED_DOCUMENT_BACKED or AUTHORIZED_REFERENCE_BACKED; source_reference or document_id; verified_by and verified_at",
+        "fallback_if_unverified": "UNKNOWN",
+        "computation_allowed": false,
+        "connection_status": "CONNECTED_TO_EXISTING_FACT_PROVENANCE"
+      }
     },
     {
       "candidate_id": "AGM-SUBSEQUENT-15M",
@@ -80,7 +93,20 @@
         "AGM-002"
       ],
       "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_LEGAL_REVIEW_PENDING",
-      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
+      "event_fact_connection": {
+        "trigger_fact_key": "last_agm_date",
+        "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
+        "accepted_evidence_types": [
+          "AGM_MINUTES",
+          "RJSC_AGM_FILING_ACKNOWLEDGEMENT"
+        ],
+        "fact_source": "agms.agm_date / verified AGM history",
+        "persisted_status_mapping": "AGM held/date must be independently verified with evidence ref, reviewer id and verification timestamp; no DECLARED-only date",
+        "fallback_if_unverified": "UNKNOWN",
+        "computation_allowed": false,
+        "connection_status": "CONNECTED_WITH_AGM_EVENT_PROVENANCE_REVIEW"
+      }
     },
     {
       "candidate_id": "AGM-NOTICE",
@@ -101,7 +127,21 @@
         "AGM-004"
       ],
       "identity_reconciliation_status": "TWO_RULE_IDENTITIES_SAME_NOTICE_PERIOD_LEGAL_REVIEW_PENDING",
-      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
+      "event_fact_connection": {
+        "trigger_fact_key": "agm_scheduled_date",
+        "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
+        "accepted_evidence_types": [
+          "AGM_NOTICE",
+          "DISPATCH_RECEIPT",
+          "SHORT_NOTICE_MEMBER_CONSENT"
+        ],
+        "fact_source": "agms.scheduled_date + agm_notice_evidence",
+        "persisted_status_mapping": "Both scheduled date and notice dispatch date must be independently verified from same event evidence; short-notice consent separately verified",
+        "fallback_if_unverified": "UNKNOWN",
+        "computation_allowed": false,
+        "connection_status": "BLOCKED_FACT_PROVENANCE_GAP"
+      }
     },
     {
       "candidate_id": "SCHEDULE-X-ANNUAL-RETURN",
@@ -122,7 +162,20 @@
         "AR-001"
       ],
       "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_LEGAL_REVIEW_PENDING",
-      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
+      "event_fact_connection": {
+        "trigger_fact_key": "agm_date",
+        "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
+        "accepted_evidence_types": [
+          "AGM_MINUTES",
+          "AGM_HELD_VERIFICATION"
+        ],
+        "fact_source": "agms.agm_date",
+        "persisted_status_mapping": "agms.agm_held_verified=true with agm_held_evidence_ref, agm_held_verified_by and agm_held_verified_at; filing outcome separately evidenced",
+        "fallback_if_unverified": "UNKNOWN",
+        "computation_allowed": false,
+        "connection_status": "CONNECTED_TO_AGM_EVENT_PROVENANCE"
+      }
     },
     {
       "candidate_id": "FINANCIAL-STATEMENTS-AGM-30D",
@@ -147,7 +200,20 @@
         "ACC-002"
       ],
       "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_KEEP_SEPARATE_FROM_ACC-001_PRESENTATION_DUTY",
-      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
+      "event_fact_connection": {
+        "trigger_fact_key": "agm_date",
+        "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
+        "accepted_evidence_types": [
+          "AGM_MINUTES",
+          "AGM_HELD_VERIFICATION"
+        ],
+        "fact_source": "agms.agm_date",
+        "persisted_status_mapping": "agms.agm_held_verified=true with evidence ref, independent reviewer and timestamp; financial-statement filing fact separately evidenced",
+        "fallback_if_unverified": "UNKNOWN",
+        "computation_allowed": false,
+        "connection_status": "CONNECTED_TO_AGM_EVENT_PROVENANCE"
+      }
     },
     {
       "candidate_id": "FORM-III-SHARE-CAPITAL-REORGANISATION",
@@ -166,7 +232,20 @@
         "CAP-001"
       ],
       "identity_reconciliation_status": "RELATED_CAPITAL_AUTHORITY_RULE_NOT_A_DEADLINE_EQUIVALENT",
-      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
+      "event_fact_connection": {
+        "trigger_fact_key": "consolidation_division_date",
+        "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
+        "accepted_evidence_types": [
+          "SPECIAL_RESOLUTION",
+          "RJSC_FILING_ACKNOWLEDGEMENT"
+        ],
+        "fact_source": "NO_SUPPORTED_EVENT_MODEL",
+        "persisted_status_mapping": "Existing share_compliance_events event_type constraint has no consolidation/division event; do not coerce ALLOTMENT or CAPITAL_INCREASE_RESOLUTION",
+        "fallback_if_unverified": "UNKNOWN",
+        "computation_allowed": false,
+        "connection_status": "UNCONNECTED_NO_EXISTING_EVENT_TYPE"
+      }
     },
     {
       "candidate_id": "FORM-IV-INCREASE-CAPITAL",
@@ -185,7 +264,20 @@
         "SH-003"
       ],
       "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_LEGAL_REVIEW_PENDING",
-      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
+      "event_fact_connection": {
+        "trigger_fact_key": "capital_increase_date",
+        "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
+        "accepted_evidence_types": [
+          "SPECIAL_RESOLUTION",
+          "RJSC_FILING_ACKNOWLEDGEMENT"
+        ],
+        "fact_source": "share_compliance_events.event_date",
+        "persisted_status_mapping": "event_verified=true, event_evidence_ref, event_verified_by, event_verified_at; event_type=CAPITAL_INCREASE_RESOLUTION and filing_form=FORM_IV",
+        "fallback_if_unverified": "UNKNOWN",
+        "computation_allowed": false,
+        "connection_status": "CONNECTED_TO_EXISTING_VERIFIED_EVENT_MODEL"
+      }
     },
     {
       "candidate_id": "FORM-VI-REGISTERED-OFFICE",
@@ -204,7 +296,21 @@
         "OFF-001"
       ],
       "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_LEGAL_REVIEW_PENDING",
-      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
+      "event_fact_connection": {
+        "trigger_fact_key": "office_establishment_or_change_date",
+        "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
+        "accepted_evidence_types": [
+          "BOARD_RESOLUTION",
+          "LEASE_OR_OCCUPANCY_EVIDENCE",
+          "RJSC_FILING_ACKNOWLEDGEMENT"
+        ],
+        "fact_source": "registered_office_history.effective_date/change_date",
+        "persisted_status_mapping": "registered_office_history currently has no evidence_ref, verified_by or verified_at columns; do not infer independent verification from row existence",
+        "fallback_if_unverified": "UNKNOWN",
+        "computation_allowed": false,
+        "connection_status": "BLOCKED_FACT_PROVENANCE_GAP"
+      }
     },
     {
       "candidate_id": "FORM-VIII-SPECIAL-RESOLUTION",
@@ -224,7 +330,20 @@
         "CAP-004"
       ],
       "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_LEGAL_REVIEW_PENDING",
-      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
+      "event_fact_connection": {
+        "trigger_fact_key": "resolution_meeting_date",
+        "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
+        "accepted_evidence_types": [
+          "SPECIAL_RESOLUTION_MINUTES",
+          "RJSC_FILING_ACKNOWLEDGEMENT"
+        ],
+        "fact_source": "compliance_events / special_resolution facts",
+        "persisted_status_mapping": "Current compliance_events row has no independent verification actor/evidence provenance; separate fact verification required",
+        "fallback_if_unverified": "UNKNOWN",
+        "computation_allowed": false,
+        "connection_status": "BLOCKED_FACT_PROVENANCE_GAP"
+      }
     },
     {
       "candidate_id": "FORM-IX-DIRECTOR-CONSENT",
@@ -244,7 +363,21 @@
       ],
       "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_DIR-007_SECTION_93_2_MAPPING_REQUIRES_FINAL_REVIEW",
       "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
-      "open_issue": "Material provision/form mismatch: the prescribed Form IX says 'See sec. 92' and cites s.92(1)(ka), while s.93(2) contains the 30-day post-appointment filing obligation. Do not assume the form heading and the 30-day deadline have identical triggers; reconcile exact prescribed form, statutory actor, event and obligation."
+      "open_issue": "Material provision/form mismatch: the prescribed Form IX says 'See sec. 92' and cites s.92(1)(ka), while s.93(2) contains the 30-day post-appointment filing obligation. Do not assume the form heading and the 30-day deadline have identical triggers; reconcile exact prescribed form, statutory actor, event and obligation.",
+      "event_fact_connection": {
+        "trigger_fact_key": "director_appointment_date",
+        "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
+        "accepted_evidence_types": [
+          "BOARD_RESOLUTION",
+          "WRITTEN_DIRECTOR_CONSENT",
+          "RJSC_FILING_ACKNOWLEDGEMENT"
+        ],
+        "fact_source": "directors.appointment_date",
+        "persisted_status_mapping": "directors.appointment_date_verified=true with evidence_ref, verified_by and verified_at; legal proposition/Form IX 30-day filing remains disputed",
+        "fallback_if_unverified": "UNKNOWN",
+        "computation_allowed": false,
+        "connection_status": "BLOCKED_LEGAL_PROPOSITION_REVIEW"
+      }
     },
     {
       "candidate_id": "FORM-XII-DIRECTOR-PARTICULARS",
@@ -265,7 +398,21 @@
         "DIR-002"
       ],
       "identity_reconciliation_status": "TWO_EVENT_SPECIFIC_RULE_IDENTITIES_LEGAL_REVIEW_PENDING",
-      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
+      "event_fact_connection": {
+        "trigger_fact_key": "director_appointment_or_change_date",
+        "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
+        "accepted_evidence_types": [
+          "BOARD_RESOLUTION",
+          "RESIGNATION_OR_REMOVAL_RECORD",
+          "FORM_XII_ACKNOWLEDGEMENT"
+        ],
+        "fact_source": "directors appointment/departure event fields",
+        "persisted_status_mapping": "appointment_date_verified/departure_date_verified with matching evidence ref, reviewer id and timestamp; filing status separately verified",
+        "fallback_if_unverified": "UNKNOWN",
+        "computation_allowed": false,
+        "connection_status": "CONNECTED_TO_EXISTING_DIRECTOR_EVENT_PROVENANCE"
+      }
     },
     {
       "candidate_id": "FORM-XV-RETURN-ALLOTMENT",
@@ -284,7 +431,21 @@
         "SH-001"
       ],
       "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_LEGAL_REVIEW_PENDING",
-      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
+      "event_fact_connection": {
+        "trigger_fact_key": "allotment_date",
+        "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
+        "accepted_evidence_types": [
+          "ALLOTMENT_RESOLUTION",
+          "ALLOTMENT_REGISTER",
+          "RJSC_FORM_XV_ACKNOWLEDGEMENT"
+        ],
+        "fact_source": "share_compliance_events.event_date",
+        "persisted_status_mapping": "event_type=ALLOTMENT; event_verified=true with event_evidence_ref, event_verified_by and event_verified_at; filing status separately verified",
+        "fallback_if_unverified": "UNKNOWN",
+        "computation_allowed": false,
+        "connection_status": "CONNECTED_TO_EXISTING_VERIFIED_EVENT_MODEL"
+      }
     },
     {
       "candidate_id": "FORM-XVIII-CHARGE-CREATION",
@@ -303,7 +464,21 @@
         "CAP-002"
       ],
       "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_CAP-002_SECTION_159_1",
-      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
+      "event_fact_connection": {
+        "trigger_fact_key": "charge_creation_date",
+        "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
+        "accepted_evidence_types": [
+          "CHARGE_INSTRUMENT",
+          "LOAN_OR_SECURITY_AGREEMENT",
+          "RJSC_FORM_XVIII_ACKNOWLEDGEMENT"
+        ],
+        "fact_source": "company_charges.creation_date",
+        "persisted_status_mapping": "creation_date_verified=true with creation_date_evidence_ref, creation_date_verified_by and creation_date_verified_at; registrability under s.159 separately verified",
+        "fallback_if_unverified": "UNKNOWN",
+        "computation_allowed": false,
+        "connection_status": "CONNECTED_TO_EXISTING_CHARGE_PROVENANCE"
+      }
     },
     {
       "candidate_id": "FORM-XIX-CHARGE-MODIFICATION",
@@ -320,7 +495,20 @@
       "runtime_enabled": false,
       "canonical_rule_ids": [],
       "identity_reconciliation_status": "NO_EXACT_CANONICAL_RULE_IDENTITY_IN_85_RULE_CATALOGUE",
-      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
+      "event_fact_connection": {
+        "trigger_fact_key": "charge_modification_date",
+        "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
+        "accepted_evidence_types": [
+          "CHARGE_MODIFICATION_INSTRUMENT",
+          "RJSC_FORM_XIX_ACKNOWLEDGEMENT"
+        ],
+        "fact_source": "NO_SUPPORTED_CHARGE_MODIFICATION_EVENT_FIELD",
+        "persisted_status_mapping": "company_charges has no modification_date / modification verification provenance fields; do not substitute charge creation date",
+        "fallback_if_unverified": "UNKNOWN",
+        "computation_allowed": false,
+        "connection_status": "UNCONNECTED_NO_EXISTING_EVENT_FIELD"
+      }
     },
     {
       "candidate_id": "FORM-XXVIII-CHARGE-SATISFACTION",
@@ -340,7 +528,21 @@
       ],
       "identity_reconciliation_status": "RELATED_IDENTITY_CHG-001_BUT_STATUTORY_PROVISION_MISMATCH_REQUIRES_RECONCILIATION",
       "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
-      "open_issue": "Section 172(1) states the company must notify the Registrar within 21 days after payment/satisfaction of a registrable mortgage or charge. RJSC FAQ currently cross-references sections 12 and 391 for Form XXVIII; reconcile this administrative cross-reference against the operative statutory duty before approval."
+      "open_issue": "Section 172(1) states the company must notify the Registrar within 21 days after payment/satisfaction of a registrable mortgage or charge. RJSC FAQ currently cross-references sections 12 and 391 for Form XXVIII; reconcile this administrative cross-reference against the operative statutory duty before approval.",
+      "event_fact_connection": {
+        "trigger_fact_key": "charge_satisfaction_date",
+        "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
+        "accepted_evidence_types": [
+          "LENDER_SATISFACTION_LETTER",
+          "DISCHARGE_INSTRUMENT",
+          "RJSC_FORM_XXVIII_ACKNOWLEDGEMENT"
+        ],
+        "fact_source": "company_charges.satisfaction_date",
+        "persisted_status_mapping": "satisfaction_verified=true with satisfaction_evidence_ref, satisfaction_verified_by and satisfaction_verified_at; statutory provision must be reconciled to s.172(1)",
+        "fallback_if_unverified": "UNKNOWN",
+        "computation_allowed": false,
+        "connection_status": "CONNECTED_TO_EXISTING_CHARGE_PROVENANCE_LEGAL_MAPPING_BLOCKED"
+      }
     },
     {
       "candidate_id": "FORM-23B-AUDITOR-NOTICE",
@@ -357,7 +559,21 @@
       "open_issue": "Do not map this to DIR-007: NLC's existing DIR-007 proposition concerns a different director-related filing. Reconcile Form 23B against the exact auditor appointment/notice provision, actor and trigger before assigning a canonical identity.",
       "canonical_rule_ids": [],
       "identity_reconciliation_status": "NO_EXACT_CANONICAL_RULE_IDENTITY; DO_NOT_REUSE_AUD-004_OR_AUD-001",
-      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
+      "event_fact_connection": {
+        "trigger_fact_key": "auditor_appointment_info_received_date",
+        "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
+        "accepted_evidence_types": [
+          "AUDITOR_ACKNOWLEDGED_APPOINTMENT_NOTICE",
+          "DATED_AUDITOR_RECEIPT",
+          "VERIFIABLE_ELECTRONIC_DELIVERY_RECEIPT"
+        ],
+        "fact_source": "company_facts if supported by CompanyProfile; receipt evidence",
+        "persisted_status_mapping": "Date must prove actual auditor receipt; board appointment date is not a substitute; no canonical rule ID exists in the 85-rule catalogue",
+        "fallback_if_unverified": "UNKNOWN",
+        "computation_allowed": false,
+        "connection_status": "UNCONNECTED_NO_CANONICAL_RULE_IDENTITY"
+      }
     }
   ],
   "separate_scopes": {
@@ -392,5 +608,13 @@
     "Require independent source authentication and append-only product-owner legal approval before enabling any definition.",
     "Add boundary, missing-fact, wrong-company-type, historical-version, duplicate-definition and verified-nonfiling tests.",
     "Run the exact final-commit CI and migration rehearsal before any deployment."
-  ]
+  ],
+  "connection_contract_policy": {
+    "required_status": "INDEPENDENTLY_VERIFIED",
+    "database_status_mapping": "CompanyFact verification_status=VERIFIED plus effective verification, authorized trust level, evidence reference/document, verified_by and verified_at; event-specific tables must satisfy their own provenance constraints.",
+    "contradictions": "Conflicting active versions or disputed facts return REQUIRES_LAWYER_JUDGMENT; do not choose latest date silently.",
+    "company_scope": "Verified company classification PRIVATE_LIMITED required for RJSC_PRIVATE_LTD definitions.",
+    "runtime_activation": "Existing legal_deadline_definitions.trigger_fact_key must be populated; deadline approval event must snapshot the exact trigger_fact_key; missing or mismatched key fails closed.",
+    "release_state": "All candidate definitions remain disabled and computation_allowed=false until primary source authentication, legal approval, canonical identity and fact provenance all pass."
+  }
 }
