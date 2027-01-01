@@ -25,6 +25,15 @@ def test_rule_mapping_ledger_keeps_uploads_optional_and_release_closed():
     report = legal_mapping_completion_report()
     assert report["coverage"]["file_upload_required_rules"] == 0
     assert report["coverage"]["scoring_release_eligible_rules"] == 0
+    for metric in (
+        "rules_with_source_capture_hash",
+        "rules_with_matching_source_capture_hash",
+        "rules_with_issuing_authority",
+        "rules_with_source_revision_history",
+        "rules_with_complete_fact_input_contracts",
+        "rules_with_all_fact_inputs_evidence_linked",
+    ):
+        assert metric in report["coverage"]
     assert report["policy"]["legal_score_release_enabled"] is False
     assert report["policy"]["missing_mandatory_information_state"] == "NOT_EVALUATED"
 
