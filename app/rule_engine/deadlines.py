@@ -363,6 +363,7 @@ def deadline_due_date_for_rule(
     event_date: date | datetime | None,
     *,
     event_type: str | None = None,
+    trigger_fact_key: str | None = None,
     timezone: str = DEFAULT_TIMEZONE,
 ) -> date | None:
     """Return the due date from the active table snapshot; unresolved rows fail closed."""
@@ -372,6 +373,10 @@ def deadline_due_date_for_rule(
         rule_id, event_date, event_type=event_type, timezone=timezone
     )
     if definition is None:
+        return None
+    # Bind the caller's verified event fact to the exact fact key approved
+    # with this deadline definition. A missing or mismatched key is UNKNOWN.
+    if definition.trigger_fact_key is not None and trigger_fact_key != definition.trigger_fact_key:
         return None
     if (
         not definition.enabled
@@ -399,6 +404,7 @@ def deadline_table_hash(definitions: Iterable[DeadlineDefinition]) -> str:
             "effective_to": row.effective_to.isoformat() if row.effective_to else None,
             "form": row.form,
             "anchor_event": row.anchor_event,
+            "trigger_fact_key": row.trigger_fact_key,
             "deadline_days": row.deadline_days,
             "statutory_section": row.statutory_section,
             "source_url": row.source_url,
