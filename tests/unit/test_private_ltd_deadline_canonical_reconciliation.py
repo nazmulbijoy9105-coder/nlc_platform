@@ -67,11 +67,17 @@ def test_every_candidate_has_a_fail_closed_event_fact_connection():
     ]
 
 
-def test_source_capture_matrix_does_not_mistake_metadata_for_captured_bytes():
+def test_source_capture_matrix_records_one_hash_verified_staging_original():
     matrix = load(ROOT / "docs/legal/private_ltd_deadline_source_authentication_matrix_v1.json")
-    assert matrix["staging_integrity_snapshot"]["legal_source_artifacts_rows"] == 11
-    assert matrix["staging_integrity_snapshot"]["captured_bytes_non_null_rows"] == 0
+    assert matrix["staging_integrity_snapshot"]["legal_source_artifacts_rows"] == 12
+    assert matrix["staging_integrity_snapshot"]["captured_bytes_non_null_rows"] == 1
     assert matrix["staging_integrity_snapshot"]["legal_source_authentications_rows"] == 0
+    gazette = next(
+        x for x in matrix["sources"]
+        if x["source_id"] == "SRC-COMPANIES-SECOND-AMENDMENT-2020"
+    )
+    assert gazette["staging_hash_matches"] is True
+    assert gazette["staging_authentication_status"] == "NOT_AUTHENTICATED"
     assert matrix["release_policy"]["all_candidate_deadlines_enabled"] is False
 
 
