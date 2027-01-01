@@ -29,7 +29,10 @@
       "gazette_date": "2020-11-26",
       "pages": "12417-12427",
       "sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
-      "status": "PRODUCT_OWNER_CAPTURE_AUTHENTICATION_RECORDED; INDEPENDENT_LEGAL_AUTHENTICATION_PENDING"
+      "status": "ORIGINAL_BYTES_CAPTURED_IN_STAGING; SHA256_AND_BYTE_LENGTH_VERIFIED; INDEPENDENT_LEGAL_AUTHENTICATION_PENDING",
+      "staging_artifact_id": "0da921e4-bd63-4d82-8f2e-8050ba96410b",
+      "byte_length": 205042,
+      "sha256_recomputed": true
     },
     {
       "source_id": "BD_DPP_SRO_321_LAW_1994",
@@ -287,9 +290,11 @@
     "company_rows": 0,
     "user_rows": 0,
     "conclusion": "Schema is present through 0149 but its source/mapping/authentication/deadline ledgers are empty. No user row exists for the required created_by foreign keys. Do not write synthetic user IDs, fabricate source records or seed deadline rows until an authorized user is provisioned and source/interval/legal gates are satisfied.",
-    "legal_source_artifacts_metadata_rows": 11,
-    "legal_source_artifacts_with_captured_bytes": 0,
-    "note": "Read-only verification confirms source artifact metadata exists, but captured_bytes is NULL for all 11 rows; legal_sources, mappings, authentications, deadline definitions, release events, users and companies remain empty. No synthetic source or reviewer rows inserted."
+    "legal_source_artifacts_metadata_rows": 12,
+    "legal_source_artifacts_with_captured_bytes": 1,
+    "note": "Read-only snapshot plus one staging source-artifact capture write: 12 legal_source_artifacts rows now exist; exactly one (Act 24/2020 Gazette PDF) has captured_bytes, with pgcrypto SHA-256 and byte length matching the repository artifact. Its authentication_status remains NOT_AUTHENTICATED with no reviewer. legal_sources, mappings, source authentications, deadline definitions, release events, users, Neon Auth users and companies remain empty. No synthetic reviewer or legal-authentication rows inserted.",
+    "neon_auth_users": 0,
+    "company_facts_rows": 0
   },
   "penalty_reconciliation": {
     "policy": "Penalty consequences are not deadline definitions and do not create canonical rule identities. Never attach a penalty to a rule solely because the subject area is similar. All amounts remain disabled until exact primary Act text, liable person, trigger, continuing-default calculation and effective interval are verified.",
