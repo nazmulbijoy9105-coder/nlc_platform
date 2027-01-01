@@ -26,6 +26,10 @@ def rule_mapping_completion(rule_id: str) -> dict[str, Any]:
         blockers.append("PRIMARY_SOURCE_NOT_AUTHENTICATED")
     if not source.source_text_sha256:
         blockers.append("SOURCE_TEXT_SHA256_MISSING")
+    elif len(source.source_text_sha256) != 64 or any(ch not in "0123456789abcdef" for ch in source.source_text_sha256.lower()):
+        blockers.append("SOURCE_TEXT_SHA256_INVALID")
+    if source.source_status == "VERIFIED_PRIMARY_SOURCE" and source.source_capture_sha256 != source.source_text_sha256:
+        blockers.append("AUTHENTICATED_HASH_DOES_NOT_MATCH_CAPTURED_BYTES")
     if not source.source_verified_by or not source.source_verified_at:
         blockers.append("SOURCE_VERIFICATION_AUDIT_MISSING")
     if source.operative_interval_status != "RESOLVED":
@@ -41,10 +45,24 @@ def rule_mapping_completion(rule_id: str) -> dict[str, Any]:
     provisional_types = [item.key for item in rule.fact_inputs if item.type_mapping_status == "PROVISIONAL_STRING_FALLBACK_REQUIRES_DOMAIN_VALIDATION"]
     if provisional_types:
         blockers.append("FACT_INPUT_TYPES_REQUIRE_DOMAIN_VALIDATION")
+    declared_fact_keys = {item.key for item in rule.fact_inputs}
+    approved_roles = [role for role in rule.evidence_information_requirements if role.mapping_approval_status == "APPROVED"]
+    malformed_approvals = [
+        role.evidence_type
+        for role in approved_roles
+        if not role.mapping_approved_by
+        or not role.mapping_approved_at
+        or not role.mapping_approval_rationale
+        or not role.linked_fact_keys
+        or not set(role.linked_fact_keys) <= declared_fact_keys
+    ]
+    if malformed_approvals:
+        blockers.append("EVIDENCE_ROLE_APPROVAL_AUDIT_OR_FACT_BINDING_INVALID")
     approved_fact_keys = {
         fact_key
-        for role in rule.evidence_information_requirements
-        if role.mapping_approval_status == "APPROVED"
+        for role in approved_roles
+        if role.mapping_approved_by and role.mapping_approved_at and role.mapping_approval_rationale
+        and set(role.linked_fact_keys) <= declared_fact_keys
         for fact_key in role.linked_fact_keys
     }
     unlinked_facts = [item.key for item in rule.fact_inputs if item.key not in approved_fact_keys]
@@ -80,6 +98,8 @@ def rule_mapping_completion(rule_id: str) -> dict[str, Any]:
         "unlinked_fact_keys": unlinked_facts,
         "evidence_role_count": len(rule.evidence_information_requirements),
         "pending_evidence_roles": pending_roles,
+        "malformed_approved_evidence_roles": malformed_approvals,
+        "approved_fact_keys": sorted(approved_fact_keys),
         "evaluator_mapping_status": rule.evaluator_mapping_status,
         "information_contract_status": rule.information_contract_status,
         "closure_blockers": blockers,
