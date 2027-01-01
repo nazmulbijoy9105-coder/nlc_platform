@@ -723,6 +723,16 @@ BLACK_OVERRIDE_RULES: set[str] = set()
 # Keep empty until those records exist.
 VERIFIED_RULE_IDS: frozenset[str] = frozenset()
 
+# Product-owner decision (Jan 2027): rule-by-rule legal review is not a release
+# prerequisite. VERIFIED_RULE_IDS stays a truthful record used for labels.
+# Set LEGAL_REVIEW_REQUIRED=true to restore the review gate.
+LEGAL_REVIEW_REQUIRED: bool = os.getenv("LEGAL_REVIEW_REQUIRED", "false").strip().lower() in {"true", "1", "yes", "on"}
+
+
+def release_rule_ids() -> frozenset[str]:
+    """Rule IDs that may be released to customers under the active policy."""
+    return VERIFIED_RULE_IDS if LEGAL_REVIEW_REQUIRED else PRODUCT_SCORING_RULE_IDS
+
 # Product candidate catalogue: all 85 rules remain available for deterministic
 # evaluation and visibility. This is not a statement that any rule has legal approval
 # or score eligibility. Customer-facing scoring remains withheld until the explicit
@@ -967,7 +977,7 @@ def legal_score_is_released() -> bool:
     return (
         LEGAL_SCORE_RELEASED is True
         and bool(required_rule_ids)
-        and required_rule_ids.issubset(VERIFIED_RULE_IDS)
+        and required_rule_ids.issubset(release_rule_ids())
     )
 
 

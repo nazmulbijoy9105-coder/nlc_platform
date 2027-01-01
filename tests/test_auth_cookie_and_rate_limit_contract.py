@@ -129,13 +129,13 @@ def test_auth_sensitive_routes_have_route_specific_shared_rate_limits():
         assert any(limit in decorator for decorator in decorators), name
 
 
-def test_public_signup_is_disabled_for_all_production_runtimes():
+def test_public_signup_is_controlled_only_by_the_switch():
     functions = {
         node.name: node for node in TREE.body
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
     }
     signup = ast.get_source_segment(SOURCE, functions["signup"])
-    assert "cfg.is_production_runtime" in signup
+    assert "cfg.is_production_runtime" not in signup
     assert "cfg.ALLOW_PUBLIC_SIGNUP" in signup
     assert "IntegrityError" in signup
     assert "await db.rollback()" in signup

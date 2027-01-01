@@ -526,7 +526,7 @@ async def signup(
     from app.models.enums import UserRole
 
     cfg = get_settings()
-    if cfg.is_production_runtime or not cfg.ALLOW_PUBLIC_SIGNUP:
+    if not cfg.ALLOW_PUBLIC_SIGNUP:
         raise HTTPException(status_code=403, detail="Signup is disabled")
 
     normalized_email = body.email.strip().casefold()

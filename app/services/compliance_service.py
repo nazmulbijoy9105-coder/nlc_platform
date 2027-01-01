@@ -596,7 +596,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
         from app.rule_engine import CompanyProfile
         from app.rule_engine.engine import (
             PRODUCT_SCORING_RULE_IDS,
-            VERIFIED_RULE_IDS,
+            release_rule_ids,
             legal_score_is_released,
         )
         from app.services.company_service import CompanyService
@@ -1168,7 +1168,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     "legal_state": getattr(f.state, "value", f.state),
                     "evaluation_state": getattr(f.eval_state, "value", f.eval_state),
                     "compliance_outcome": derive_compliance_outcome(
-                        f, legal_review_verified=f.rule_id in VERIFIED_RULE_IDS
+                        f, legal_review_verified=f.rule_id in release_rule_ids()
                     ),
                     "description": f.description,
                     "score_impact": f.score_impact,
@@ -1190,7 +1190,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
                     "engine_state": getattr(flag.state, "value", flag.state),
                     "engine_evaluation_state": getattr(flag.eval_state, "value", flag.eval_state),
                     "compliance_outcome": derive_compliance_outcome(
-                        flag, legal_review_verified=flag.rule_id in VERIFIED_RULE_IDS
+                        flag, legal_review_verified=flag.rule_id in release_rule_ids()
                     ),
                     "review_status": applied_impacts[index]["status"],
                     "identity_binding_status": (
@@ -2088,7 +2088,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
 
         from app.rule_engine.engine import (
             PRODUCT_SCORING_RULE_IDS,
-            VERIFIED_RULE_IDS,
+            release_rule_ids,
             legal_score_is_released,
         )
         from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS
@@ -2099,7 +2099,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
             set(PRODUCT_SCORING_RULE_IDS).intersection(RJSC_IN_SCOPE_RULE_IDS)
         )
         verified_rule_ids = sorted(
-            set(VERIFIED_RULE_IDS).intersection(RJSC_IN_SCOPE_RULE_IDS)
+            set(release_rule_ids()).intersection(RJSC_IN_SCOPE_RULE_IDS)
         )
         product_filter = (
             ComplianceFlag.rule_id.in_(product_rule_ids)

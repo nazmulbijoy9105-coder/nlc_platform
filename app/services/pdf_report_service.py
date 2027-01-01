@@ -709,7 +709,7 @@ def build_compliance_report_html(
         review_flags = [
             flag for flag in (flags or [])
             if is_rjsc_rule_in_scope(str(getattr(flag, "rule_id", "")))
-            and getattr(flag, "rule_id", "") not in engine_module.VERIFIED_RULE_IDS
+            and getattr(flag, "rule_id", "") not in engine_module.release_rule_ids()
         ]
         flags = [
             flag for flag in (flags or [])

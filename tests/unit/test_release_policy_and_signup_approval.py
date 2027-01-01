@@ -1,0 +1,50 @@
+from types import SimpleNamespace
+import uuid
+
+import pytest
+from fastapi import HTTPException
+
+import app.rule_engine.engine as engine
+from app.api.admin import approve_signup
+from app.models.enums import UserRole
+
+
+def test_release_needs_only_the_switch_when_review_not_required(monkeypatch):
+    monkeypatch.setattr(engine, "LEGAL_REVIEW_REQUIRED", False)
+    monkeypatch.setattr(engine, "LEGAL_SCORE_RELEASED", True)
+    assert engine.VERIFIED_RULE_IDS == frozenset()
+    assert engine.legal_score_is_released() is True
+    monkeypatch.setattr(engine, "LEGAL_SCORE_RELEASED", False)
+    assert engine.legal_score_is_released() is False
+
+
+def test_review_gate_can_be_restored(monkeypatch):
+    monkeypatch.setattr(engine, "LEGAL_REVIEW_REQUIRED", True)
+    monkeypatch.setattr(engine, "LEGAL_SCORE_RELEASED", True)
+    assert engine.legal_score_is_released() is False
+
+
+class _DB:
+    def __init__(self, user):
+        self.user, self.committed = user, False
+
+    async def execute(self, _stmt):
+        return SimpleNamespace(scalar_one_or_none=lambda: self.user)
+
+    async def commit(self):
+        self.committed = True
+
+
+async def test_approval_activates_pending_signup():
+    user = SimpleNamespace(is_active=False, role=UserRole.CLIENT_VIEW_ONLY)
+    db = _DB(user)
+    await approve_signup(str(uuid.uuid4()), admin=None, db=db)
+    assert user.is_active and user.role == UserRole.CLIENT_DIRECTOR and db.committed
+
+
+@pytest.mark.parametrize("active,role", [(True, UserRole.CLIENT_VIEW_ONLY), (False, UserRole.ADMIN_STAFF)])
+async def test_approval_rejects_non_pending_users(active, role):
+    db = _DB(SimpleNamespace(is_active=active, role=role))
+    with pytest.raises(HTTPException) as exc:
+        await approve_signup(str(uuid.uuid4()), admin=None, db=db)
+    assert exc.value.status_code == 409 and not db.committed

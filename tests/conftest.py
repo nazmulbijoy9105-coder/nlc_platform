@@ -28,6 +28,9 @@ Usage:
 """
 
 from __future__ import annotations
+import os
+# Existing suites exercise the review-gated policy; the default-off policy has its own tests.
+os.environ.setdefault("LEGAL_REVIEW_REQUIRED", "true")
 
 import asyncio
 import os
