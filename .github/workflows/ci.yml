@@ -515,7 +515,7 @@ jobs:
           env -u NLC_ATOMIC_MIGRATION_CHAIN alembic upgrade head
           env -u NLC_ATOMIC_MIGRATION_CHAIN alembic upgrade head
           alembic current
-          EXPECTED_HEAD="0152_immutable_rjsc_filing_verification"
+          EXPECTED_HEAD="0153_merge_traceability_and_rjsc_filing_heads"
           ACTUAL_HEAD="$(psql -h localhost -U nlc_test -d nlc_test -Atc "SELECT version_num FROM public.alembic_version")"
           test "$ACTUAL_HEAD" = "$EXPECTED_HEAD"
           # Both enums are independently used for withheld scores and findings.

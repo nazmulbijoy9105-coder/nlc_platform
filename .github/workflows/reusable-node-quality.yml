@@ -26,6 +26,16 @@ on:
         required: false
         type: string
         default: ""
+      cache:
+        description: Package manager used for dependency caching (npm, yarn or pnpm); empty disables caching for callers without a lockfile
+        required: false
+        type: string
+        default: "npm"
+      cache-dependency-path:
+        description: Lockfile path(s) for the dependency cache key; empty uses the package manager default
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -38,11 +48,12 @@ jobs:
       - name: Checkout caller repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js and npm cache
+      - name: Set up Node.js and package cache
         uses: actions/setup-node@v4
         with:
           node-version: ${{ inputs.node-version }}
-          cache: npm
+          cache: ${{ inputs.cache }}
+          cache-dependency-path: ${{ inputs.cache-dependency-path }}
 
       - name: Install dependencies
         shell: bash
