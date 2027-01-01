@@ -79,7 +79,10 @@ def test_unresolved_core_facts_withhold_the_score(monkeypatch, build_profile):
 
 
 def test_blockers_rule():
-    flag = lambda r: SimpleNamespace(rule_id=r, eval_state="UNKNOWN")
+
+    def flag(rule_id):
+        return SimpleNamespace(rule_id=rule_id, eval_state="UNKNOWN")
+
     assert engine.unresolved_score_blockers([]) == []
     assert engine.unresolved_score_blockers([flag("AR-001")]) == ["AR-001"]
     assert engine.unresolved_score_blockers([flag("INC-003")]) == []

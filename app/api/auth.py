@@ -1,3 +1,4 @@
+from datetime import UTC
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -526,9 +527,9 @@ async def signup(
     Signup has one public response shape and never issues credentials. Account
     activation/login follows the separately controlled onboarding flow.
     """
-    from app.core.security import hash_password, validate_password_strength
-    from datetime import datetime, timezone
+    from datetime import datetime
 
+    from app.core.security import hash_password, validate_password_strength
     from app.models.enums import UserRole
 
     cfg = get_settings()
@@ -555,7 +556,7 @@ async def signup(
         role=UserRole.CLIENT_VIEW_ONLY,
         password_hash=hash_password(body.password),
         is_active=False,
-        terms_accepted_at=datetime.now(timezone.utc),
+        terms_accepted_at=datetime.now(UTC),
         terms_version=TERMS_VERSION,
     )
     db.add(user)
