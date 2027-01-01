@@ -87,6 +87,39 @@ def test_form_23b_and_form_xix_are_not_forced_into_nearby_rules():
     assert "CAP-002" not in form_xix_rows[0]["canonical_rule_ids"]
 
 
+
+def test_form_xxviii_maps_to_charge_satisfaction_chg001_under_s172_1():
+    candidates = load(CANDIDATES)
+    row = next(
+        x for x in candidates["records"]
+        if x["candidate_id"] == "FORM-XXVIII-CHARGE-SATISFACTION"
+    )
+    assert row["canonical_rule_ids"] == ["CHG-001"]
+    assert row["identity_reconciliation_status"] == (
+        "EXACT_IDENTITY_MATCH_STATUTORY_PROVISION_CORRECTED_TO_S172_1"
+    )
+    assert "s.172(1)" in row["authority"]
+
+
+def test_2020_gazette_repository_bytes_hash_recomputed_and_matches():
+    matrix = load(ROOT / "docs/legal/private_ltd_deadline_source_authentication_matrix_v1.json")
+    gazette = next(
+        x for x in matrix["sources"]
+        if x["source_id"] == "SRC-COMPANIES-SECOND-AMENDMENT-2020"
+    )
+    assert gazette["repository_artifact_bytes"] == 205042
+    assert gazette["recomputed_sha256"] == gazette["recorded_sha256"]
+    assert gazette["hash_matches_existing_register"] is True
+    assert "INDEPENDENT_LEGAL_AUTHENTICATION_PENDING" in gazette["source_authentication_status"]
+
+
+def test_rjsc_private_company_faq_form_vi_scope_is_not_assumed():
+    matrix = load(ROOT / "docs/legal/private_ltd_deadline_source_authentication_matrix_v1.json")
+    faq = next(x for x in matrix["sources"] if x["source_id"] == "SRC-RJSC-EBRS-FAQ")
+    assert any("Form VI" in issue and "legal review" in issue for issue in faq["private_company_deadline_claims"]["scope_discrepancies"])
+    assert any("Form IX" in issue and "s.93(2)" in issue for issue in faq["private_company_deadline_claims"]["scope_discrepancies"])
+
+
 def test_form_xii_has_separate_appointment_and_cessation_rule_identities():
     candidates = load(CANDIDATES)
     row = next(x for x in candidates["records"] if x["candidate_id"] == "FORM-XII-DIRECTOR-PARTICULARS")
