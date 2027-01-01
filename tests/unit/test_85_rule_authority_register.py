@@ -4,7 +4,7 @@ import copy
 import json
 from pathlib import Path
 
-from scripts.validate_85_rule_authority_register import assess_rule, validate
+from scripts.validate_85_rule_authority_register import assess_captured_source_bytes, assess_rule, validate
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -116,3 +116,68 @@ def test_scope_source_completeness_does_not_require_individual_legal_approval_re
     assert result["provision_text_locator_checks_required"] is True
     assert result["legal_authenticity_established"] is False
     assert result["scoring_release_authorized"] is False
+
+
+def test_captured_source_byte_verifier_checks_real_bytes_hash_and_length(tmp_path):
+    import hashlib
+
+    payload = b"official source bytes for integrity test"
+    artifact = tmp_path / "source.bin"
+    artifact.write_bytes(payload)
+    register = {
+        "sources": [{
+            "source_id": "TEST-SOURCE-001",
+            "artifact_path": "source.bin",
+            "sha256": hashlib.sha256(payload).hexdigest(),
+            "bytes": len(payload),
+            "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        }]
+    }
+    result = assess_captured_source_bytes(register, root=tmp_path)
+    assert result["complete"] is True
+    assert result["verified_byte_count"] == 1
+    assert result["sources"][0]["byte_integrity_verified"] is True
+    assert result["sources"][0]["legal_authenticity_established"] is False
+
+
+def test_captured_source_byte_verifier_rejects_hash_and_length_mismatch(tmp_path):
+    artifact = tmp_path / "source.bin"
+    artifact.write_bytes(b"actual source bytes")
+    register = {
+        "sources": [{
+            "source_id": "TEST-SOURCE-002",
+            "artifact_path": "source.bin",
+            "sha256": "0" * 64,
+            "bytes": 999,
+            "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        }]
+    }
+    result = assess_captured_source_bytes(register, root=tmp_path)
+    assert result["complete"] is False
+    assert "CAPTURED_BYTES_SHA256_MISMATCH" in result["sources"][0]["errors"]
+    assert "CAPTURED_BYTES_LENGTH_MISMATCH" in result["sources"][0]["errors"]
+
+
+def test_captured_source_byte_verifier_rejects_missing_and_path_escape(tmp_path):
+    register = {
+        "sources": [
+            {
+                "source_id": "TEST-MISSING",
+                "artifact_path": "missing.bin",
+                "sha256": "1" * 64,
+                "bytes": 10,
+                "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            },
+            {
+                "source_id": "TEST-ESCAPE",
+                "artifact_path": "../outside.bin",
+                "sha256": "2" * 64,
+                "bytes": 10,
+                "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+            },
+        ]
+    }
+    result = assess_captured_source_bytes(register, root=tmp_path)
+    assert result["complete"] is False
+    assert "CAPTURED_ARTIFACT_NOT_FOUND_OR_UNREADABLE" in result["sources"][0]["errors"]
+    assert "ARTIFACT_PATH_ESCAPES_REPOSITORY" in result["sources"][1]["errors"]
