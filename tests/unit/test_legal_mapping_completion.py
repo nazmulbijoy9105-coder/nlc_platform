@@ -33,3 +33,13 @@ def test_unknown_rule_has_no_implicit_mapping():
     import pytest
     with pytest.raises(KeyError):
         rule_mapping_completion("UNKNOWN-999")
+
+
+def test_ledger_exposes_only_auditable_approved_fact_bindings():
+    report = legal_mapping_completion_report()
+    for row in report["rules"]:
+        assert "approved_fact_keys" in row
+        assert "malformed_approved_evidence_roles" in row
+        assert row["approved_fact_keys"] == []
+        assert row["malformed_approved_evidence_roles"] == []
+
