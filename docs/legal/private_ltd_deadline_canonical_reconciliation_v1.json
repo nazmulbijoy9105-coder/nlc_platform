@@ -1,0 +1,226 @@
+{
+  "schema": "nlc.bd.private_ltd_deadline_canonical_reconciliation",
+  "schema_version": "1.0.0",
+  "jurisdiction": "BD",
+  "entity_scope": "ORDINARY_PRIVATE_LIMITED_COMPANY",
+  "canonical_catalogue_count": 85,
+  "base_branch": "merge/traceability-20261231",
+  "as_of": "2027-01-02",
+  "policy": {
+    "identity_is_not_legal_approval": true,
+    "no_new_canonical_identity_created": true,
+    "no_unmatched_candidate_forced_into_existing_rule": true,
+    "no_ledger_row_enabled": true,
+    "ledger_population_requires": "Exact source artifact, rule-specific operative interval, event fact contract, mapping row, and separate authenticated source plus qualified legal review and product-owner approval.",
+    "unresolved_status": "UNRESOLVED_ANCHOR"
+  },
+  "sources": [
+    {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "instrument": "Companies Act 1994",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    },
+    {
+      "source_id": "BD_BGPRESS_GAZETTE_ACT_24_2020",
+      "instrument": "Companies (Second Amendment) Act 2020, Act 24 of 2020",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+      "gazette_date": "2020-11-26",
+      "pages": "12417-12427",
+      "sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
+      "status": "PRODUCT_OWNER_CAPTURE_AUTHENTICATION_RECORDED; INDEPENDENT_LEGAL_AUTHENTICATION_PENDING"
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "AGM-FIRST-18M",
+      "canonical_rule_ids": [
+        "AGM-001"
+      ],
+      "mapping": "EXACT_IDENTITY",
+      "deadline_type": "FIXED_FROM_INCORPORATION",
+      "source": "Companies Act 1994 s.81(1) first proviso",
+      "open": "Exact first AGM statutory wording and operative interval; month-end date convention; first-AGM interaction with subsequent AGM cycle."
+    },
+    {
+      "candidate_id": "AGM-SUBSEQUENT-15M",
+      "canonical_rule_ids": [
+        "AGM-002"
+      ],
+      "mapping": "EXACT_IDENTITY",
+      "deadline_type": "MAXIMUM_INTERVAL_MONITOR",
+      "source": "Companies Act 1994 s.81(1)",
+      "open": "Annual calendar-year obligation and Registrar extension must be represented separately; extension application window/order must be verified."
+    },
+    {
+      "candidate_id": "AGM-NOTICE",
+      "canonical_rule_ids": [
+        "AGM-003",
+        "AGM-004"
+      ],
+      "mapping": "SHARED_NOTICE_REQUIREMENT_TWO_FINDING_IDENTITIES",
+      "deadline_type": "PRE_EVENT_NOTICE",
+      "source": "Companies Act 1994 s.85(1)(a), amended by Act 24 of 2020 s.5",
+      "open": "Confirm statutory counting convention and short-notice consent facts; Act 24/2020 is immediately effective from 2020-11-26."
+    },
+    {
+      "candidate_id": "SCHEDULE-X-ANNUAL-RETURN",
+      "canonical_rule_ids": [
+        "AR-001"
+      ],
+      "mapping": "EXACT_IDENTITY",
+      "deadline_type": "EVENT_TRIGGERED",
+      "source": "Companies Act 1994 s.36",
+      "open": "Distinguish first annual list and later Schedule X return; AR-002/003 backlog and AR-004 completeness are separate propositions."
+    },
+    {
+      "candidate_id": "FINANCIAL-STATEMENTS-AGM-30D",
+      "canonical_rule_ids": [
+        "ACC-002"
+      ],
+      "mapping": "EXACT_IDENTITY_FOR_REGISTRAR_FILING_ONLY",
+      "deadline_type": "EVENT_TRIGGERED",
+      "source": "Companies Act 1994 s.190(1)",
+      "open": "Keep ACC-001 s.183 presentation-at-AGM duty separate. If no AGM, statutory latest AGM date is the fallback anchor; validate exact rule text and company scope."
+    },
+    {
+      "candidate_id": "FORM-III-SHARE-CAPITAL-REORGANISATION",
+      "canonical_rule_ids": [
+        "CAP-001"
+      ],
+      "mapping": "RELATED_IDENTITY_NOT_DEADLINE_EQUIVALENT",
+      "deadline_type": "EVENT_TRIGGERED_CANDIDATE",
+      "source": "Companies Act 1994 ss.53-54",
+      "open": "CAP-001 is a capital alteration authority review, not an established 15-day filing deadline rule; do not enable deadline scoring under CAP-001 without revising its proposition under legal review."
+    },
+    {
+      "candidate_id": "FORM-IV-INCREASE-CAPITAL",
+      "canonical_rule_ids": [
+        "SH-003"
+      ],
+      "mapping": "EXACT_IDENTITY",
+      "deadline_type": "EVENT_TRIGGERED",
+      "source": "Companies Act 1994 s.56",
+      "open": "Verify exact form and triggering event in original text and prescribed form."
+    },
+    {
+      "candidate_id": "FORM-VI-REGISTERED-OFFICE",
+      "canonical_rule_ids": [
+        "OFF-001"
+      ],
+      "mapping": "EXACT_IDENTITY",
+      "deadline_type": "EVENT_TRIGGERED",
+      "source": "Companies Act 1994 s.77",
+      "open": "Verify initial establishment vs change event distinction and applicable counting convention."
+    },
+    {
+      "candidate_id": "FORM-VIII-SPECIAL-RESOLUTION",
+      "canonical_rule_ids": [
+        "CAP-004"
+      ],
+      "mapping": "EXACT_IDENTITY",
+      "deadline_type": "EVENT_TRIGGERED",
+      "source": "Companies Act 1994 s.88(1)",
+      "open": "Define covered resolution classes; penalty is separate and not inferred."
+    },
+    {
+      "candidate_id": "FORM-IX-DIRECTOR-CONSENT",
+      "canonical_rule_ids": [
+        "DIR-007"
+      ],
+      "mapping": "CANDIDATE_IDENTITY_MATCH_PROVISION_RECONCILIATION_REQUIRED",
+      "deadline_type": "EVENT_TRIGGERED",
+      "source": "Companies Act 1994 s.93(2) and section 92/Form IX candidate",
+      "open": "Existing DIR-007 explicitly flags section 92/Form IX mapping for review; verify exact operative provision, appointment event and prescribed form."
+    },
+    {
+      "candidate_id": "FORM-XII-DIRECTOR-PARTICULARS",
+      "canonical_rule_ids": [
+        "DIR-001",
+        "DIR-002"
+      ],
+      "mapping": "TWO_EVENT_SPECIFIC_IDENTITIES",
+      "deadline_type": "EVENT_TRIGGERED",
+      "source": "Companies Act 1994 s.115(2)",
+      "open": "Map appointment to DIR-001 and cessation/change to DIR-002 only when the corresponding verified event and status facts exist."
+    },
+    {
+      "candidate_id": "FORM-XV-RETURN-ALLOTMENT",
+      "canonical_rule_ids": [
+        "SH-001"
+      ],
+      "mapping": "EXACT_IDENTITY",
+      "deadline_type": "EVENT_TRIGGERED",
+      "source": "Companies Act 1994 s.151",
+      "open": "Verify exact date of allotment and filing evidence."
+    },
+    {
+      "candidate_id": "FORM-XVIII-CHARGE-CREATION",
+      "canonical_rule_ids": [
+        "CAP-002"
+      ],
+      "mapping": "EXACT_IDENTITY",
+      "deadline_type": "EVENT_TRIGGERED",
+      "source": "Companies Act 1994 s.159(1)",
+      "open": "Verify creation event, registrable-charge applicability and statutory exclusions."
+    },
+    {
+      "candidate_id": "FORM-XIX-CHARGE-MODIFICATION",
+      "canonical_rule_ids": [],
+      "mapping": "NO_EXACT_CANONICAL_IDENTITY",
+      "deadline_type": "EVENT_TRIGGERED_CANDIDATE",
+      "source": "Companies Act 1994 ss.167(3), 319",
+      "open": "No exact charge-modification rule exists in the current 85-rule catalogue. Do not force into CAP-002 (charge creation) or CHG-001 (satisfaction). Requires separately governed identity/scope decision."
+    },
+    {
+      "candidate_id": "FORM-XXVIII-CHARGE-SATISFACTION",
+      "canonical_rule_ids": [
+        "CHG-001"
+      ],
+      "mapping": "RELATED_IDENTITY_PROVISION_MISMATCH",
+      "deadline_type": "EVENT_TRIGGERED_CANDIDATE",
+      "source": "Current canonical CHG-001 cites s.172(1) read with s.159; supplied candidate cited ss.12 and 391.",
+      "open": "Reconcile exact form and section 172(1) statutory route. Keep disabled pending provision-level correction."
+    },
+    {
+      "candidate_id": "FORM-23B-AUDITOR-NOTICE",
+      "canonical_rule_ids": [],
+      "mapping": "NO_EXACT_CANONICAL_IDENTITY",
+      "deadline_type": "EVENT_TRIGGERED_CANDIDATE",
+      "source": "Companies Act 1994 s.210(2)",
+      "open": "Auditor appointed under s.210(1) must notify Registrar within 30 days of receipt from company of intimation of appointment. Existing AUD-001 is first auditor appointment timing; AUD-004 is auditor reappointment; neither is the Form 23B filing proposition. Do not misbind."
+    }
+  ],
+  "corrections": [
+    {
+      "issue": "AGM notice amendment",
+      "finding": "21-day notice replaces 14 days under Act 24 of 2020 s.5; immediate commencement under s.1(2).",
+      "effective_from": "2020-11-26"
+    },
+    {
+      "issue": "Section 183(4)",
+      "finding": "This is an extension of the accounting-period window used for accounts; it is not a general extension of the AGM deadline under s.81."
+    },
+    {
+      "issue": "Form 23B",
+      "finding": "The 30-day clock runs from auditor's receipt from the company of intimation of appointment, not from the date of appointment."
+    },
+    {
+      "issue": "OPC",
+      "finding": "OPC 180-day financial statement filing (s.392I) and half-calendar-year director meeting (s.392F) belong in a separate OPC scope; not among the ordinary private-limited 85-rule set."
+    },
+    {
+      "issue": "OPC capital",
+      "finding": "The located Act text states BDT 2.5m to BDT 50m under s.392C. The asserted BDT 500,000 2025 amendment is not supported by a captured authenticated amending Gazette; do not encode."
+    }
+  ],
+  "ledger_state": {
+    "existing_table": "legal_deadline_definitions",
+    "migration": "0146_consolidated_deadline_provenance",
+    "new_migration_required": false,
+    "definitions_inserted": 0,
+    "reason": "Current source/effect/authentication and mapping gates are unresolved; the schema requires a concrete effective_from and source/mapping FKs. No fabricated interval or legal source-authentication event was inserted.",
+    "runtime_integration": "Existing deadline_repository loads approved, authenticated, effective rows; engine.py already consumes source-linked deadline definitions and verified event facts for AGM, annual return, director, allotment, charge and auditor-related paths. The missing work is to complete correct per-rule definitions and resolve event-specific mapping; do not create a parallel runtime."
+  }
+}
