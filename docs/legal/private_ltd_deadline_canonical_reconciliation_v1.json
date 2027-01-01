@@ -129,10 +129,10 @@
       "canonical_rule_ids": [
         "DIR-007"
       ],
-      "mapping": "CANDIDATE_IDENTITY_MATCH_PROVISION_RECONCILIATION_REQUIRED",
+      "mapping": "CANDIDATE_IDENTITY_MATCH_STATUTORY_FORM_CROSS_REFERENCE_MISMATCH",
       "deadline_type": "EVENT_TRIGGERED",
-      "source": "Companies Act 1994 s.93(2) and section 92/Form IX candidate",
-      "open": "Existing DIR-007 explicitly flags section 92/Form IX mapping for review; verify exact operative provision, appointment event and prescribed form."
+      "source": "Companies Act 1994 s.93(2) for 30-day post-appointment consent filing; prescribed Form IX states 'See sec. 92' and cites s.92(1)(ka).",
+      "open": "Material mismatch: the statutory 30-day post-appointment filing obligation is in s.93(2), while the official prescribed Form IX heading references s.92(1)(ka). Confirm the legal relationship, exact form, actor, trigger and operative obligation before enabling DIR-007."
     },
     {
       "candidate_id": "FORM-XII-DIRECTOR-PARTICULARS",
@@ -180,8 +180,8 @@
       ],
       "mapping": "RELATED_IDENTITY_PROVISION_MISMATCH",
       "deadline_type": "EVENT_TRIGGERED_CANDIDATE",
-      "source": "Current canonical CHG-001 cites s.172(1) read with s.159; supplied candidate cited ss.12 and 391.",
-      "open": "Reconcile exact form and section 172(1) statutory route. Keep disabled pending provision-level correction."
+      "source": "Companies Act 1994 s.172(1), read with s.159; RJSC FAQ cross-references ss.12 and 391.",
+      "open": "Section 172(1) states the 21-day company-to-Registrar intimation duty after payment/satisfaction of a registrable charge. Reconcile the RJSC FAQ's Form XXVIII cross-reference to ss.12 and 391 against the operative statutory text and prescribed form before approval."
     },
     {
       "candidate_id": "FORM-23B-AUDITOR-NOTICE",
@@ -213,6 +213,14 @@
     {
       "issue": "OPC capital",
       "finding": "The located Act text states BDT 2.5m to BDT 50m under s.392C. The asserted BDT 500,000 2025 amendment is not supported by a captured authenticated amending Gazette; do not encode."
+    },
+    {
+      "issue": "Form IX cross-reference",
+      "finding": "Official prescribed Form IX says 'See sec.92' and cites s.92(1)(ka); the 30-day post-appointment consent-to-act filing obligation appears in s.93(2). Treat the form and statutory timing as a cross-reference issue, not a verified single proposition."
+    },
+    {
+      "issue": "Charge satisfaction",
+      "finding": "Section 172(1) is the operative 21-day company intimation provision for satisfaction of a registrable charge; the RJSC FAQ's cross-reference to sections 12 and 391 must be reconciled rather than copied blindly."
     }
   ],
   "ledger_state": {
