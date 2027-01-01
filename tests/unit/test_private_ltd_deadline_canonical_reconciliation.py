@@ -84,3 +84,19 @@ def test_ledger_population_is_blocked_without_verified_effective_intervals():
     assert reconciliation["ledger_state"]["definitions_inserted"] == 0
     assert "No fabricated interval" in reconciliation["ledger_state"]["reason"]
     assert all(x["ledger_population_status"].startswith("BLOCKED_") for x in load(CANDIDATES)["records"])
+
+
+def test_staging_database_inspection_prevents_unsafe_synthetic_ledger_population():
+    reconciliation = load(RECON)
+    snapshot = reconciliation["database_inspection"]
+    assert snapshot["mode"] == "READ_ONLY"
+    assert snapshot["observed_migration_revision"] == "0149_authoritative_rule_registry"
+    assert snapshot["canonical_legal_rule_rows"] == 86
+    assert snapshot["active_rule_rows"] == 85
+    assert snapshot["inactive_rule_rows"] == 1
+    assert snapshot["legal_deadline_definitions"] == 0
+    assert snapshot["legal_sources"] == 0
+    assert snapshot["legal_rule_source_mappings"] == 0
+    assert snapshot["legal_source_authentications"] == 0
+    assert snapshot["legal_rule_release_events"] == 0
+    assert snapshot["user_rows"] == 0
