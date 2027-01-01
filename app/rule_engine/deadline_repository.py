@@ -28,6 +28,7 @@ from .deadlines import (
     DeadlineDefinition,
     configure_deadline_registry,
     validate_deadline_registry,
+    canonical_deadline_trigger_fact_key_matches,
 )
 
 
@@ -63,6 +64,12 @@ def _deadline_definition_has_current_approval(
         or definition.form.strip().upper() == "UNRESOLVED"
         or not definition.anchor_event
         or definition.anchor_event.strip().upper() == "UNRESOLVED"
+        or not definition.trigger_fact_key
+        or not definition.trigger_fact_key.strip()
+        or not canonical_deadline_trigger_fact_key_matches(
+            definition.rule_id,
+            definition.trigger_fact_key,
+        )
         or not definition.statutory_section
         or not definition.source_url
         or not definition.source_url.startswith("https://")
@@ -104,6 +111,7 @@ def _deadline_definition_has_current_approval(
         and metadata.get("reviewer_id") == str(event.actor_id)
         and metadata.get("product_release_state") == "ACTIVE"
         and metadata.get("accepted_rule_id") == definition.rule_id
+        and metadata.get("trigger_fact_key") == definition.trigger_fact_key
         and metadata.get("source_authentication_id") == str(authentication.id)
         and metadata.get("source_authentication_status") == authentication.authentication_status
         and metadata.get("source_authentication_artifact_sha256") == authentication.artifact_sha256
@@ -242,6 +250,7 @@ async def load_deadline_registry(
                 event_type=definition.event_type,
                 form=definition.form or "UNRESOLVED",
                 anchor_event=definition.anchor_event or "UNRESOLVED",
+                trigger_fact_key=definition.trigger_fact_key,
                 deadline_days=days,
                 deadline_unit=unit,
                 deadline_value=(

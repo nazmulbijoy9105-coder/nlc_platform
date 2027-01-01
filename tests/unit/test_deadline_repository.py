@@ -20,6 +20,7 @@ def approval_records():
         scope="RJSC_PRIVATE_LTD",
         form="AGM",
         anchor_event="AGM_HELD",
+        trigger_fact_key="incorporation_date",
         statutory_section="Companies Act 1994, section 81",
         source_url="https://bdlaws.minlaw.gov.bd/act-788.html",
         adjustment="NONE",
@@ -54,6 +55,7 @@ def approval_records():
         "reviewer_id": "product-owner-1",
         "product_release_state": "ACTIVE",
         "accepted_rule_id": "AGM-001",
+        "trigger_fact_key": "incorporation_date",
         "source_authentication_id": "authentication-1",
         "source_authentication_status": "VERIFIED_PRIMARY_SOURCE",
         "source_authentication_artifact_sha256": SOURCE_HASH,
@@ -90,6 +92,48 @@ def test_deadline_activation_uses_current_persisted_owner_and_source_approval():
     assert _deadline_definition_has_current_approval(
         definition, source, mapping, event, authentication, as_of=AS_OF
     ) is True
+
+
+
+def test_deadline_activation_rejects_missing_or_changed_trigger_fact_binding():
+    definition, source, mapping, event, authentication = approval_records()
+
+    definition.trigger_fact_key = None
+    assert _deadline_definition_has_current_approval(
+        definition, source, mapping, event, authentication, as_of=AS_OF
+    ) is False
+
+    definition, source, mapping, event, authentication = approval_records()
+    changed = SimpleNamespace(
+        **{
+            **event.__dict__,
+            "event_metadata": {
+                **event.event_metadata,
+                "trigger_fact_key": "last_agm_date",
+            },
+        }
+    )
+    assert _deadline_definition_has_current_approval(
+        definition, source, mapping, changed, authentication, as_of=AS_OF
+    ) is False
+
+
+
+def test_deadline_activation_rejects_noncanonical_fact_key_even_with_matching_approval_metadata():
+    definition, source, mapping, event, authentication = approval_records()
+    definition.trigger_fact_key = "last_agm_date"
+    changed = SimpleNamespace(
+        **{
+            **event.__dict__,
+            "event_metadata": {
+                **event.event_metadata,
+                "trigger_fact_key": "last_agm_date",
+            },
+        }
+    )
+    assert _deadline_definition_has_current_approval(
+        definition, source, mapping, changed, authentication, as_of=AS_OF
+    ) is False
 
 
 def test_deadline_revocation_disables_runtime_even_when_definition_row_is_immutable():

@@ -1,0 +1,226 @@
+{
+  "schema_version": "1.0.0",
+  "register_id": "NLC-BD-PRIVATE-LTD-DEADLINE-SOURCE-AUTHENTICATION-2027-01-02",
+  "jurisdiction": "BD",
+  "purpose": "Source issuer verification and capture-state register for the candidate RJSC private-limited deadline definitions. This register deliberately distinguishes official publisher identity, source locator confirmation, byte capture/hash integrity, legal authentication and legal proposition approval.",
+  "global_policy": {
+    "source_authentication": "NOT_AUTHENTICATED until an identified independent authorized reviewer records the exact artifact hash, method, evidence reference, authenticated_by and authenticated_at in legal_source_authentications/legal_source_artifacts.",
+    "hash_policy": "A previously recorded SHA-256 is not evidence that the original bytes are present or that the source has been legally authenticated. Never synthesize a hash for a page/PDF that was not captured.",
+    "operative_dates": "Keep enactment/assent, Gazette publication, commencement and rule-specific effective interval separate.",
+    "source_priority": [
+      "original Gazette / official Act text",
+      "official RJSC prescribed form and eBRS guidance",
+      "professional secondary commentary (corroboration only)"
+    ],
+    "legal_effect": "Official source identification does not by itself establish rule-to-proposition fit, applicability, amendments, exception treatment or runtime approval."
+  },
+  "sources": [
+    {
+      "source_id": "SRC-ACT-1994-BN",
+      "title": "Companies Act, 1994 (Act XVIII of 1994), official consolidated Bangla text",
+      "issuer": "Legislative and Parliamentary Affairs Division, Ministry of Law, Justice and Parliamentary Affairs",
+      "official_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "source_class": "OFFICIAL_CONSOLIDATED_PRIMARY_TEXT",
+      "enacted_on": "1994-09-12",
+      "commencement_date": "1994-12-01",
+      "commencement_instrument": "SRO No. 321-Law/1994",
+      "recorded_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "hash_status": "HASH_RECORDED_IN_SOURCE_REGISTER_BUT_ARTIFACT_PATH_NOT_FOUND_ON_PR_BRANCH",
+      "original_bytes_available_in_staging": "NO",
+      "official_publisher_confirmed": true,
+      "source_authentication_status": "OFFICIAL_BDLaws_CONSOLIDATED_TEXT_CONFIRMED; HASH_METADATA_ONLY; ORIGINAL_BYTES_NOT_AVAILABLE_IN_CURRENT_PR_BRANCH_OR_STAGING; INDEPENDENT_LEGAL_AUTHENTICATION_PENDING",
+      "legal_proposition_status": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
+      "notes": "1994-09-12 is enactment/assent date, not commencement. The commencement claim is 1994-12-01. SRO publication/index date discrepancy remains open: Gazette page and DPP index metadata have been reported differently; competing SRO 311 claim is not resolved.",
+      "repository_artifact_path": "artifacts/SRC-618b6f0bce839c6c.html",
+      "repository_artifact_available_on_pr_branch": false
+    },
+    {
+      "source_id": "SRC-SRO-321-LAW-1994",
+      "title": "SRO No. 321-Law/1994 — Companies Act commencement notification",
+      "issuer": "Government of Bangladesh / Department of Printing and Publications",
+      "official_url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+      "source_class": "ORIGINAL_COMMENCEMENT_GAZETTE",
+      "effective_from": "1994-12-01",
+      "recorded_sha256": "d6635802c5a1c18623cd3641d2e9905e81b4acdd57685ad1b56eeba3c3bc21ba",
+      "hash_status": "HASH_RECORDED_IN_RECONCILIATION_METADATA_NOT_RECOMPUTED; ORIGINAL_PDF_NOT_AVAILABLE_IN_CURRENT_PR_BRANCH_OR_STAGING",
+      "original_bytes_available_in_staging": "NO; no captured bytes in legal_source_artifacts",
+      "official_publisher_confirmed": true,
+      "source_authentication_status": "OFFICIAL_DPP_LOCATOR_AND_BDLaws_COMMENCEMENT_NOTE_CONFIRMED; ORIGINAL_GAZETTE_BYTES_NOT_CAPTURED_IN_CURRENT_PR_BRANCH_OR_STAGING; PUBLICATION_DATE_DISCREPANCY_AND_COMPETING_SRO_CLAIM_OPEN",
+      "legal_proposition_status": "COMMENCEMENT_DATE_CANDIDATE; PUBLICATION_DATE_DISCREPANCY_AND_COMPETING_SRO_CLAIM_OPEN",
+      "notes": "Do not propagate 1994-09-12 as the operative date. Require visual/text inspection of the original Gazette and resolution of the SRO 311-Law/1994 competing reference.",
+      "repository_artifact_available_on_pr_branch": false
+    },
+    {
+      "source_id": "SRC-COMPANIES-SECOND-AMENDMENT-2020",
+      "title": "Companies (Second Amendment) Act, 2020 (Act No. 24 of 2020)",
+      "issuer": "National Parliament of Bangladesh; published by Bangladesh Government Press",
+      "official_gazette_index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932",
+      "official_gazette_pdf_url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+      "bdlaws_pdf_url": "https://bdlaws.minlaw.gov.bd/upload/act/2020-12-30-12-59-25-Act-No-24-of-2020.pdf",
+      "source_class": "ORIGINAL_AMENDING_ACT_GAZETTE",
+      "publication_and_assent_date": "2020-11-26",
+      "effective_from": "2020-11-26",
+      "effective_clause": "Section 1(2): immediately effective",
+      "amendment_relevant_to_deadlines": [
+        {
+          "section": "5(a)",
+          "effect": "amends Companies Act 1994 section 85(1)(a), replacing fourteen days with twenty-one days"
+        }
+      ],
+      "recorded_sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
+      "hash_status": "RECOMPUTED_FROM_REPOSITORY_ARTIFACT_AND_MATCHES_EXISTING_REGISTER",
+      "original_bytes_available_in_staging": "YES; 205042-byte original Gazette PDF captured in legal_source_artifacts",
+      "official_publisher_confirmed": true,
+      "source_authentication_status": "OFFICIAL_DPP_PDF_CONTENT_CROSSCHECKED; ORIGINAL_BYTES_CAPTURED_IN_STAGING; SHA256_AND_BYTE_LENGTH_REVERIFIED; INDEPENDENT_LEGAL_AUTHENTICATION_PENDING",
+      "legal_proposition_status": "SECTION_85_AMENDMENT_LOCATED; RULE_SPECIFIC_LEGAL_APPROVAL_PENDING",
+      "notes": "The exact repository PDF bytes were captured into the existing staging legal_source_artifacts table. The staging row's captured_bytes length and pgcrypto SHA-256 both match the recorded artifact. authentication_status remains NOT_AUTHENTICATED; authenticated_by/authenticated_at remain NULL. This is source-byte integrity verification, not counsel authentication.",
+      "repository_artifact_path": "capture/companies_act_1994/amendments/Act-24-2020-Gazette.pdf",
+      "repository_artifact_bytes": 205042,
+      "repository_git_blob_sha": "86533b36ff7b46b502c21373e075999c5d2ec65d",
+      "recomputed_sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
+      "hash_matches_existing_register": true,
+      "staging_artifact_id": "0da921e4-bd63-4d82-8f2e-8050ba96410b",
+      "staging_captured_bytes_length": 205042,
+      "staging_recomputed_sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
+      "staging_hash_matches": true,
+      "staging_authentication_status": "NOT_AUTHENTICATED"
+    },
+    {
+      "source_id": "SRC-RJSC-EBRS-FAQ",
+      "title": "RJSC eBRS Frequently Asked Questions — annual returns and returns for changes",
+      "issuer": "Registrar of Joint Stock Companies and Firms, Bangladesh",
+      "official_url": "https://ebrs.rjsc.gov.bd/public/faqs",
+      "source_class": "OFFICIAL_ADMINISTRATIVE_GUIDANCE",
+      "publication_date": null,
+      "recorded_sha256": null,
+      "hash_status": "DYNAMIC_WEB_PAGE_NOT_CAPTURED_OR_HASHED",
+      "official_publisher_confirmed": true,
+      "source_authentication_status": "OFFICIAL_ISSUER_PAGE_CONFIRMED; CONTENT_CROSSCHECKED; DYNAMIC_PAGE_BYTES_NOT_CAPTURED_OR_HASHED",
+      "legal_proposition_status": "ADMINISTRATIVE_GUIDANCE_ONLY; STATUTORY_TEXT_CONTROLS",
+      "supported_administrative_claims": [
+        "Schedule X within 21 days of AGM",
+        "balance sheet and P&L within 30 days of AGM",
+        "Form 23B within 30 days of auditor receiving appointment information",
+        "Form XII within 14 days of appointment/change",
+        "Form III within 15 days",
+        "Form IV within 15 days",
+        "Form VIII within 15 days",
+        "Form IX within 30 days of appointment",
+        "Form XV within 60 days",
+        "Form XVIII/XIX/XXVIII within 21 days"
+      ],
+      "notes": "Official FAQ is a useful issuer source for RJSC administrative deadlines, but it is not a substitute for checking the operative Act section. Its Form XXVIII cross-reference to sections 12 and 391 conflicts with the section 172(1) satisfaction notice provision and must not be copied without reconciliation.",
+      "private_company_deadline_claims": {
+        "annual_returns": [
+          "Schedule X within 21 days of AGM under s.36",
+          "Balance sheet and P&L within 30 days of AGM",
+          "Form 23B within 30 days of auditor receiving appointment information from the company under s.210(2)"
+        ],
+        "changes": [
+          "Form III within 15 days under ss.53 and 54",
+          "Form IV within 15 days under s.56",
+          "Form VIII within 15 days under s.88(1)",
+          "Form IX within 30 days of appointment; FAQ cites s.92",
+          "Form XII within 14 days of appointment/change under s.115",
+          "Form XV within 60 days of allotment under s.151",
+          "Form XVIII within 21 days of charge creation under ss.159 and 391",
+          "Form XIX within 21 days of charge modification under ss.167(3) and 319",
+          "Form XXVIII within 21 days of charge satisfaction; FAQ cites ss.12 and 391"
+        ],
+        "scope_discrepancies": [
+          "Form VI: the FAQ private-company changes list omits Form VI, while the official downloads index lists Form VI for Private Company and s.77 governs establishment/change. Keep private-company scope under legal review.",
+          "Form IX: FAQ explicitly includes Private Company but cites s.92; canonical DIR-007 is based on s.93(2). Reconcile the form's s.92(1)(ka) reference with the 30-day filing duty before approval.",
+          "Form XXVIII: FAQ cites ss.12 and 391, while s.172(1), read with s.159, contains the satisfaction intimation deadline."
+        ]
+      }
+    },
+    {
+      "source_id": "SRC-RJSC-DOWNLOADS",
+      "title": "RJSC eBRS official downloadable forms index",
+      "issuer": "Registrar of Joint Stock Companies and Firms, Bangladesh",
+      "official_url": "https://ebrs.rjsc.gov.bd/public/downloads",
+      "source_class": "OFFICIAL_PRESCRIBED_FORM_INDEX",
+      "recorded_sha256": null,
+      "hash_status": "DYNAMIC_WEB_PAGE_NOT_CAPTURED_OR_HASHED",
+      "original_form_bytes_available": "NOT_AVAILABLE_FROM_CURRENT_DOWNLOAD_PAGE; page reports document unavailable",
+      "source_authentication_status": "OFFICIAL_INDEX_CONFIRMED; INDIVIDUAL_FORM_BYTES_NOT_AUTHENTICATED",
+      "notes": "Index lists Form III, IV, VI, VIII, IX, X, XII, XV, XVIII, XIX, Form 23B, Form XXVIII, Schedule X, balance sheet, P&L and Form 117. Individual original form PDFs must be captured and hashed before a form-specific source authentication event."
+    },
+    {
+      "source_id": "SRC-ICAB-2024",
+      "title": "ICAB Corporate Laws & Practices (amended up to 07 September 2020)",
+      "issuer": "The Institute of Chartered Accountants of Bangladesh",
+      "source_class": "PROFESSIONAL_SECONDARY_COMMENTARY",
+      "official_url": null,
+      "recorded_sha256": null,
+      "hash_status": "NOT_CAPTURED",
+      "source_authentication_status": "NOT_PRIMARY_SOURCE",
+      "legal_proposition_status": "CORROBORATION_ONLY_NOT_STATUTORY_AUTHORITY"
+    },
+    {
+      "source_id": "SRC-TRW-2025",
+      "title": "RJSC Filings & Compliance Guide 2025",
+      "issuer": "TRW & Co",
+      "source_class": "SECONDARY_COMMENTARY",
+      "official_url": null,
+      "recorded_sha256": null,
+      "hash_status": "NOT_CAPTURED",
+      "source_authentication_status": "NOT_PRIMARY_SOURCE"
+    },
+    {
+      "source_id": "SRC-ACCORD-2026",
+      "title": "AGM Compliance Timelines",
+      "issuer": "Accord Chambers",
+      "source_class": "SECONDARY_COMMENTARY",
+      "official_url": null,
+      "recorded_sha256": null,
+      "hash_status": "NOT_CAPTURED",
+      "source_authentication_status": "NOT_PRIMARY_SOURCE"
+    }
+  ],
+  "staging_integrity_snapshot": {
+    "project": "nlc_platform2",
+    "branch": "nlc-application-schema-0146-20261219",
+    "alembic_revision": "0149_authoritative_rule_registry",
+    "legal_source_artifacts_rows": 12,
+    "captured_bytes_non_null_rows": 1,
+    "legal_sources_rows": 0,
+    "legal_rule_source_mappings_rows": 0,
+    "legal_source_authentications_rows": 0,
+    "legal_deadline_definitions_rows": 0,
+    "users_rows": 0,
+    "companies_rows": 0,
+    "result": "No legal source can be recorded as authenticated and no source/mapping/deadline row can be populated through existing FK constraints until an authorized user/reviewer identity is provisioned and exact original artifacts are stored.",
+    "repository_capture_artifacts": 1,
+    "repository_capture_artifacts_hash_verified": 1,
+    "repository_capture_artifact_ids": [
+      "SRC-COMPANIES-SECOND-AMENDMENT-2020"
+    ],
+    "neon_auth_users": 0,
+    "company_facts_rows": 0,
+    "captured_artifact_source_ids": [
+      "SRC-COMPANIES-SECOND-AMENDMENT-2020"
+    ],
+    "database_authentication_events": 0,
+    "mode": "CONTROLLED_STAGING_WRITE_FOR_SOURCE_ARTIFACT_ONLY",
+    "writes": [
+      {
+        "table": "legal_source_artifacts",
+        "operation": "INSERT",
+        "artifact_id": "0da921e4-bd63-4d82-8f2e-8050ba96410b",
+        "captured_bytes_length": 205042,
+        "sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
+        "authentication_status": "NOT_AUTHENTICATED",
+        "authenticated_by": null,
+        "authenticated_at": null
+      }
+    ]
+  },
+  "release_policy": {
+    "all_candidate_deadlines_enabled": false,
+    "all_candidate_deadline_approvals": false,
+    "no_synthetic_reviewer_or_signature": false,
+    "no_new_registry_or_migration": true,
+    "unresolved_or_unmapped_rules_excluded_from_scoring": true
+  }
+}

@@ -1,5 +1,6 @@
 """Synthetic registry regressions for canonical engine deadline event selection."""
 
+import asyncio
 from dataclasses import replace
 from datetime import date
 
@@ -8,6 +9,10 @@ import pytest
 from app.models.enums import CalendarEventType
 from app.rule_engine.deadlines import (
     DeadlineDefinition,
+    DeadlineStatus,
+    evaluate as evaluate_deadline,
+    configure_deadline_registry,
+    deadline_due_date_for_rule,
     get_deadline_definition,
     use_deadline_registry,
 )
@@ -25,6 +30,10 @@ def _definition(rule_id: str, event_type: CalendarEventType, days: int) -> Deadl
             "DIR-002": "director_cessation_date",
             "AUD-001": "incorporation_date",
         }[rule_id],
+        trigger_fact_key=(
+            "director_appointment_or_change_date"
+            if director else "incorporation_date"
+        ),
         deadline_days=days,
         statutory_section="Synthetic source-linked period",
         source_url="https://example.invalid/test-only-deadline",
@@ -220,3 +229,364 @@ def test_historical_definitions_with_same_anchor_allow_anchor_discovery():
         )
     assert discovered is not None
     assert discovered.anchor_event == "incorporation_date"
+
+
+def test_form_23b_receipt_anchor_cannot_be_evaluated_as_aud001():
+    appointment = replace(
+        _definition("AUD-001", CalendarEventType.AUDITOR_APPOINTMENT, 30),
+        anchor_event="appointment_info_received_date",
+        form="Form 23B",
+        statutory_section="Section 210(2)",
+    )
+    engine = NLCRuleEngine(today=date(2026, 2, 1))
+    engine._catalogue_binding_required = False
+    company = CompanyProfile(
+        company_id="synthetic-auditor-company",
+        company_name="Synthetic auditor company",
+        incorporation_date=date(2026, 1, 1),
+        first_auditor_appointed=True,
+        first_auditor_appointment_date=date(2026, 1, 20),
+        auditor_appointment_info_received_date=date(2026, 1, 10),
+        verified_fact_keys=frozenset({
+            "incorporation_date",
+            "first_auditor_appointed",
+            "first_auditor_appointment_date",
+            "auditor_appointment_info_received_date",
+        }),
+        verified_fact_context={
+            "incorporation_date": {
+                "document_id": "synthetic-incorporation-certificate",
+                "source_reference": "synthetic://incorporation-certificate",
+            },
+            "first_auditor_appointed": {
+                "document_id": "synthetic-auditor-appointment",
+                "source_reference": "synthetic://auditor-appointment",
+            },
+            "first_auditor_appointment_date": {
+                "document_id": "synthetic-auditor-appointment",
+                "source_reference": "synthetic://auditor-appointment",
+            },
+            "auditor_appointment_info_received_date": {
+                "document_id": "synthetic-auditor-intimation",
+                "source_reference": "synthetic://auditor-intimation-received",
+            },
+        },
+    )
+
+    with use_deadline_registry((appointment,)):
+        engine._run_auditor_rules(company)
+
+    flags = [flag for flag in engine._flags if flag.rule_id == "AUD-001"]
+    mismatch_flags = [
+        flag for flag in flags
+        if flag.flag_code == "AUDITOR_DEADLINE_ANCHOR_MISMATCH"
+    ]
+    assert len(mismatch_flags) == 1
+    assert mismatch_flags[0].eval_state == "UNKNOWN"
+    assert all(flag.eval_state == "UNKNOWN" for flag in flags)
+    assert all(flag.score_impact == 0 for flag in flags)
+
+
+@pytest.mark.parametrize(
+    ("form", "statutory_section"),
+    [("Form 23B", "Section 210(6)"), ("AUDITOR_APPOINTMENT", "Section 210(2)")],
+)
+def test_form_23b_proposition_cannot_be_disguised_with_incorporation_anchor(
+    form, statutory_section
+):
+    definition = replace(
+        _definition("AUD-001", CalendarEventType.AUDITOR_APPOINTMENT, 30),
+        anchor_event="incorporation_date",
+        form=form,
+        statutory_section=statutory_section,
+    )
+    engine = NLCRuleEngine(today=date(2026, 2, 1))
+    engine._catalogue_binding_required = False
+    company = CompanyProfile(
+        company_id="synthetic-auditor-company",
+        company_name="Synthetic auditor company",
+        incorporation_date=date(2026, 1, 1),
+        first_auditor_appointed=True,
+        first_auditor_appointment_date=date(2026, 1, 20),
+        verified_fact_keys=frozenset({
+            "incorporation_date",
+            "first_auditor_appointed",
+            "first_auditor_appointment_date",
+        }),
+        verified_fact_context={
+            "incorporation_date": {
+                "document_id": "synthetic-incorporation-certificate",
+                "source_reference": "synthetic://incorporation-certificate",
+            },
+            "first_auditor_appointed": {
+                "document_id": "synthetic-auditor-appointment",
+                "source_reference": "synthetic://auditor-appointment",
+            },
+            "first_auditor_appointment_date": {
+                "document_id": "synthetic-auditor-appointment",
+                "source_reference": "synthetic://auditor-appointment",
+            },
+        },
+    )
+
+    with use_deadline_registry((definition,)):
+        engine._run_auditor_rules(company)
+
+    flags = [flag for flag in engine._flags if flag.rule_id == "AUD-001"]
+    [flag] = flags
+    assert flag.flag_code == "AUDITOR_DEADLINE_PROPOSITION_MISMATCH"
+    assert flag.eval_state == "UNKNOWN"
+    assert flag.score_impact == 0
+
+
+def test_deadline_computation_requires_the_exact_approved_trigger_fact_key():
+    definition = replace(
+        _definition("DIR-001", CalendarEventType.FORM_XII, 14),
+        trigger_fact_key="director_appointment_or_change_date",
+    )
+    event_date = date(2026, 1, 1)
+
+    with use_deadline_registry((definition,)):
+        assert deadline_due_date_for_rule(
+            "DIR-001",
+            event_date,
+            event_type=CalendarEventType.FORM_XII,
+            trigger_fact_key="director_appointment_or_change_date",
+        ) is not None
+        assert deadline_due_date_for_rule(
+            "DIR-001",
+            event_date,
+            event_type=CalendarEventType.FORM_XII,
+            trigger_fact_key="director_appointment_date",
+        ) is None
+        assert deadline_due_date_for_rule(
+            "DIR-001",
+            event_date,
+            event_type=CalendarEventType.FORM_XII,
+        ) is None
+
+
+
+
+def test_concurrent_deadline_registry_loads_keep_context_local_snapshots():
+    async def due_date_for(period_days):
+        definition = replace(
+            _definition("AUD-001", CalendarEventType.AUDITOR_APPOINTMENT, period_days),
+            trigger_fact_key="incorporation_date",
+        )
+        configure_deadline_registry((definition,))
+        await asyncio.sleep(0)
+        return deadline_due_date_for_rule(
+            "AUD-001",
+            date(2026, 1, 1),
+            event_type=CalendarEventType.AUDITOR_APPOINTMENT,
+            trigger_fact_key="incorporation_date",
+        )
+
+    async def run():
+        return await asyncio.gather(due_date_for(30), due_date_for(45))
+
+    first, second = asyncio.run(run())
+    assert first == date(2026, 1, 31)
+    assert second == date(2026, 2, 15)
+
+
+
+def test_evaluator_returns_insufficient_data_for_mismatched_trigger_even_with_verified_absence():
+    definition = _definition("AUD-001", CalendarEventType.AUDITOR_APPOINTMENT, 30)
+    with use_deadline_registry((definition,)):
+        status = evaluate_deadline(
+            "AUD-001",
+            date(2026, 1, 1),
+            None,
+            evaluation_timestamp=date(2026, 3, 1),
+            filing_absence_verified=True,
+            event_type=CalendarEventType.AUDITOR_APPOINTMENT,
+            trigger_fact_key="appointment_info_received_date",
+        )
+    assert status == DeadlineStatus.INSUFFICIENT_DATA
+
+
+def test_acc002_computes_only_from_verified_agm_fact_and_stays_unknown_without_rjsc_filing_evidence():
+    definition = DeadlineDefinition(
+        rule_id="ACC-002",
+        event_type=CalendarEventType.FINANCIAL_STATEMENTS.value,
+        form="Financial statements",
+        anchor_event="agm_date",
+        trigger_fact_key="agm_date",
+        deadline_days=30,
+        statutory_section="Section 190(1)",
+        source_url="https://example.invalid/test-only-section-190",
+        scope="RJSC_PRIVATE_LTD",
+        definition_version="synthetic-acc002-30-days",
+        enabled=True,
+        source_sha256="c" * 64,
+        effective_from=date(1994, 12, 1),
+    )
+    engine = NLCRuleEngine(today=date(2026, 2, 15))
+    company = CompanyProfile(
+        company_id="synthetic-acc002-company",
+        company_name="Synthetic ACC-002 Company",
+        financial_statements_filed=False,
+        last_agm_date=date(2026, 1, 1),
+        agm_history_verified=True,
+        agm_history_evidence_ref="evidence://agm/history",
+        agm_history_verified_at=date(2026, 1, 2),
+        agm_history_verified_by="independent-reviewer",
+    )
+
+    with use_deadline_registry((definition,)):
+        engine._run_accounts_rules(company)
+
+    [flag] = [x for x in engine._flags if x.rule_id == "ACC-002"]
+    assert flag.flag_code == "FINANCIAL_STATEMENTS_FILING_REQUIRES_VERIFICATION"
+    assert flag.eval_state == "UNKNOWN"
+    assert flag.score_impact == 0
+    assert flag.detail["trigger_fact_key"] == "agm_date"
+    assert flag.detail["agm_date"] == "2026-01-01"
+    assert flag.detail["statutory_deadline"] == "2026-01-31"
+    assert flag.detail["filing_status_verification"] == "UNVERIFIED_PROFILE_ASSERTION"
+
+
+def test_verified_first_annual_list_status_uses_agm_anchored_schedule_x_deadline():
+    definition = DeadlineDefinition(
+        rule_id="AR-001",
+        event_type=CalendarEventType.FIRST_ANNUAL_LIST.value,
+        form="Schedule X",
+        anchor_event="agm_date",
+        trigger_fact_key="agm_date",
+        deadline_days=21,
+        statutory_section="Section 36",
+        source_url="https://example.invalid/test-only-schedule-x",
+        scope="RJSC_PRIVATE_LTD",
+        definition_version="synthetic-schedule-x-21-days",
+        enabled=True,
+        source_sha256="b" * 64,
+        effective_from=date(1994, 12, 1),
+    )
+    engine = NLCRuleEngine(today=date(2026, 1, 1))
+    engine._catalogue_binding_required = False
+    company = CompanyProfile(
+        company_id="synthetic-schedule-x-company",
+        company_name="Synthetic Schedule X Company",
+        incorporation_date=date(2024, 1, 1),
+        has_share_capital=True,
+        agm_count=1,
+        first_agm_date=date(2025, 12, 1),
+        first_agm_date_verified=True,
+        first_agm_date_evidence_ref="evidence://rjsc/agm-minutes",
+        first_agm_date_verified_at=date(2025, 12, 2),
+        first_agm_date_verified_by="independent-reviewer",
+        first_annual_list_filed=False,
+        first_annual_list_status_verified=True,
+        first_annual_list_status_evidence_ref="evidence://rjsc/first-annual-list-status",
+        first_annual_list_status_verified_at=date(2025, 12, 30),
+        first_annual_list_status_verified_by="independent-reviewer",
+        verified_fact_keys=frozenset({"has_share_capital", "first_agm_date"}),
+        verified_fact_context={
+            "has_share_capital": {
+                "source_reference": "evidence://rjsc/incorporation-certificate",
+                "verification_status": "VERIFIED",
+                "verified_by": "independent-reviewer",
+                "verified_at": "2024-01-01T00:00:00+06:00",
+            }
+        },
+    )
+
+    with use_deadline_registry((definition,)):
+        engine._run_annual_return_rules(company)
+
+    [flag] = [
+        flag for flag in engine._flags
+        if flag.rule_id == "AR-001" and flag.flag_code == "ANNUAL_RETURN_DEFAULT"
+    ]
+    assert flag.eval_state == "VIOLATION"
+    assert flag.detail["statutory_deadline"] == "2025-12-22"
+    assert flag.detail["delay_days"] == 10
+    assert flag.detail["form"] == "Schedule X"
+
+
+def test_subsequent_agm_uses_verified_first_agm_when_last_agm_is_not_recorded():
+    definition = DeadlineDefinition(
+        rule_id="AGM-002",
+        event_type=CalendarEventType.SUBSEQUENT_AGM.value,
+        form="AGM",
+        anchor_event="first_agm_date",
+        trigger_fact_key="first_agm_date",
+        deadline_days=None,
+        deadline_unit="MONTHS",
+        deadline_value=15,
+        statutory_section="Section 81(1)",
+        source_url="https://example.invalid/test-only-agm",
+        scope="RJSC_PRIVATE_LTD",
+        definition_version="synthetic-subsequent-agm-15-months",
+        enabled=True,
+        source_sha256="d" * 64,
+        effective_from=date(1994, 12, 1),
+    )
+    engine = NLCRuleEngine(today=date(2026, 2, 1))
+    company = CompanyProfile(
+        company_id="synthetic-agm-company",
+        company_name="Synthetic AGM Company",
+        agm_count=1,
+        first_agm_date=date(2026, 1, 1),
+        first_agm_date_verified=True,
+        first_agm_date_evidence_ref="evidence://agm/first-minutes",
+        first_agm_date_verified_at=date(2026, 1, 2),
+        first_agm_date_verified_by="independent-reviewer",
+        verified_fact_keys=frozenset({"first_agm_date"}),
+    )
+    with use_deadline_registry((definition,)):
+        components = engine._subsequent_agm_deadline_components(company)
+    assert components is not None
+    assert components[0] == date(2027, 4, 1)
+
+
+def test_unverified_incorporation_date_cannot_drive_agm_default_years():
+    engine = NLCRuleEngine(today=date(2026, 2, 1))
+    company = CompanyProfile(
+        company_id="synthetic-unverified-incorporation",
+        company_name="Synthetic Company",
+        agm_count=0,
+        agm_history_verified=True,
+        agm_history_evidence_ref="evidence://agm/history",
+        agm_history_verified_at=date(2026, 1, 1),
+        agm_history_verified_by="independent-reviewer",
+        incorporation_date=date(2024, 1, 1),
+        verified_fact_keys=frozenset(),
+    )
+    assert engine._calculate_agm_default_years(company) == 0
+
+
+def test_acc002_does_not_report_disabled_definition_as_available():
+    definition = DeadlineDefinition(
+        rule_id="ACC-002",
+        event_type=CalendarEventType.FINANCIAL_STATEMENTS.value,
+        form="Financial statements",
+        anchor_event="agm_date",
+        trigger_fact_key="agm_date",
+        deadline_days=30,
+        statutory_section="Section 190(1)",
+        source_url="https://example.invalid/test-only-section-190",
+        scope="RJSC_PRIVATE_LTD",
+        definition_version="synthetic-disabled-acc002",
+        enabled=False,
+        source_sha256="e" * 64,
+        effective_from=date(1994, 12, 1),
+    )
+    engine = NLCRuleEngine(today=date(2026, 2, 15))
+    company = CompanyProfile(
+        company_id="synthetic-disabled-acc002",
+        company_name="Synthetic Company",
+        financial_statements_filed=False,
+        last_agm_date=date(2026, 1, 1),
+        agm_history_verified=True,
+        agm_history_evidence_ref="evidence://agm/history",
+        agm_history_verified_at=date(2026, 1, 2),
+        agm_history_verified_by="independent-reviewer",
+    )
+    with use_deadline_registry((definition,)):
+        engine._run_accounts_rules(company)
+    [flag] = [x for x in engine._flags if x.rule_id == "ACC-002"]
+    assert flag.detail["statutory_deadline"] is None
+    assert flag.detail["deadline_definition_available"] is False

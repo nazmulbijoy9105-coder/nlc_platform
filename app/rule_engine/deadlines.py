@@ -18,13 +18,45 @@ from typing import Iterable, Iterator
 from zoneinfo import ZoneInfo
 
 DEFAULT_TIMEZONE = "Asia/Dhaka"
-_ACTIVE_DEFINITIONS: tuple[DeadlineDefinition, ...] = ()
+_ACTIVE_DEFINITIONS: ContextVar[tuple[DeadlineDefinition, ...]] = ContextVar(
+    "nlc_active_deadline_registry",
+    default=(),
+)
+
+
+# These are the only canonical rule/fact-key bindings currently approved for
+# the existing RJSC deadline runtime. Related or unmapped candidates are absent.
+CANONICAL_DEADLINE_TRIGGER_FACT_KEYS: dict[str, frozenset[str]] = {
+    "AGM-001": frozenset({"incorporation_date"}),
+    "AGM-002": frozenset({"last_agm_date", "first_agm_date"}),
+    "AGM-003": frozenset({"agm_scheduled_date"}),
+    "AGM-004": frozenset({"agm_scheduled_date"}),
+    "AR-001": frozenset({"agm_date"}),
+    "ACC-002": frozenset({"agm_date"}),
+    "AUD-001": frozenset({"incorporation_date"}),
+    "DIR-001": frozenset({"director_appointment_or_change_date"}),
+    "DIR-002": frozenset({"director_appointment_or_change_date"}),
+    "DIR-007": frozenset({"director_appointment_date"}),
+    "SH-001": frozenset({"allotment_date"}),
+    "SH-003": frozenset({"capital_increase_date"}),
+    "OFF-001": frozenset({"office_establishment_or_change_date"}),
+    "CAP-002": frozenset({"charge_creation_date"}),
+    "CAP-004": frozenset({"special_resolution_date"}),
+    "CHG-001": frozenset({"charge_satisfaction_date"}),
+}
+
+
+def canonical_deadline_trigger_fact_key_matches(
+    rule_id: str,
+    trigger_fact_key: str | None,
+) -> bool:
+    expected = CANONICAL_DEADLINE_TRIGGER_FACT_KEYS.get(rule_id)
+    return bool(expected and trigger_fact_key and trigger_fact_key in expected)
 
 
 def configure_deadline_registry(definitions: Iterable[DeadlineDefinition]) -> None:
-    """Install an immutable process-wide snapshot loaded from PostgreSQL at startup."""
-    global _ACTIVE_DEFINITIONS
-    _ACTIVE_DEFINITIONS = tuple(definitions)
+    """Install an immutable deadline snapshot in the current async context."""
+    _ACTIVE_DEFINITIONS.set(tuple(definitions))
 
 _DEADLINE_REGISTRY_OVERRIDE: ContextVar[tuple[DeadlineDefinition, ...] | None] = (
     ContextVar("nlc_deadline_registry_override", default=None)
@@ -45,7 +77,7 @@ def use_deadline_registry(
 
 def _current_deadline_definitions() -> tuple[DeadlineDefinition, ...]:
     override = _DEADLINE_REGISTRY_OVERRIDE.get()
-    return _ACTIVE_DEFINITIONS if override is None else override
+    return _ACTIVE_DEFINITIONS.get() if override is None else override
 
 
 
@@ -80,6 +112,9 @@ class DeadlineDefinition:
     effective_from: date | None = None
     effective_to: date | None = None
     event_type: str = ""
+    # The canonical CompanyProfile/company-event fact key whose provenance
+    # must be checked before this definition can be approved or evaluated.
+    trigger_fact_key: str | None = None
 
     def __post_init__(self) -> None:
         if not self.rule_id.strip():
@@ -206,6 +241,7 @@ def evaluate(
     evaluation_timestamp: date | datetime | None = None,
     filing_absence_verified: bool = False,
     event_type: str | None = None,
+    trigger_fact_key: str | None = None,
 ) -> DeadlineStatus:
     """Evaluate one rule using its persisted definition and an injected clock.
 
@@ -237,6 +273,12 @@ def evaluate(
         or definition.holiday_dates_present
     ):
         return DeadlineStatus.INSUFFICIENT_DATA
+    if definition.trigger_fact_key is not None or trigger_fact_key is not None:
+        if (
+            definition.trigger_fact_key != trigger_fact_key
+            or not canonical_deadline_trigger_fact_key_matches(rule_id, trigger_fact_key)
+        ):
+            return DeadlineStatus.INSUFFICIENT_DATA
     if event_date is None:
         return DeadlineStatus.INSUFFICIENT_DATA
 
@@ -329,12 +371,21 @@ def get_deadline_definition(
     event_date: date | datetime | None = None,
     *,
     event_type: str | None = None,
+    trigger_fact_key: str | None = None,
     timezone: str = DEFAULT_TIMEZONE,
 ) -> DeadlineDefinition | None:
     """Return the unique loaded definition matching rule, event and operative date."""
     rows = [
         row for row in _current_deadline_definitions()
-        if row.rule_id == rule_id and _definition_applies(row, event_date, event_type, timezone)
+        if row.rule_id == rule_id
+        and _definition_applies(row, event_date, event_type, timezone)
+        and (
+            trigger_fact_key is None
+            or (
+                row.trigger_fact_key == trigger_fact_key
+                and canonical_deadline_trigger_fact_key_matches(rule_id, trigger_fact_key)
+            )
+        )
     ]
     if len(rows) == 1:
         return rows[0]
@@ -360,15 +411,27 @@ def deadline_due_date_for_rule(
     event_date: date | datetime | None,
     *,
     event_type: str | None = None,
+    trigger_fact_key: str | None = None,
     timezone: str = DEFAULT_TIMEZONE,
 ) -> date | None:
     """Return the due date from the active table snapshot; unresolved rows fail closed."""
     if event_date is None:
         return None
     definition = get_deadline_definition(
-        rule_id, event_date, event_type=event_type, timezone=timezone
+        rule_id,
+        event_date,
+        event_type=event_type,
+        trigger_fact_key=trigger_fact_key,
+        timezone=timezone,
     )
     if definition is None:
+        return None
+    # Bind the caller's verified event fact to the exact fact key approved
+    # with this deadline definition. A missing or mismatched key is UNKNOWN.
+    if definition.trigger_fact_key is not None and (
+        trigger_fact_key != definition.trigger_fact_key
+        or not canonical_deadline_trigger_fact_key_matches(rule_id, trigger_fact_key)
+    ):
         return None
     if (
         not definition.enabled
@@ -396,6 +459,7 @@ def deadline_table_hash(definitions: Iterable[DeadlineDefinition]) -> str:
             "effective_to": row.effective_to.isoformat() if row.effective_to else None,
             "form": row.form,
             "anchor_event": row.anchor_event,
+            "trigger_fact_key": row.trigger_fact_key,
             "deadline_days": row.deadline_days,
             "statutory_section": row.statutory_section,
             "source_url": row.source_url,

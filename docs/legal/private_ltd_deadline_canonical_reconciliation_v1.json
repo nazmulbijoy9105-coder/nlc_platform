@@ -1,0 +1,368 @@
+{
+  "schema": "nlc.bd.private_ltd_deadline_canonical_reconciliation",
+  "schema_version": "1.1.0",
+  "jurisdiction": "BD",
+  "entity_scope": "ORDINARY_PRIVATE_LIMITED_COMPANY",
+  "canonical_catalogue_count": 85,
+  "base_branch": "merge/traceability-20261231",
+  "as_of": "2027-01-02",
+  "policy": {
+    "identity_is_not_legal_approval": true,
+    "no_new_canonical_identity_created": true,
+    "no_unmatched_candidate_forced_into_existing_rule": true,
+    "no_ledger_row_enabled": true,
+    "ledger_population_requires": "Exact source artifact, rule-specific operative interval, canonical mapping, trigger_fact_key, event fact provenance, separate authenticated source plus qualified legal review and product-owner approval.",
+    "unresolved_status": "UNRESOLVED_ANCHOR"
+  },
+  "sources": [
+    {
+      "source_id": "SRC-618b6f0bce839c6c",
+      "instrument": "Companies Act 1994",
+      "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    },
+    {
+      "source_id": "BD_BGPRESS_GAZETTE_ACT_24_2020",
+      "instrument": "Companies (Second Amendment) Act 2020, Act 24 of 2020",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+      "gazette_date": "2020-11-26",
+      "pages": "12417-12427",
+      "sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
+      "status": "ORIGINAL_BYTES_CAPTURED_IN_STAGING; SHA256_AND_BYTE_LENGTH_VERIFIED; INDEPENDENT_LEGAL_AUTHENTICATION_PENDING",
+      "staging_artifact_id": "0da921e4-bd63-4d82-8f2e-8050ba96410b",
+      "byte_length": 205042,
+      "sha256_recomputed": true
+    },
+    {
+      "source_id": "BD_DPP_SRO_321_LAW_1994",
+      "instrument": "SRO No. 321-Law/1994 (Companies Act commencement)",
+      "url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+      "gazette_issue_date": "1994-11-14",
+      "instrument_date": "1994-11-10",
+      "effective_from_candidate": "1994-12-01",
+      "sha256": "d6635802c5a1c18623cd3641d2e9905e81b4acdd57685ad1b56eeba3c3bc21ba",
+      "status": "BYTE_CAPTURED_NOT_LEGALLY_AUTHENTICATED; DPP_INDEX_DATE_DISCREPANCY_RETAINED"
+    },
+    {
+      "source_id": "BD_RJSC_FORM_IX_OFFICIAL",
+      "instrument": "Prescribed Form IX — Consent of Director to Act",
+      "url": "https://roc.gov.bd/sites/default/files/files/roc.portal.gov.bd/forms/6ad39f2f_1cd0_4910_acce_7f477f3def68/FORM%20IX%20%282%29.pdf",
+      "status": "OFFICIAL_ISSUER_FORM_LOCATED; ORIGINAL_BYTES_NOT_HASHED_IN_THIS_TASK; FORM_S92_REFERENCE_VS_S93_2_30_DAY_RULE_OPEN"
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "AGM-FIRST-18M",
+      "canonical_rule_ids": [
+        "AGM-001"
+      ],
+      "mapping": "EXACT_IDENTITY",
+      "deadline_type": "FIXED_FROM_INCORPORATION",
+      "source": "Companies Act 1994 s.81(1) first proviso",
+      "open": "Exact first AGM statutory wording and operative interval; month-end date convention; first-AGM interaction with subsequent AGM cycle."
+    },
+    {
+      "candidate_id": "AGM-SUBSEQUENT-15M",
+      "canonical_rule_ids": [
+        "AGM-002"
+      ],
+      "mapping": "EXACT_IDENTITY",
+      "deadline_type": "MAXIMUM_INTERVAL_MONITOR",
+      "source": "Companies Act 1994 s.81(1)",
+      "open": "Annual calendar-year obligation and Registrar extension must be represented separately; extension application window/order must be verified."
+    },
+    {
+      "candidate_id": "AGM-NOTICE",
+      "canonical_rule_ids": [
+        "AGM-003",
+        "AGM-004"
+      ],
+      "mapping": "SHARED_NOTICE_REQUIREMENT_TWO_FINDING_IDENTITIES",
+      "deadline_type": "PRE_EVENT_NOTICE",
+      "source": "Companies Act 1994 s.85(1)(a), amended by Act 24 of 2020 s.5",
+      "open": "Confirm statutory counting convention and short-notice consent facts; Act 24/2020 is immediately effective from 2020-11-26."
+    },
+    {
+      "candidate_id": "SCHEDULE-X-ANNUAL-RETURN",
+      "canonical_rule_ids": [
+        "AR-001"
+      ],
+      "mapping": "EXACT_IDENTITY",
+      "deadline_type": "EVENT_TRIGGERED",
+      "source": "Companies Act 1994 s.36",
+      "open": "Distinguish first annual list and later Schedule X return; AR-002/003 backlog and AR-004 completeness are separate propositions."
+    },
+    {
+      "candidate_id": "FINANCIAL-STATEMENTS-AGM-30D",
+      "canonical_rule_ids": [
+        "ACC-002"
+      ],
+      "mapping": "EXACT_IDENTITY_FOR_REGISTRAR_FILING_ONLY",
+      "deadline_type": "EVENT_TRIGGERED",
+      "source": "Companies Act 1994 s.190(1)",
+      "open": "Keep ACC-001 s.183 presentation-at-AGM duty separate. If no AGM, statutory latest AGM date is the fallback anchor; validate exact rule text and company scope."
+    },
+    {
+      "candidate_id": "FORM-III-SHARE-CAPITAL-REORGANISATION",
+      "canonical_rule_ids": [
+        "CAP-001"
+      ],
+      "mapping": "RELATED_IDENTITY_NOT_DEADLINE_EQUIVALENT",
+      "deadline_type": "EVENT_TRIGGERED_CANDIDATE",
+      "source": "Companies Act 1994 ss.53-54",
+      "open": "CAP-001 is a capital alteration authority review, not an established 15-day filing deadline rule; do not enable deadline scoring under CAP-001 without revising its proposition under legal review."
+    },
+    {
+      "candidate_id": "FORM-IV-INCREASE-CAPITAL",
+      "canonical_rule_ids": [
+        "SH-003"
+      ],
+      "mapping": "EXACT_IDENTITY",
+      "deadline_type": "EVENT_TRIGGERED",
+      "source": "Companies Act 1994 s.56",
+      "open": "Verify exact form and triggering event in original text and prescribed form."
+    },
+    {
+      "candidate_id": "FORM-VI-REGISTERED-OFFICE",
+      "canonical_rule_ids": [
+        "OFF-001"
+      ],
+      "mapping": "EXACT_IDENTITY",
+      "deadline_type": "EVENT_TRIGGERED",
+      "source": "Companies Act 1994 s.77",
+      "open": "Verify initial establishment vs change event distinction and applicable counting convention."
+    },
+    {
+      "candidate_id": "FORM-VIII-SPECIAL-RESOLUTION",
+      "canonical_rule_ids": [
+        "CAP-004"
+      ],
+      "mapping": "EXACT_IDENTITY",
+      "deadline_type": "EVENT_TRIGGERED",
+      "source": "Companies Act 1994 s.88(1)",
+      "open": "Define covered resolution classes; penalty is separate and not inferred."
+    },
+    {
+      "candidate_id": "FORM-IX-DIRECTOR-CONSENT",
+      "canonical_rule_ids": [
+        "DIR-007"
+      ],
+      "mapping": "CANDIDATE_IDENTITY_MATCH_STATUTORY_FORM_CROSS_REFERENCE_MISMATCH",
+      "deadline_type": "EVENT_TRIGGERED",
+      "source": "Companies Act 1994 s.93(2) for 30-day post-appointment consent filing; prescribed Form IX states 'See sec. 92' and cites s.92(1)(ka).",
+      "open": "Material mismatch: the statutory 30-day post-appointment filing obligation is in s.93(2), while the official prescribed Form IX heading references s.92(1)(ka). Confirm the legal relationship, exact form, actor, trigger and operative obligation before enabling DIR-007."
+    },
+    {
+      "candidate_id": "FORM-XII-DIRECTOR-PARTICULARS",
+      "canonical_rule_ids": [
+        "DIR-001",
+        "DIR-002"
+      ],
+      "mapping": "TWO_EVENT_SPECIFIC_IDENTITIES",
+      "deadline_type": "EVENT_TRIGGERED",
+      "source": "Companies Act 1994 s.115(2)",
+      "open": "Map appointment to DIR-001 and cessation/change to DIR-002 only when the corresponding verified event and status facts exist."
+    },
+    {
+      "candidate_id": "FORM-XV-RETURN-ALLOTMENT",
+      "canonical_rule_ids": [
+        "SH-001"
+      ],
+      "mapping": "EXACT_IDENTITY",
+      "deadline_type": "EVENT_TRIGGERED",
+      "source": "Companies Act 1994 s.151",
+      "open": "Verify exact date of allotment and filing evidence."
+    },
+    {
+      "candidate_id": "FORM-XVIII-CHARGE-CREATION",
+      "canonical_rule_ids": [
+        "CAP-002"
+      ],
+      "mapping": "EXACT_IDENTITY",
+      "deadline_type": "EVENT_TRIGGERED",
+      "source": "Companies Act 1994 s.159(1)",
+      "open": "Verify creation event, registrable-charge applicability and statutory exclusions."
+    },
+    {
+      "candidate_id": "FORM-XIX-CHARGE-MODIFICATION",
+      "canonical_rule_ids": [],
+      "mapping": "NO_EXACT_CANONICAL_IDENTITY",
+      "deadline_type": "EVENT_TRIGGERED_CANDIDATE",
+      "source": "Companies Act 1994 ss.167(3), 319",
+      "open": "No exact charge-modification rule exists in the current 85-rule catalogue. Do not force into CAP-002 (charge creation) or CHG-001 (satisfaction). Requires separately governed identity/scope decision."
+    },
+    {
+      "candidate_id": "FORM-XXVIII-CHARGE-SATISFACTION",
+      "canonical_rule_ids": [
+        "CHG-001"
+      ],
+      "mapping": "EXACT_IDENTITY_AFTER_STATUTORY_PROVISION_CORRECTION",
+      "deadline_type": "EVENT_TRIGGERED_CANDIDATE",
+      "source": "Companies Act 1994 s.172(1), read with s.159; RJSC FAQ lists ss.12 and 391 (cross-reference discrepancy).",
+      "open": "CHG-001 is the charge-satisfaction proposition. Section 172(1) is the operative 21-day satisfaction intimation provision for charges registrable under s.159. The RJSC FAQ cross-reference to ss.12 and 391 is retained as a discrepancy; authenticate the original Form XXVIII and obtain legal approval before enabling."
+    },
+    {
+      "candidate_id": "AUDITOR-FIRST-APPOINTMENT-1M",
+      "canonical_rule_ids": [
+        "AUD-001"
+      ],
+      "mapping": "EXACT_IDENTITY",
+      "deadline_type": "FIXED_FROM_INCORPORATION",
+      "source": "Companies Act 1994 s.210(6)",
+      "open": "Existing AUD-001 is the Board's first-auditor appointment within one calendar month after registration. Keep separate from Form 23B under s.210(2), whose trigger is actual receipt of appointment information by the auditor."
+    },
+    {
+      "candidate_id": "FORM-23B-AUDITOR-NOTICE",
+      "canonical_rule_ids": [],
+      "mapping": "NO_EXACT_CANONICAL_IDENTITY",
+      "deadline_type": "EVENT_TRIGGERED_CANDIDATE",
+      "source": "Companies Act 1994 s.210(2)",
+      "open": "Auditor appointed under s.210(1) must notify Registrar within 30 days of receipt from company of intimation of appointment. Existing AUD-001 is first auditor appointment timing; AUD-004 is auditor reappointment; neither is the Form 23B filing proposition. Do not misbind."
+    }
+  ],
+  "corrections": [
+    {
+      "issue": "AGM notice amendment",
+      "finding": "21-day notice replaces 14 days under Act 24 of 2020 s.5; immediate commencement under s.1(2).",
+      "effective_from": "2020-11-26"
+    },
+    {
+      "issue": "Section 183(4)",
+      "finding": "Section 183(4) defines the accounting period/financial year as not exceeding 15 months, with Registrar special permission extending it up to 18 months. This is an accounts-period rule; it does not itself extend the separate AGM deadline under s.81. The approved deadline engine must represent the two permissions independently."
+    },
+    {
+      "issue": "Form 23B",
+      "finding": "The 30-day clock runs from auditor's receipt from the company of intimation of appointment, not from the date of appointment."
+    },
+    {
+      "issue": "OPC",
+      "finding": "OPC 180-day financial statement filing (s.392I) and half-calendar-year director meeting (s.392F) belong in a separate OPC scope; not among the ordinary private-limited 85-rule set."
+    },
+    {
+      "issue": "OPC capital",
+      "finding": "The located Act text states BDT 2.5m to BDT 50m under s.392C. The asserted BDT 500,000 2025 amendment is not supported by a captured authenticated amending Gazette; do not encode."
+    },
+    {
+      "issue": "Form IX cross-reference",
+      "finding": "Official prescribed Form IX says 'See sec.92' and cites s.92(1)(ka); the 30-day post-appointment consent-to-act filing obligation appears in s.93(2). Treat the form and statutory timing as a cross-reference issue, not a verified single proposition."
+    },
+    {
+      "issue": "Charge satisfaction",
+      "finding": "Section 172(1) is the operative 21-day company intimation provision for satisfaction of a registrable charge; the RJSC FAQ's cross-reference to sections 12 and 391 must be reconciled rather than copied blindly."
+    },
+    {
+      "id": "AR-001-FIRST-LIST-CLOCK",
+      "correction": "Removed the unsupported separate 18-month Schedule X/annual-list deadline from AR-001. The 18-month period belongs to the first AGM under s.81; Schedule X under s.36 is evaluated after the relevant AGM. A missing AGM anchor remains UNKNOWN."
+    },
+    {
+      "id": "AUD-001-FORM-23B-SEPARATION",
+      "correction": "Added the existing canonical AUD-001 first-auditor appointment deadline under s.210(6), one calendar month from registration. Form 23B under s.210(2) remains unmapped and uses actual auditor receipt of the company's appointment intimation."
+    },
+    {
+      "id": "FORM-XXVIII-CHG-001",
+      "correction": "Promoted Form XXVIII from related-but-mismatched to exact identity after correcting the statutory anchor to s.172(1), read with s.159. The FAQ's ss.12/391 cross-reference remains an unresolved source discrepancy, not a reason to invent a new canonical rule."
+    }
+  ],
+  "ledger_state": {
+    "existing_table": "legal_deadline_definitions",
+    "migration": "0146_consolidated_deadline_provenance",
+    "new_migration_required": false,
+    "definitions_inserted": 0,
+    "reason": "Current source/effect/authentication and mapping gates are unresolved; the schema requires a concrete effective_from and source/mapping FKs. No fabricated interval or legal source-authentication event was inserted.",
+    "runtime_integration": "Existing migration 0146 and legal_deadline_definitions.trigger_fact_key are reused. DeadlineDefinition now carries trigger_fact_key; source authentication and product-owner approval snapshots bind the exact key; deadline_due_date_for_rule returns no date if the caller's verified event key is missing or mismatched. Existing engine event paths provide provenance for AGM, annual return, director, allotment, charge, registered office and special resolution; event models with missing provenance remain UNKNOWN. No parallel registry or migration."
+  },
+  "database_inspection": {
+    "mode": "CONTROLLED_STAGING_WRITE_FOR_SOURCE_ARTIFACT_ONLY",
+    "project": "nlc_platform2",
+    "project_id": "winter-river-11333171",
+    "branch": "nlc-application-schema-0146-20261219",
+    "branch_id": "br-bitter-snow-biwv3hzg",
+    "observed_migration_revision": "0149_authoritative_rule_registry",
+    "canonical_legal_rule_rows": 86,
+    "active_rule_rows": 85,
+    "inactive_rule_rows": 1,
+    "legal_deadline_definitions": 0,
+    "legal_sources": 0,
+    "legal_rule_source_mappings": 0,
+    "legal_source_authentications": 0,
+    "legal_rule_release_events": 0,
+    "company_rows": 0,
+    "user_rows": 0,
+    "conclusion": "Schema is present through 0149 but its source/mapping/authentication/deadline ledgers are empty. No user row exists for the required created_by foreign keys. Do not write synthetic user IDs, fabricate source records or seed deadline rows until an authorized user is provisioned and source/interval/legal gates are satisfied.",
+    "legal_source_artifacts_metadata_rows": 12,
+    "legal_source_artifacts_with_captured_bytes": 1,
+    "note": "Initial staging inspection was read-only. After user authorization, one controlled insert stored the exact existing Act 24/2020 Gazette repository artifact in legal_source_artifacts on the staging branch; PostgreSQL pgcrypto verified its byte length and SHA-256. No legal source, mapping, authentication, deadline, release, user or company rows were inserted.",
+    "neon_auth_users": 0,
+    "company_facts_rows": 0,
+    "writes": [
+      {
+        "table": "legal_source_artifacts",
+        "operation": "INSERT",
+        "artifact_id": "0da921e4-bd63-4d82-8f2e-8050ba96410b",
+        "source_reference": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+        "captured_bytes_length": 205042,
+        "sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
+        "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "authentication_status": "NOT_AUTHENTICATED",
+        "authenticated_by": null,
+        "authenticated_at": null
+      }
+    ]
+  },
+  "penalty_reconciliation": {
+    "policy": "Penalty consequences are not deadline definitions and do not create canonical rule identities. Never attach a penalty to a rule solely because the subject area is similar. All amounts remain disabled until exact primary Act text, liable person, trigger, continuing-default calculation and effective interval are verified.",
+    "records": [
+      {
+        "penalty_id": "PEN-AGM-001",
+        "submitted_anchor": "AGM-004",
+        "provision": "s.82",
+        "mapping_status": "REJECTED_WRONG_CANONICAL_IDENTITY",
+        "canonical_rule_name": "AGM-004 = AGM Notice Missing",
+        "issue": "Section 82 penalty for AGM default is not the AGM notice-missing proposition. AGM-001/AGM-002 concern first/subsequent AGM timing; any penalty consequence must be linked to the correct AGM default proposition after primary-text review.",
+        "amount_status": "UNVERIFIED_DISABLED",
+        "enabled": false
+      },
+      {
+        "penalty_id": "PEN-AR-001",
+        "submitted_anchor": "AR-002",
+        "provision": "s.36(5)",
+        "mapping_status": "REJECTED_WRONG_CANONICAL_IDENTITY",
+        "canonical_rule_name": "AR-002 = Annual Return Backlog — Review Required",
+        "issue": "The s.36(5) penalty relates to annual-return default, not the backlog-review identity AR-002. AR-001 is the single-year annual return default proposition; penalty linkage still requires counsel review.",
+        "amount_status": "SECONDARY_SOURCE_ONLY_DISABLED",
+        "enabled": false
+      },
+      {
+        "penalty_id": "PEN-AUD-001",
+        "submitted_anchor": "AUD-002",
+        "provision": "s.190(3)",
+        "mapping_status": "REJECTED_WRONG_CANONICAL_IDENTITY",
+        "canonical_rule_name": "AUD-002 = Audit Not Completed Before AGM",
+        "issue": "Section 190(3) penalty relates to financial-statement filing default. ACC-002 is the canonical financial-statements-not-filed identity; AUD-002 concerns completion of audit before AGM. Do not attach s.190(3) to AUD-002.",
+        "amount_status": "SECONDARY_SOURCE_ONLY_DISABLED",
+        "enabled": false
+      },
+      {
+        "penalty_id": "PEN-CAP-001",
+        "submitted_anchor": "CAP-002",
+        "provision": "s.54(2)",
+        "mapping_status": "REJECTED_WRONG_CANONICAL_IDENTITY",
+        "canonical_rule_name": "CAP-002 = Charge Not Registered With RJSC Within 21 Days",
+        "issue": "Section 54(2) concerns the capital consolidation/division notice proposition; CAP-002 is the separate charge-registration rule under s.159. CAP-001 is related capital-authority review but not an exact deadline identity. Do not attach this penalty to CAP-002.",
+        "amount_status": "SECONDARY_SOURCE_ONLY_DISABLED",
+        "enabled": false
+      },
+      {
+        "penalty_id": "PEN-RJSC-001",
+        "submitted_anchor": null,
+        "provision": "RJSC fee schedule",
+        "mapping_status": "NOT_A_STATUTORY_PENALTY",
+        "canonical_rule_name": null,
+        "issue": "Tk 500/day capped at Tk 1,000/document is presented as an administrative late fee. It belongs in a separate administrative-fee schedule with its own official source/effective date, not a statutory penalty or deadline definition.",
+        "amount_status": "OFFICIAL_SCHEDULE_NOT_CAPTURED_DISABLED",
+        "enabled": false
+      }
+    ]
+  }
+}

@@ -2036,111 +2036,124 @@ class NLCRuleEngine:
             ))
 
         event_type = CalendarEventType.AUDITOR_APPOINTMENT
-        deadline_definition = get_deadline_definition("AUD-001", event_type=event_type)
+        deadline_definition = get_deadline_definition("AUD-001", event_type=event_type, trigger_fact_key="incorporation_date")
         if deadline_definition is None:
             add_aud001_unknown(
                 "AUDITOR_DEADLINE_UNRESOLVED",
                 "No unique source-linked AUD-001 deadline definition is loaded; no default period or anchor is inferred.",
             )
         else:
-            if deadline_definition.anchor_event == "incorporation_date":
+            form_marker = str(deadline_definition.form or "").strip().upper().replace(" ", "")
+            section_marker = str(deadline_definition.statutory_section or "").upper().replace(" ", "")
+            is_form_23b = "23B" in form_marker or "210(2)" in section_marker
+            if is_form_23b:
+                # Reject the legal proposition itself, even if a malformed
+                # registry row attempts to disguise it with an incorporation anchor.
+                add_aud001_unknown(
+                    "AUDITOR_DEADLINE_PROPOSITION_MISMATCH",
+                    "Form 23B / section 210(2) is a separate auditor-to-Registrar notice and is not the first-auditor appointment duty under section 210(6).",
+                )
+            elif deadline_definition.anchor_event == "UNRESOLVED":
+                add_aud001_unknown(
+                    "AUDITOR_DEADLINE_INSUFFICIENT_DATA",
+                    "AUD-001 has no approved statutory anchor or enabled source-linked definition; no deadline can be computed.",
+                )
+            elif deadline_definition.anchor_event != "incorporation_date":
+                is_receipt_anchor = deadline_definition.anchor_event == "appointment_info_received_date"
+                description = (
+                    "The appointment-information receipt anchor belongs to the separate Form 23B proposition and cannot be evaluated under AUD-001."
+                    if is_receipt_anchor
+                    else "AUD-001 requires the verified incorporation date; the configured anchor is unsupported."
+                )
+                add_aud001_unknown("AUDITOR_DEADLINE_ANCHOR_MISMATCH", description)
+            else:
                 deadline_event_date = (
                     reg_date if "incorporation_date" in verified else None
                 )
-            elif deadline_definition.anchor_event == "appointment_info_received_date":
-                deadline_event_date = (
-                    c.auditor_appointment_info_received_date
-                    if "auditor_appointment_info_received_date" in verified
-                    else None
+                appointment_evidence_verified = (
+                    c.first_auditor_appointment_verified is True
+                    and bool(c.first_auditor_appointment_evidence_ref)
+                    and c.first_auditor_appointment_verified_at is not None
+                    and bool(c.first_auditor_appointment_verified_by)
+                    and "first_auditor_appointed" in verified
                 )
-            else:
-                deadline_event_date = None
-
-            appointment_evidence_verified = (
-                c.first_auditor_appointment_verified is True
-                and bool(c.first_auditor_appointment_evidence_ref)
-                and c.first_auditor_appointment_verified_at is not None
-                and bool(c.first_auditor_appointment_verified_by)
-                and "first_auditor_appointed" in verified
-            )
-            appointment_date_verified = (
-                c.first_auditor_appointment_date is not None
-                and "first_auditor_appointment_date" in verified
-            )
-            if appointment_date_verified and c.first_auditor_appointed is False:
-                add_aud001_unknown(
-                    "FIRST_AUDITOR_EVIDENCE_CONTRADICTORY",
-                    "A verified appointment date conflicts with the recorded non-appointment status; reconcile the evidence before deadline evaluation.",
+                appointment_date_verified = (
+                    c.first_auditor_appointment_date is not None
+                    and "first_auditor_appointment_date" in verified
                 )
-                appointment_date_verified = False
-            absence_verified = (
-                appointment_evidence_verified
-                and c.first_auditor_appointed is False
-                and not appointment_date_verified
-            )
-            status = evaluate_deadline(
-                "AUD-001",
-                deadline_event_date,
-                c.first_auditor_appointment_date if appointment_date_verified else None,
-                evaluation_timestamp=self.today,
-                filing_absence_verified=absence_verified,
-                event_type=event_type,
-            )
-            if status == DeadlineStatus.VIOLATION:
-                due = deadline_due_date_for_rule("AUD-001", deadline_event_date, event_type=event_type)
-                delay = (self.today - due).days if not appointment_date_verified and due else (
-                    (c.first_auditor_appointment_date - due).days
-                    if due and c.first_auditor_appointment_date else 0
+                if appointment_date_verified and c.first_auditor_appointed is False:
+                    add_aud001_unknown(
+                        "FIRST_AUDITOR_EVIDENCE_CONTRADICTORY",
+                        "A verified appointment date conflicts with the recorded non-appointment status; reconcile the evidence before deadline evaluation.",
+                    )
+                    appointment_date_verified = False
+                absence_verified = (
+                    appointment_evidence_verified
+                    and c.first_auditor_appointed is False
+                    and not appointment_date_verified
                 )
-                self._add_flag(ComplianceFlag(
-                    rule_id="AUD-001",
-                    flag_code=(
-                        "FIRST_AUDITOR_NOT_APPOINTED"
-                        if absence_verified else "FIRST_AUDITOR_APPOINTED_LATE"
-                    ),
-                    severity=Severity.YELLOW,
-                    score_impact=10,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        "The verified first-auditor appointment event is later than "
-                        "the source-linked deadline. Confirm the governing instrument "
-                        "and any applicable extension before taking action."
-                    ),
-                    statutory_basis=deadline_definition.statutory_section,
-                    state=RuleState.NON_COMPLIANT,
-                    eval_state="VIOLATION",
-                    detail={
-                        "form": deadline_definition.form,
-                        "anchor_event": deadline_definition.anchor_event,
-                        "event_date": str(deadline_event_date),
-                        "deadline_date": str(due) if due else None,
-                        "deadline_unit": deadline_definition.deadline_unit,
-                        "deadline_value": (
-                            deadline_definition.deadline_value
-                            if deadline_definition.deadline_value is not None
-                            else deadline_definition.deadline_days
+                status = evaluate_deadline(
+                    "AUD-001",
+                    deadline_event_date,
+                    c.first_auditor_appointment_date if appointment_date_verified else None,
+                    evaluation_timestamp=self.today,
+                    filing_absence_verified=absence_verified,
+                    event_type=event_type,
+                    trigger_fact_key="incorporation_date",
+                )
+                if status == DeadlineStatus.VIOLATION:
+                    due = deadline_due_date_for_rule("AUD-001", deadline_event_date, event_type=event_type, trigger_fact_key="incorporation_date")
+                    delay = self.today - due if not appointment_date_verified and due else (
+                        c.first_auditor_appointment_date - due
+                        if due and c.first_auditor_appointment_date else timedelta(0)
+                    )
+                    self._add_flag(ComplianceFlag(
+                        rule_id="AUD-001",
+                        flag_code=(
+                            "FIRST_AUDITOR_NOT_APPOINTED"
+                            if absence_verified else "FIRST_AUDITOR_APPOINTED_LATE"
                         ),
-                        "delay_days": delay,
-                        "source_url": deadline_definition.source_url,
-                        "source_sha256": deadline_definition.source_sha256,
-                        "appointment_evidence_ref": c.first_auditor_appointment_evidence_ref,
-                        "anchor_fact_evidence_ref": (
-                            (getattr(c, "verified_fact_context", {}) or {})
-                            .get("auditor_appointment_info_received_date", {})
-                            .get("source_reference")
-                            or (getattr(c, "verified_fact_context", {}) or {})
-                            .get("auditor_appointment_info_received_date", {})
-                            .get("document_id")
+                        severity=Severity.YELLOW,
+                        score_impact=10,
+                        revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
+                        description=(
+                            "The verified first-auditor appointment event is later than "
+                            "the source-linked deadline. Confirm the governing instrument "
+                            "and any applicable extension before taking action."
                         ),
-                    },
-                ))
-            elif status == DeadlineStatus.COMPLIANT:
-                pass
-            else:
-                add_aud001_unknown(
-                    "AUDITOR_DEADLINE_INSUFFICIENT_DATA",
-                    "AUD-001 requires a verified anchor date, appointment date or verified non-appointment evidence, and one enabled source-linked definition.",
-                )
+                        statutory_basis=deadline_definition.statutory_section,
+                        state=RuleState.NON_COMPLIANT,
+                        eval_state="VIOLATION",
+                        detail={
+                            "form": deadline_definition.form,
+                            "anchor_event": deadline_definition.anchor_event,
+                            "event_date": str(deadline_event_date),
+                            "deadline_date": str(due) if due else None,
+                            "deadline_unit": deadline_definition.deadline_unit,
+                            "deadline_value": (
+                                deadline_definition.deadline_value
+                                if deadline_definition.deadline_value is not None
+                                else deadline_definition.deadline_days
+                            ),
+                            "delay_days": delay.days if hasattr(delay, "days") else 0,
+                            "source_url": deadline_definition.source_url,
+                            "source_sha256": deadline_definition.source_sha256,
+                            "appointment_evidence_ref": c.first_auditor_appointment_evidence_ref,
+                            "anchor_fact_evidence_ref": (
+                                (getattr(c, "verified_fact_context", {}) or {})
+                                .get("incorporation_date", {})
+                                .get("source_reference")
+                                or (getattr(c, "verified_fact_context", {}) or {})
+                                .get("incorporation_date", {})
+                                .get("document_id")
+                            ),
+                        },
+                    ))
+                elif status != DeadlineStatus.COMPLIANT:
+                    add_aud001_unknown(
+                        "AUDITOR_DEADLINE_INSUFFICIENT_DATA",
+                        "AUD-001 requires a verified incorporation date, appointment date or verified non-appointment evidence, and one enabled source-linked definition.",
+                    )
 
         if c.agm_scheduled_date and c.audit_complete is False:
             audit_status_verified = (
@@ -2302,6 +2315,7 @@ class NLCRuleEngine:
         # promoted to an AGM event.
         if self._agm_history_is_verified(c) and c.last_agm_date is not None:
             preceding_agm_date = c.last_agm_date
+            preceding_agm_fact_key = "last_agm_date"
         elif (
             c.agm_count == 1
             and self._first_agm_date_is_verified(c)
@@ -2310,13 +2324,15 @@ class NLCRuleEngine:
             # A first-event date can represent the latest known event only
             # when the verified history establishes exactly one AGM.
             preceding_agm_date = c.first_agm_date
+            preceding_agm_fact_key = "first_agm_date"
         else:
             # If multiple meetings may have occurred, the first meeting is
             # never a safe substitute for the latest event.
             return None
 
         interval_deadline = deadline_due_date_for_rule(
-            "AGM-002", preceding_agm_date, event_type=CalendarEventType.SUBSEQUENT_AGM
+            "AGM-002", preceding_agm_date, event_type=CalendarEventType.SUBSEQUENT_AGM,
+            trigger_fact_key="last_agm_date",
         )
         if interval_deadline is None:
             return None
@@ -2325,6 +2341,7 @@ class NLCRuleEngine:
                 "AGM-001",
                 c.incorporation_date,
                 event_type=CalendarEventType.FIRST_AGM,
+                trigger_fact_key="incorporation_date",
             )
             if c.incorporation_date is not None
             and "incorporation_date" in verified_keys
@@ -2575,7 +2592,8 @@ class NLCRuleEngine:
                     ))
                 else:
                     deadline_definition = get_deadline_definition(
-                        "AGM-001", c.incorporation_date, event_type=CalendarEventType.FIRST_AGM
+                        "AGM-001", c.incorporation_date, event_type=CalendarEventType.FIRST_AGM,
+                        trigger_fact_key="incorporation_date",
                     )
                     deadline_event_date = (
                         c.incorporation_date
@@ -2585,7 +2603,8 @@ class NLCRuleEngine:
                         else None
                     )
                     deadline = deadline_due_date_for_rule(
-                        "AGM-001", deadline_event_date, event_type=CalendarEventType.FIRST_AGM
+                        "AGM-001", deadline_event_date, event_type=CalendarEventType.FIRST_AGM,
+                        trigger_fact_key="incorporation_date",
                     )
                     if deadline is None:
                         self._add_flag(ComplianceFlag(
@@ -2795,8 +2814,8 @@ class NLCRuleEngine:
         )
         if c.agm_scheduled_date and c.notice_sent_date:
             notice_days = (c.agm_scheduled_date - c.notice_sent_date).days
-            notice_definition = get_deadline_definition("AGM-003")
-            notice_deadline = deadline_due_date_for_rule("AGM-003", c.agm_scheduled_date)
+            notice_definition = get_deadline_definition("AGM-003", trigger_fact_key="agm_scheduled_date")
+            notice_deadline = deadline_due_date_for_rule("AGM-003", c.agm_scheduled_date, trigger_fact_key="agm_scheduled_date")
             notice_facts_verified = (
                 {"agm_scheduled_date", "notice_sent_date"}.issubset(verified_keys)
                 and self._facts_share_evidence_context(
@@ -2890,8 +2909,8 @@ class NLCRuleEngine:
                     ))
 
         if c.agm_scheduled_date and c.notice_sent_date is None:
-            notice_definition = get_deadline_definition("AGM-004")
-            warn = deadline_due_date_for_rule("AGM-004", c.agm_scheduled_date)
+            notice_definition = get_deadline_definition("AGM-004", trigger_fact_key="agm_scheduled_date")
+            warn = deadline_due_date_for_rule("AGM-004", c.agm_scheduled_date, trigger_fact_key="agm_scheduled_date")
             notice_absence_verified = (
                 "notice_sent_date" in verified_keys
                 and self._fact_has_evidence_context(c, "notice_sent_date")
@@ -3183,171 +3202,33 @@ class NLCRuleEngine:
                 },
             ))
             return
-        # Section 36 first-list obligation is a separate 18-calendar-month
-        # clock from incorporation; it is not the annual recurrence anchor.
-        incorporation_verified = (
-            c.incorporation_date is not None
-            and "incorporation_date" in verified
-            and self._fact_has_evidence_context(c, "incorporation_date")
-        )
-        if not incorporation_verified:
-            self._add_flag(ComplianceFlag(
-                rule_id="AR-001",
-                flag_code="FIRST_ANNUAL_LIST_INCORPORATION_DATE_UNVERIFIED",
-                severity=Severity.NOT_EVALUATED,
-                score_impact=0,
-                revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                description=(
-                    "The first Section 36 annual-list deadline cannot be calculated "
-                    "without independently verified incorporation-date evidence."
-                ),
-                statutory_basis="Section 36(1)–(3), Companies Act 1994 (Bangladesh)",
-                state=RuleState.UNKNOWN,
-                eval_state="UNKNOWN",
-            ))
-        else:
-            # The boolean verification predicate above is not a type guard;
-            # keep the concrete date non-null before serializing it into evidence.
-            assert c.incorporation_date is not None
-            first_list_event_type = CalendarEventType.FIRST_ANNUAL_LIST
-            first_list_deadline = deadline_due_date_for_rule(
-                "AR-001", c.incorporation_date, event_type=first_list_event_type
-            )
-            first_list_definition = get_deadline_definition(
-                "AR-001", c.incorporation_date, event_type=first_list_event_type
-            )
-            first_list_period_value = (
-                first_list_definition.deadline_value
-                if first_list_definition and first_list_definition.deadline_value is not None
-                else first_list_definition.deadline_days if first_list_definition else None
-            )
-            first_list_period_unit = (
-                "calendar months"
-                if first_list_definition
-                and first_list_definition.deadline_unit in {"MONTH", "MONTHS"}
-                else "calendar days"
-            )
-            first_list_status_verified = (
-                c.first_annual_list_status_verified is True
-                and c.first_annual_list_filed is not None
-                and bool(c.first_annual_list_status_evidence_ref)
-                and c.first_annual_list_status_verified_at is not None
-                and bool(c.first_annual_list_status_verified_by)
-            )
-            if first_list_deadline is None:
-                first_list_code = "FIRST_ANNUAL_LIST_DEADLINE_UNRESOLVED"
-                first_list_description = (
-                    "The source-linked first-list definition (18 calendar months from "
-                    "incorporation) is unavailable or not activated; no deadline is inferred."
-                )
-                first_list_state = RuleState.UNKNOWN
-                first_list_eval_state = "UNKNOWN"
-            elif not first_list_status_verified:
-                first_list_code = "FIRST_ANNUAL_LIST_STATUS_UNVERIFIED"
-                first_list_description = (
-                    "The first Section 36 annual-list filing status is not independently "
-                    "verified against RJSC evidence; no default is inferred."
-                )
-                first_list_state = RuleState.UNKNOWN
-                first_list_eval_state = "UNKNOWN"
-            elif c.first_annual_list_filed is False and self.today > first_list_deadline:
-                first_list_delay = (self.today - first_list_deadline).days
-                self._add_flag(ComplianceFlag(
-                    rule_id="AR-001",
-                    flag_code="FIRST_ANNUAL_LIST_DEFAULT",
-                    severity=Severity.RED if first_list_delay > 90 else Severity.YELLOW,
-                    score_impact=self._graduated_ar_deduction(first_list_delay),
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        f"Authenticated RJSC evidence confirms the first Section 36 "
-                        f"annual list was not filed within the source-linked "
-                        f"{first_list_period_value} {first_list_period_unit} from incorporation. "
-                        f"Overdue by {first_list_delay} days."
-                    ),
-                    statutory_basis="Section 36(1)–(3), Companies Act 1994 (Bangladesh)",
-                    detail={
-                        "incorporation_date": c.incorporation_date.isoformat(),
-                        "statutory_deadline": first_list_deadline.isoformat(),
-                        "delay_days": first_list_delay,
-                        "deadline_period_value": first_list_period_value,
-                        "deadline_period_unit": first_list_period_unit,
-                        "evidence_ref": c.first_annual_list_status_evidence_ref,
-                        "verified_at": str(c.first_annual_list_status_verified_at),
-                        "verified_by": c.first_annual_list_status_verified_by,
-                    },
-                ))
-            elif (
-                c.first_annual_list_filed is True
-                and c.first_annual_list_filed_date is not None
-                and c.first_annual_list_filed_date > first_list_deadline
-            ):
-                first_list_delay = (
-                    c.first_annual_list_filed_date - first_list_deadline
-                ).days
-                self._add_flag(ComplianceFlag(
-                    rule_id="AR-001",
-                    flag_code="FIRST_ANNUAL_LIST_FILED_LATE",
-                    severity=Severity.RED if first_list_delay > 90 else Severity.YELLOW,
-                    score_impact=self._graduated_ar_deduction(first_list_delay),
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        f"The first Section 36 annual list was filed {first_list_delay} "
-                        f"days after the source-linked {first_list_period_value} "
-                        f"{first_list_period_unit} incorporation deadline."
-                    ),
-                    statutory_basis="Section 36(1)–(3), Companies Act 1994 (Bangladesh)",
-                    detail={
-                        "incorporation_date": c.incorporation_date.isoformat(),
-                        "filed_date": c.first_annual_list_filed_date.isoformat(),
-                        "statutory_deadline": first_list_deadline.isoformat(),
-                        "delay_days": first_list_delay,
-                        "evidence_ref": c.first_annual_list_status_evidence_ref,
-                        "verified_at": str(c.first_annual_list_status_verified_at),
-                        "verified_by": c.first_annual_list_status_verified_by,
-                    },
-                ))
-            elif (
-                c.first_annual_list_filed is True
-                and c.first_annual_list_filed_date is None
-            ):
-                first_list_code = "FIRST_ANNUAL_LIST_STATUS_CONTRADICTORY"
-                first_list_description = (
-                    "First annual-list status is verified as filed but the filing date is missing."
-                )
-                first_list_state = RuleState.CONTRADICTORY
-                first_list_eval_state = "UNKNOWN"
-            else:
-                first_list_code = None
-                first_list_description = ""
-                first_list_state = RuleState.UNKNOWN
-                first_list_eval_state = "UNKNOWN"
-            if first_list_deadline is None or not first_list_status_verified or (
-                c.first_annual_list_filed is True
-                and c.first_annual_list_filed_date is None
-            ):
-                self._add_flag(ComplianceFlag(
-                    rule_id="AR-001",
-                    flag_code=first_list_code or "FIRST_ANNUAL_LIST_NOT_EVALUATED",
-                    severity=Severity.NOT_EVALUATED,
-                    score_impact=0,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=first_list_description or "First annual-list status is not evaluable.",
-                    statutory_basis="Section 36(1)–(3), Companies Act 1994 (Bangladesh)",
-                    state=first_list_state,
-                    eval_state=first_list_eval_state,
-                    detail={
-                        "incorporation_date": c.incorporation_date.isoformat(),
-                        "deadline": first_list_deadline.isoformat() if first_list_deadline else None,
-                        "evidence_ref": c.first_annual_list_status_evidence_ref,
-                    },
-                ))
-
+        # Section 36 Schedule X is due after the relevant AGM. The 18-calendar-
+        # month period belongs to the first AGM under section 81, not to a
+        # separate first annual-list clock under section 36. The first/only
+        # AGM's Schedule X filing is evaluated below using annual_list_anchor_date.
+        # Do not let legacy first_annual_list fields create a second deadline
+        # from incorporation_date or reuse AGM-001's 18-month period.
         anchor_date = c.annual_list_anchor_date
+        anchor_evidence_ref = c.annual_list_anchor_evidence_ref
         anchor_verified = bool(
             anchor_date is not None
             and c.annual_list_anchor_verified is True
-            and c.annual_list_anchor_evidence_ref
+            and anchor_evidence_ref
         )
+        # Preserve the existing first-annual-list verification workflow. Where
+        # the company has exactly one AGM and its first-AGM date is independently
+        # verified, that event is also the first/only ordinary general meeting
+        # for this Schedule X filing. Do not generalise this fallback to multiple
+        # or unknown AGM histories.
+        if not anchor_verified and c.agm_count == 1:
+            if self._first_agm_date_is_verified(c):
+                anchor_date = c.first_agm_date
+                anchor_evidence_ref = c.first_agm_date_evidence_ref
+                anchor_verified = True
+            elif self._agm_history_is_verified(c) and c.last_agm_date is not None:
+                anchor_date = c.last_agm_date
+                anchor_evidence_ref = c.agm_history_evidence_ref
+                anchor_verified = True
         if not anchor_verified:
             self._add_flag(ComplianceFlag(
                 rule_id="AR-001",
@@ -3368,18 +3249,12 @@ class NLCRuleEngine:
                     "last_agm_date_not_used_as_proxy": (
                         c.last_agm_date.isoformat() if c.last_agm_date else None
                     ),
-                    "annual_list_anchor_verified": c.annual_list_anchor_verified,
-                    "annual_list_anchor_evidence_ref": c.annual_list_anchor_evidence_ref,
-                    "section36_first_list_18_month_deadline_candidate": (
-                        add_calendar_months(c.incorporation_date, 18).isoformat()
-                        if (
-                            c.incorporation_date is not None
-                            and "incorporation_date" in verified
-                        ) else None
-                    ),
-                    "section36_first_list_candidate_only": True,
-                    "section36_first_list_status": (
-                        "REQUIRES_SEPARATE_FIRST_RETURN_FILING_EVIDENCE"
+                    "annual_list_anchor_verified": anchor_verified,
+                    "annual_list_anchor_evidence_ref": anchor_evidence_ref,
+                    "section36_first_list_18_month_deadline_not_applied": True,
+                    "section36_first_list_note": (
+                        "The 18-month period is the first AGM period under section 81; "
+                        "Schedule X is evaluated 21 days after the relevant AGM under section 36."
                     ),
                 },
             ))
@@ -3393,9 +3268,54 @@ class NLCRuleEngine:
                 and c.annual_list_anchor_verified is True
                 and bool(c.annual_list_anchor_evidence_ref)
             )
-            event_type = CalendarEventType.ANNUAL_RETURN
-            deadline = deadline_due_date_for_rule("AR-001", anchor_date, event_type=event_type)
-            deadline_definition = get_deadline_definition("AR-001", anchor_date, event_type=event_type)
+            first_list_status_verified = bool(
+                c.first_annual_list_status_verified is True
+                and c.first_annual_list_status_verified_at is not None
+                and bool(c.first_annual_list_status_verified_by)
+                and bool(c.first_annual_list_status_evidence_ref)
+            )
+            annual_return_status_verified = bool(
+                c.annual_list_filing_status_verified is True
+                and c.annual_list_filing_status_verified_at is not None
+                and bool(c.annual_list_filing_status_verified_by)
+                and bool(c.annual_list_filing_status_evidence_ref)
+            )
+            use_first_list_status = first_list_status_verified
+            filing_status_verified = (
+                first_list_status_verified or annual_return_status_verified
+            )
+            filing_status_value = (
+                c.first_annual_list_filed if use_first_list_status
+                else c.annual_list_filed
+            )
+            filing_date_value = (
+                c.first_annual_list_filed_date if use_first_list_status
+                else c.annual_list_filed_date
+            )
+            filing_evidence_ref = (
+                c.first_annual_list_status_evidence_ref if use_first_list_status
+                else c.annual_list_filing_status_evidence_ref
+            )
+            filing_verified_at = (
+                c.first_annual_list_status_verified_at if use_first_list_status
+                else c.annual_list_filing_status_verified_at
+            )
+            filing_verified_by = (
+                c.first_annual_list_status_verified_by if use_first_list_status
+                else c.annual_list_filing_status_verified_by
+            )
+            event_type = (
+                CalendarEventType.FIRST_ANNUAL_LIST
+                if use_first_list_status else CalendarEventType.ANNUAL_RETURN
+            )
+            deadline = deadline_due_date_for_rule(
+                "AR-001", anchor_date, event_type=event_type,
+                trigger_fact_key="agm_date",
+            )
+            deadline_definition = get_deadline_definition(
+                "AR-001", anchor_date, event_type=event_type,
+                trigger_fact_key="agm_date",
+            )
             period_value = (
                 deadline_definition.deadline_value
                 if deadline_definition and deadline_definition.deadline_value is not None
@@ -3431,7 +3351,7 @@ class NLCRuleEngine:
                     eval_state="UNKNOWN",
                     detail={"annual_list_anchor_date": str(anchor_date), "deadline": str(deadline)},
                 ))
-            elif c.annual_list_filed is False and self.today > deadline:
+            elif filing_status_value is False and self.today > deadline:
                 delay = (self.today - deadline).days
                 severity = Severity.RED if delay > 90 else Severity.YELLOW
                 self._add_flag(ComplianceFlag(
@@ -3457,17 +3377,17 @@ class NLCRuleEngine:
                             ) else None
                         ),
                         "section36_first_list_candidate_only": True,
-                        "evidence_ref": c.annual_list_filing_status_evidence_ref,
-                        "verified_at": str(c.annual_list_filing_status_verified_at),
-                        "verified_by": c.annual_list_filing_status_verified_by,
+                        "evidence_ref": filing_evidence_ref,
+                        "verified_at": str(filing_verified_at),
+                        "verified_by": filing_verified_by,
                     },
                 ))
             elif (
-                c.annual_list_filed is True
-                and c.annual_list_filed_date is not None
-                and c.annual_list_filed_date > deadline
+                filing_status_value is True
+                and filing_date_value is not None
+                and filing_date_value > deadline
             ):
-                delay = (c.annual_list_filed_date - deadline).days
+                delay = (filing_date_value - deadline).days
                 severity = Severity.RED if delay > 90 else Severity.YELLOW
                 self._add_flag(ComplianceFlag(
                     rule_id="AR-001",
@@ -3479,11 +3399,11 @@ class NLCRuleEngine:
                     statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
                     detail={
                         "delay_days": delay,
-                        "filed_date": str(c.annual_list_filed_date),
+                        "filed_date": str(filing_date_value),
                         "deadline": str(deadline),
-                        "evidence_ref": c.annual_list_filing_status_evidence_ref,
-                        "verified_at": str(c.annual_list_filing_status_verified_at),
-                        "verified_by": c.annual_list_filing_status_verified_by,
+                        "evidence_ref": filing_evidence_ref,
+                        "verified_at": str(filing_verified_at),
+                        "verified_by": filing_verified_by,
                     },
                 ))
             elif c.annual_list_filed is None:
@@ -3599,6 +3519,7 @@ class NLCRuleEngine:
                         and bool(change.form_filed_evidence_ref)
                     ),
                     event_type=CalendarEventType.FORM_XII,
+                    trigger_fact_key="director_appointment_or_change_date",
                 )
                 if rule_id is not None and event_type_resolved
                 else DeadlineStatus.INSUFFICIENT_DATA
@@ -3723,7 +3644,8 @@ class NLCRuleEngine:
                     rule_id = "DIR-001"
                     flag_code = "FORM_XII_CHANGE_REQUIRES_REVIEW"
                 director_deadline = deadline_due_date_for_rule(
-                    rule_id, change.event_date, event_type=CalendarEventType.FORM_XII
+                    rule_id, change.event_date, event_type=CalendarEventType.FORM_XII,
+                    trigger_fact_key="director_appointment_or_change_date",
                 )
                 filing_or_assessment_date = getattr(change, "form_filed_date", None) or self.today
                 days_overdue = (
@@ -3731,7 +3653,8 @@ class NLCRuleEngine:
                     if director_deadline is not None else 0
                 )
                 director_definition = get_deadline_definition(
-                    rule_id, change.event_date, event_type=CalendarEventType.FORM_XII
+                    rule_id, change.event_date, event_type=CalendarEventType.FORM_XII,
+                    trigger_fact_key="director_appointment_or_change_date",
                 )
                 period_value = (
                     director_definition.deadline_value
@@ -3799,7 +3722,7 @@ class NLCRuleEngine:
                 and event.filing_status_verified
                 and event.filing_status is False
             ):
-                due_date = deadline_due_date_for_rule("SH-001", event.event_date)
+                due_date = deadline_due_date_for_rule("SH-001", event.event_date, trigger_fact_key="allotment_date")
                 if due_date is not None and self.today > due_date:
                     overdue_allotments.append((event, (self.today - due_date).days))
 
@@ -3820,14 +3743,14 @@ class NLCRuleEngine:
                 and event.filing_status_verified
                 and event.filing_status is False
             ):
-                due_date = deadline_due_date_for_rule("SH-003", event.event_date)
+                due_date = deadline_due_date_for_rule("SH-003", event.event_date, trigger_fact_key="capital_increase_date")
                 if due_date is not None and self.today > due_date:
                     overdue_capital_increases.append((event, (self.today - due_date).days))
 
         if overdue_allotments:
             event, delay = max(overdue_allotments, key=lambda item: item[1])
-            allotment_deadline = deadline_due_date_for_rule("SH-001", event.event_date)
-            allotment_definition = get_deadline_definition("SH-001")
+            allotment_deadline = deadline_due_date_for_rule("SH-001", event.event_date, trigger_fact_key="allotment_date")
+            allotment_definition = get_deadline_definition("SH-001", trigger_fact_key="allotment_date")
             allotment_period = (
                 allotment_definition.deadline_value
                 if allotment_definition and allotment_definition.deadline_value is not None
@@ -3884,8 +3807,8 @@ class NLCRuleEngine:
 
         if overdue_capital_increases:
             event, delay = max(overdue_capital_increases, key=lambda item: item[1])
-            capital_increase_deadline = deadline_due_date_for_rule("SH-003", event.event_date)
-            capital_increase_definition = get_deadline_definition("SH-003")
+            capital_increase_deadline = deadline_due_date_for_rule("SH-003", event.event_date, trigger_fact_key="capital_increase_date")
+            capital_increase_definition = get_deadline_definition("SH-003", trigger_fact_key="capital_increase_date")
             capital_increase_period = (
                 capital_increase_definition.deadline_value
                 if capital_increase_definition and capital_increase_definition.deadline_value is not None
@@ -4191,9 +4114,10 @@ class NLCRuleEngine:
     def _run_office_rules(self, c: CompanyProfile) -> None:
         if not c.registered_office_change_date or c.form_vi_filed is not False:
             return
-        resolution_definition = get_deadline_definition("OFF-001")
+        resolution_definition = get_deadline_definition("OFF-001", trigger_fact_key="office_establishment_or_change_date")
         deadline = deadline_due_date_for_rule(
-            "OFF-001", c.registered_office_change_date
+            "OFF-001", c.registered_office_change_date,
+            trigger_fact_key="office_establishment_or_change_date",
         )
         if deadline is None:
             self._add_flag(ComplianceFlag(
@@ -4324,7 +4248,8 @@ class NLCRuleEngine:
                 ))
             elif charge.registrable_under_s159 is True:
                 registration_deadline = deadline_due_date_for_rule(
-                    "CAP-002", charge.creation_date
+                    "CAP-002", charge.creation_date,
+                    trigger_fact_key="charge_creation_date",
                 )
                 registration_status = evaluate_deadline(
                     "CAP-002",
@@ -4450,7 +4375,8 @@ class NLCRuleEngine:
                     and charge.satisfaction_filed_date is not None
                 ):
                     satisfaction_deadline = deadline_due_date_for_rule(
-                        "CHG-001", charge.satisfaction_date
+                        "CHG-001", charge.satisfaction_date,
+                        trigger_fact_key="charge_satisfaction_date",
                     )
                     satisfaction_status = evaluate_deadline(
                         "CHG-001",
@@ -4493,7 +4419,8 @@ class NLCRuleEngine:
                     and charge.satisfaction_date is not None
                 ):
                     satisfaction_deadline = deadline_due_date_for_rule(
-                        "CHG-001", charge.satisfaction_date
+                        "CHG-001", charge.satisfaction_date,
+                        trigger_fact_key="charge_satisfaction_date",
                     )
                     satisfaction_delay = (self.today - charge.satisfaction_date).days
                     days_overdue = (
@@ -4566,9 +4493,10 @@ class NLCRuleEngine:
                 )
             )
             deadline = deadline_due_date_for_rule(
-                "CAP-004", c.special_resolution_date
+                "CAP-004", c.special_resolution_date,
+                trigger_fact_key="special_resolution_date",
             )
-            resolution_definition = get_deadline_definition("CAP-004")
+            resolution_definition = get_deadline_definition("CAP-004", trigger_fact_key="special_resolution_date")
             if deadline is None:
                 self._add_flag(ComplianceFlag(
                     rule_id="CAP-004",
@@ -5530,11 +5458,29 @@ class NLCRuleEngine:
                 },
             ))
 
-        # Section 190's 30-day period is only calculated from a legally
-        # established trigger. The current profile's filing boolean has no
-        # independent RJSC search/receipt provenance, so it cannot establish
-        # non-filing even when AGM history itself is verified.
+        # Section 190's 30-day period is bound to the verified AGM event.
+        # Computing a due date does not establish filing/non-filing: the filing
+        # status still requires an independently authenticated RJSC search or
+        # receipt. If the AGM fact or approved definition is absent, no date is
+        # produced and the finding remains UNKNOWN.
         if c.financial_statements_filed is False:
+            agm_history_verified = self._agm_history_is_verified(c)
+            agm_anchor_date = (
+                c.last_agm_date
+                if agm_history_verified and c.last_agm_date is not None
+                else None
+            )
+            filing_event_type = CalendarEventType.FINANCIAL_STATEMENTS
+            filing_deadline = deadline_due_date_for_rule(
+                "ACC-002",
+                agm_anchor_date,
+                event_type=filing_event_type,
+                trigger_fact_key="agm_date",
+            )
+            filing_definition = get_deadline_definition(
+                "ACC-002", agm_anchor_date, event_type=filing_event_type,
+                trigger_fact_key="agm_date",
+            )
             self._add_flag(ComplianceFlag(
                 rule_id="ACC-002",
                 flag_code="FINANCIAL_STATEMENTS_FILING_REQUIRES_VERIFICATION",
@@ -5543,19 +5489,29 @@ class NLCRuleEngine:
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=(
                     "The company profile reports that financial statements were not "
-                    "filed. No authenticated RJSC filing search, filing receipt or "
-                    "registry-unavailability record is bound to this field. Verify "
-                    "the Section 190 filing obligation, the applicable AGM/last due "
-                    "date, the filing receipt and any correction or extension before "
-                    "determining a default."
+                    "filed. The Section 190 due date is shown only when a verified AGM "
+                    "date and approved trigger-bound definition are available. No "
+                    "authenticated RJSC filing search, filing receipt or "
+                    "registry-unavailability record is bound to the filing-status "
+                    "field, so no default is determined."
                 ),
-                statutory_basis="Section 190, Companies Act 1994 (Bangladesh)",
+                statutory_basis="Section 190(1), Companies Act 1994 (Bangladesh)",
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
                 detail={
                     "reported_financial_statements_filed": False,
-                    "agm_history_verified": self._agm_history_is_verified(c),
-                    "verification_status": "UNVERIFIED_PROFILE_ASSERTION",
+                    "agm_history_verified": agm_history_verified,
+                    "trigger_fact_key": "agm_date",
+                    "trigger_fact_status": (
+                        "INDEPENDENTLY_VERIFIED" if agm_anchor_date is not None else "UNKNOWN"
+                    ),
+                    "agm_date": agm_anchor_date.isoformat() if agm_anchor_date else None,
+                    "statutory_deadline": filing_deadline.isoformat() if filing_deadline else None,
+                    "deadline_source_sha256": (
+                        filing_definition.source_sha256 if filing_definition else None
+                    ),
+                    "deadline_definition_available": (filing_definition is not None and filing_deadline is not None),
+                    "filing_status_verification": "UNVERIFIED_PROFILE_ASSERTION",
                     "required_evidence": [
                         "AUTHENTICATED_RJSC_FILING_SEARCH_OR_RESPONSE",
                         "FILING_RECEIPT_OR_ACKNOWLEDGEMENT",
@@ -6560,10 +6516,16 @@ class NLCRuleEngine:
         if not self._agm_history_is_verified(c) or c.agm_count is None:
             return 0
         if c.agm_count == 0:
-            if c.incorporation_date is None:
+            verified_keys = set(getattr(c, "verified_fact_keys", ()) or ())
+            if (
+                c.incorporation_date is None
+                or "incorporation_date" not in verified_keys
+                or not self._fact_has_evidence_context(c, "incorporation_date")
+            ):
                 return 0
             deadline: date | None = deadline_due_date_for_rule(
-                "AGM-001", c.incorporation_date, event_type=CalendarEventType.FIRST_AGM
+                "AGM-001", c.incorporation_date, event_type=CalendarEventType.FIRST_AGM,
+                trigger_fact_key="incorporation_date",
             )
         else:
             if c.last_agm_date is None:
