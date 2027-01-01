@@ -342,3 +342,22 @@ def test_lifecycle_preserves_disputed_and_lawyer_judgment_without_coercion():
     ):
         evidence = {key: status for key in rule.evidence_required}
         assert engine.evaluate_finding("INC-006", evidence, facts=facts) is expected
+
+
+
+def test_disputed_evidence_prevents_mixed_record_from_becoming_a_breach():
+    from canonical_architecture.evaluator import EvidenceStatus
+
+    rule = STATUTORY_RULE_REGISTRY["INC-006"]
+    facts = {
+        "has_foreign_shareholder": True,
+        "bida_registered": True,
+        "remittance_amount_usd": 49999,
+    }
+    evidence = {
+        key: EvidenceStatus.VERIFIED_ABSENT for key in rule.evidence_required
+    }
+    first_key = rule.evidence_required[0]
+    evidence[first_key] = EvidenceStatus.DISPUTED
+
+    assert evaluate_rule(rule, facts, evidence).state is RuleState.DISPUTED
