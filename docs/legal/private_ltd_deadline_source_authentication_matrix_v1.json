@@ -65,13 +65,17 @@
         }
       ],
       "recorded_sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
-      "hash_status": "PREVIOUSLY_RECORDED_IN_EXISTING_CAPTURE_METADATA_NOT_RECOMPUTED_FROM_CURRENT_BYTES",
-      "original_bytes_available_in_staging": "NO; staging legal_source_artifacts has no captured_bytes; repository artifact is referenced by the existing source-capture register",
+      "hash_status": "RECOMPUTED_FROM_REPOSITORY_ARTIFACT_AND_MATCHES_EXISTING_REGISTER",
+      "original_bytes_available_in_staging": "NO; captured original PDF bytes are present in the repository artifact, not in the staging database artifact row",
       "official_publisher_confirmed": true,
-      "source_authentication_status": "OFFICIAL_ISSUER_AND_GAZETTE_LOCATOR_CONFIRMED; EXISTING_HASH_RECORDED_NOT_RECOMPUTED; INDEPENDENT_AUTHENTICATION_PENDING",
+      "source_authentication_status": "OFFICIAL_DPP_PDF_CONTENT_CROSSCHECKED; REPOSITORY_BYTES_AND_SHA256_VERIFIED; INDEPENDENT_LEGAL_AUTHENTICATION_PENDING",
       "legal_proposition_status": "SECTION_85_AMENDMENT_LOCATED; RULE_SPECIFIC_LEGAL_APPROVAL_PENDING",
-      "notes": "The Act was published in the official Gazette on 26 November 2020 and states immediate commencement. The 21-day change is not merely a PLC suffix change. Do not mark the 21-day notice rule as ORIGINAL.",
-      "repository_artifact_path": "capture/companies_act_1994/amendments/Act-24-2020-Gazette.pdf"
+      "notes": "The exact repository PDF bytes (205,042 bytes) were hashed during this task; recomputed SHA-256 matches the existing recorded hash. Official DPP PDF is available at the listed URL and the official Gazette text identifies Act No. 24 of 2020, dated 26 November 2020. This verifies the repository artifact's byte integrity and issuer locator, not a legal reviewer's authentication signature.",
+      "repository_artifact_path": "capture/companies_act_1994/amendments/Act-24-2020-Gazette.pdf",
+      "repository_artifact_bytes": 205042,
+      "repository_git_blob_sha": "86533b36ff7b46b502c21373e075999c5d2ec65d",
+      "recomputed_sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
+      "hash_matches_existing_register": true
     },
     {
       "source_id": "SRC-RJSC-EBRS-FAQ",
@@ -155,7 +159,12 @@
     "legal_deadline_definitions_rows": 0,
     "users_rows": 0,
     "companies_rows": 0,
-    "result": "No legal source can be recorded as authenticated and no source/mapping/deadline row can be populated through existing FK constraints until an authorized user/reviewer identity is provisioned and exact original artifacts are stored."
+    "result": "No legal source can be recorded as authenticated and no source/mapping/deadline row can be populated through existing FK constraints until an authorized user/reviewer identity is provisioned and exact original artifacts are stored.",
+    "repository_capture_artifacts": 1,
+    "repository_capture_artifacts_hash_verified": 1,
+    "repository_capture_artifact_ids": [
+      "SRC-COMPANIES-SECOND-AMENDMENT-2020"
+    ]
   },
   "release_policy": {
     "all_candidate_deadlines_enabled": false,
