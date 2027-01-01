@@ -1,0 +1,86 @@
+"""Reconciliation contract for deadline candidates against the pinned 85-rule catalogue.
+
+Identity matching is not legal approval. These tests intentionally prevent a
+nearby but different rule from being used as a convenient alias.
+"""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CANDIDATES = ROOT / "docs/legal/private_ltd_deadline_registry_candidate_v1.json"
+RECON = ROOT / "docs/legal/private_ltd_deadline_canonical_reconciliation_v1.json"
+AUTHORITY = ROOT / "docs/legal/85_rule_consolidated_authority_register_v1.json"
+HASHES = ROOT / "docs/legal/85_rule_source_hash_register_v1.json"
+
+
+def load(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_all_candidate_rule_ids_exist_in_the_canonical_85_rule_catalogue():
+    candidates = load(CANDIDATES)
+    authority = load(AUTHORITY)
+    canonical = {row["rule_id"] for row in authority["rules"]}
+    assert authority["canonical_rule_count"] == 85
+    assert len(canonical) == 85
+    for row in candidates["records"]:
+        assert set(row["canonical_rule_ids"]) <= canonical
+        assert row["ledger_population_status"].startswith("BLOCKED_")
+
+
+def test_financial_statement_filing_is_acc_002_not_presentation_rule_acc_001():
+    candidates = load(CANDIDATES)
+    row = next(x for x in candidates["records"] if x["candidate_id"] == "FINANCIAL-STATEMENTS-AGM-30D")
+    assert row["canonical_rule_ids"] == ["ACC-002"]
+    assert "KEEP_SEPARATE_FROM_ACC-001" in row["identity_reconciliation_status"]
+
+
+def test_form_23b_and_form_xix_are_not_forced_into_nearby_rules():
+    candidates = load(CANDIDATES)
+    rows = {x["candidate_id"]: x for x in candidates["records"]}
+    assert rows["FORM-23B-AUDITOR-NOTICE"]["canonical_rule_ids"] == []
+    assert rows["FORM-XIX-CHARGE-MODIFICATION"]["canonical_rule_ids"] == []
+    assert "AUD-004" not in rows["FORM-23B-AUDITOR-NOTICE"]["canonical_rule_ids"]
+    assert "AUD-001" not in rows["FORM-23B-AUDITOR-NOTICE"]["canonical_rule_ids"]
+    assert "CAP-002" not in rows["FORM-XIX-CHARGE-MODIFICATION"]["canonical_rule_ids"]
+
+
+def test_form_xii_has_separate_appointment_and_cessation_rule_identities():
+    candidates = load(CANDIDATES)
+    row = next(x for x in candidates["records"] if x["candidate_id"] == "FORM-XII-DIRECTOR-PARTICULARS")
+    assert row["canonical_rule_ids"] == ["DIR-001", "DIR-002"]
+
+
+def test_form_iii_related_capital_rule_is_not_misrepresented_as_exact_deadline_match():
+    candidates = load(CANDIDATES)
+    row = next(x for x in candidates["records"] if x["candidate_id"] == "FORM-III-SHARE-CAPITAL-REORGANISATION")
+    assert row["canonical_rule_ids"] == ["CAP-001"]
+    assert row["identity_reconciliation_status"] == "RELATED_CAPITAL_AUTHORITY_RULE_NOT_A_DEADLINE_EQUIVALENT"
+
+
+def test_source_hashes_are_byte_integrity_only_not_legal_authentication():
+    hashes = load(HASHES)
+    candidates = load(CANDIDATES)
+    base = next(x for x in hashes["sources"] if x["source_id"] == "SRC-618b6f0bce839c6c")
+    assert base["sha256"] == candidates["source_policy"]["additional_captures"][0]["sha256"]
+    assert base["capture_status"] == "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED"
+    assert candidates["source_policy"]["source_bytes_sha256"] is None
+    assert all(x["runtime_enabled"] is False for x in candidates["records"])
+
+
+def test_2020_second_amendment_capture_is_traced_to_the_government_press_gazette():
+    candidates = load(CANDIDATES)
+    gazette = next(x for x in candidates["source_policy"]["additional_captures"] if x["source_id"] == "BD_BGPRESS_GAZETTE_ACT_24_2020")
+    assert gazette["gazette_date"] == "2020-11-26"
+    assert gazette["pages"] == "12417-12427"
+    assert gazette["sha256"] == "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13"
+    assert "INDEPENDENT_LEGAL_AUTHENTICATION_PENDING" in gazette["status"]
+
+
+def test_ledger_population_is_blocked_without_verified_effective_intervals():
+    reconciliation = load(RECON)
+    assert reconciliation["ledger_state"]["existing_table"] == "legal_deadline_definitions"
+    assert reconciliation["ledger_state"]["new_migration_required"] is False
+    assert reconciliation["ledger_state"]["definitions_inserted"] == 0
+    assert "No fabricated interval" in reconciliation["ledger_state"]["reason"]
+    assert all(x["ledger_population_status"].startswith("BLOCKED_") for x in load(CANDIDATES)["records"])
