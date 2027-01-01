@@ -1,5 +1,6 @@
 """Synthetic registry regressions for canonical engine deadline event selection."""
 
+import asyncio
 from dataclasses import replace
 from datetime import date
 
@@ -8,6 +9,7 @@ import pytest
 from app.models.enums import CalendarEventType
 from app.rule_engine.deadlines import (
     DeadlineDefinition,
+    configure_deadline_registry,
     deadline_due_date_for_rule,
     get_deadline_definition,
     use_deadline_registry,
@@ -361,6 +363,30 @@ def test_deadline_computation_requires_the_exact_approved_trigger_fact_key():
             event_type=CalendarEventType.FORM_XII,
         ) is None
 
+
+
+
+def test_concurrent_deadline_registry_loads_keep_context_local_snapshots():
+    async def due_date_for(period_days):
+        definition = replace(
+            _definition("AUD-001", CalendarEventType.AUDITOR_APPOINTMENT, period_days),
+            trigger_fact_key="incorporation_date",
+        )
+        configure_deadline_registry((definition,))
+        await asyncio.sleep(0)
+        return deadline_due_date_for_rule(
+            "AUD-001",
+            date(2026, 1, 1),
+            event_type=CalendarEventType.AUDITOR_APPOINTMENT,
+            trigger_fact_key="incorporation_date",
+        )
+
+    async def run():
+        return await asyncio.gather(due_date_for(30), due_date_for(45))
+
+    first, second = asyncio.run(run())
+    assert first == date(2026, 1, 31)
+    assert second == date(2026, 2, 15)
 
 
 def test_acc002_computes_only_from_verified_agm_fact_and_stays_unknown_without_rjsc_filing_evidence():
