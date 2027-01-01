@@ -87,7 +87,7 @@
       "recorded_sha256": null,
       "hash_status": "DYNAMIC_WEB_PAGE_NOT_CAPTURED_OR_HASHED",
       "official_publisher_confirmed": true,
-      "source_authentication_status": "OFFICIAL_ISSUER_PAGE_CONFIRMED_NOT_BYTE_AUTHENTICATED",
+      "source_authentication_status": "OFFICIAL_ISSUER_PAGE_CONFIRMED; CONTENT_CROSSCHECKED; DYNAMIC_PAGE_BYTES_NOT_CAPTURED_OR_HASHED",
       "legal_proposition_status": "ADMINISTRATIVE_GUIDANCE_ONLY; STATUTORY_TEXT_CONTROLS",
       "supported_administrative_claims": [
         "Schedule X within 21 days of AGM",
@@ -101,7 +101,30 @@
         "Form XV within 60 days",
         "Form XVIII/XIX/XXVIII within 21 days"
       ],
-      "notes": "Official FAQ is a useful issuer source for RJSC administrative deadlines, but it is not a substitute for checking the operative Act section. Its Form XXVIII cross-reference to sections 12 and 391 conflicts with the section 172(1) satisfaction notice provision and must not be copied without reconciliation."
+      "notes": "Official FAQ is a useful issuer source for RJSC administrative deadlines, but it is not a substitute for checking the operative Act section. Its Form XXVIII cross-reference to sections 12 and 391 conflicts with the section 172(1) satisfaction notice provision and must not be copied without reconciliation.",
+      "private_company_deadline_claims": {
+        "annual_returns": [
+          "Schedule X within 21 days of AGM under s.36",
+          "Balance sheet and P&L within 30 days of AGM",
+          "Form 23B within 30 days of auditor receiving appointment information from the company under s.210(2)"
+        ],
+        "changes": [
+          "Form III within 15 days under ss.53 and 54",
+          "Form IV within 15 days under s.56",
+          "Form VIII within 15 days under s.88(1)",
+          "Form IX within 30 days of appointment; FAQ cites s.92",
+          "Form XII within 14 days of appointment/change under s.115",
+          "Form XV within 60 days of allotment under s.151",
+          "Form XVIII within 21 days of charge creation under ss.159 and 391",
+          "Form XIX within 21 days of charge modification under ss.167(3) and 319",
+          "Form XXVIII within 21 days of charge satisfaction; FAQ cites ss.12 and 391"
+        ],
+        "scope_discrepancies": [
+          "Form VI: the FAQ private-company changes list omits Form VI, while the official downloads index lists Form VI for Private Company and s.77 governs establishment/change. Keep private-company scope under legal review.",
+          "Form IX: FAQ explicitly includes Private Company but cites s.92; canonical DIR-007 is based on s.93(2). Reconcile the form's s.92(1)(ka) reference with the 30-day filing duty before approval.",
+          "Form XXVIII: FAQ cites ss.12 and 391, while s.172(1), read with s.159, contains the satisfaction intimation deadline."
+        ]
+      }
     },
     {
       "source_id": "SRC-RJSC-DOWNLOADS",
