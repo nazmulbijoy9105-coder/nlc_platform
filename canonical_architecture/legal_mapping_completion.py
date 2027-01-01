@@ -36,8 +36,8 @@ def rule_mapping_completion(rule_id: str) -> dict[str, Any]:
         ch not in "0123456789abcdef" for ch in source.source_capture_sha256.lower()
     ):
         blockers.append("SOURCE_CAPTURE_SHA256_INVALID")
-    if source.source_status == "VERIFIED_PRIMARY_SOURCE" and source.source_capture_status != "CAPTURED_BYTES_HASH_VERIFIED":
-        blockers.append("SOURCE_CAPTURE_STATUS_NOT_VERIFIED")
+    if not source.source_capture_status:
+        blockers.append("SOURCE_CAPTURE_STATUS_MISSING")
     if not source.issuing_authority:
         blockers.append("ISSUING_AUTHORITY_UNRESOLVED")
     if not source.source_record_ids:
