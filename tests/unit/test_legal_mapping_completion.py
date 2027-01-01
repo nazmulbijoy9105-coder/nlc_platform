@@ -68,3 +68,13 @@ def test_source_capture_and_fact_contract_gates_are_exposed_for_all_rules():
         assert "malformed_evidence_contracts" in row
         assert row["scoring_release_eligible"] is False
     assert report["coverage"]["scoring_release_eligible_rules"] == 0
+
+
+def test_amendment_chain_fingerprint_and_exception_contract_are_exposed_per_rule():
+    report = legal_mapping_completion_report()
+    assert len(report["rules"]) == 85
+    for row in report["rules"]:
+        assert len(row["source_revision_sha256"]) == 64
+        assert row["exception_conditions_explicit"] is bool(row["exception_conditions"])
+        assert row["scoring_release_eligible"] is False
+    assert report["coverage"]["scoring_release_eligible_rules"] == 0
