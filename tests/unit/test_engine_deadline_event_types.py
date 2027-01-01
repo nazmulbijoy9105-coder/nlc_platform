@@ -358,6 +358,48 @@ def test_deadline_computation_requires_the_exact_approved_trigger_fact_key():
         ) is None
 
 
+
+def test_acc002_computes_only_from_verified_agm_fact_and_stays_unknown_without_rjsc_filing_evidence():
+    definition = DeadlineDefinition(
+        rule_id="ACC-002",
+        event_type=CalendarEventType.FINANCIAL_STATEMENTS.value,
+        form="Financial statements",
+        anchor_event="agm_date",
+        trigger_fact_key="agm_date",
+        deadline_days=30,
+        statutory_section="Section 190(1)",
+        source_url="https://example.invalid/test-only-section-190",
+        scope="RJSC_PRIVATE_LTD",
+        definition_version="synthetic-acc002-30-days",
+        enabled=True,
+        source_sha256="c" * 64,
+        effective_from=date(1994, 12, 1),
+    )
+    engine = NLCRuleEngine(today=date(2026, 2, 15))
+    company = CompanyProfile(
+        company_id="synthetic-acc002-company",
+        company_name="Synthetic ACC-002 Company",
+        financial_statements_filed=False,
+        last_agm_date=date(2026, 1, 1),
+        agm_history_verified=True,
+        agm_history_evidence_ref="evidence://agm/history",
+        agm_history_verified_at=date(2026, 1, 2),
+        agm_history_verified_by="independent-reviewer",
+    )
+
+    with use_deadline_registry((definition,)):
+        engine._run_accounts_rules(company)
+
+    [flag] = [x for x in engine._flags if x.rule_id == "ACC-002"]
+    assert flag.flag_code == "FINANCIAL_STATEMENTS_FILING_REQUIRES_VERIFICATION"
+    assert flag.eval_state == "UNKNOWN"
+    assert flag.score_impact == 0
+    assert flag.detail["trigger_fact_key"] == "agm_date"
+    assert flag.detail["agm_date"] == "2026-01-01"
+    assert flag.detail["statutory_deadline"] == "2026-01-31"
+    assert flag.detail["filing_status_verification"] == "UNVERIFIED_PROFILE_ASSERTION"
+
+
 def test_schedule_x_does_not_reuse_first_agm_18_month_deadline_as_annual_return_deadline():
     definition = DeadlineDefinition(
         rule_id="AR-001",
