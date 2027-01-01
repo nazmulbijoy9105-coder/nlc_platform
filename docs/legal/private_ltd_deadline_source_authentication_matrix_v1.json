@@ -25,12 +25,14 @@
       "commencement_date": "1994-12-01",
       "commencement_instrument": "SRO No. 321-Law/1994",
       "recorded_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
-      "hash_status": "RECORDED_IN_EXISTING_REGISTER_NOT_RECOMPUTED_IN_THIS_RUN",
-      "original_bytes_available_in_staging": "NO; legal_source_artifacts row has metadata but captured_bytes is NULL",
+      "hash_status": "HASH_RECORDED_IN_SOURCE_REGISTER_BUT_ARTIFACT_PATH_NOT_FOUND_ON_PR_BRANCH",
+      "original_bytes_available_in_staging": "NO",
       "official_publisher_confirmed": true,
-      "source_authentication_status": "NOT_AUTHENTICATED",
+      "source_authentication_status": "OFFICIAL_BDLaws_CONSOLIDATED_TEXT_CONFIRMED; HASH_METADATA_ONLY; ORIGINAL_BYTES_NOT_AVAILABLE_IN_CURRENT_PR_BRANCH_OR_STAGING; INDEPENDENT_LEGAL_AUTHENTICATION_PENDING",
       "legal_proposition_status": "REQUIRES_RULE_SPECIFIC_COUNSEL_REVIEW",
-      "notes": "1994-09-12 is enactment/assent date, not commencement. The commencement claim is 1994-12-01. SRO publication/index date discrepancy remains open: Gazette page and DPP index metadata have been reported differently; competing SRO 311 claim is not resolved."
+      "notes": "1994-09-12 is enactment/assent date, not commencement. The commencement claim is 1994-12-01. SRO publication/index date discrepancy remains open: Gazette page and DPP index metadata have been reported differently; competing SRO 311 claim is not resolved.",
+      "repository_artifact_path": "artifacts/SRC-618b6f0bce839c6c.html",
+      "repository_artifact_available_on_pr_branch": false
     },
     {
       "source_id": "SRC-SRO-321-LAW-1994",
@@ -40,12 +42,13 @@
       "source_class": "ORIGINAL_COMMENCEMENT_GAZETTE",
       "effective_from": "1994-12-01",
       "recorded_sha256": "d6635802c5a1c18623cd3641d2e9905e81b4acdd57685ad1b56eeba3c3bc21ba",
-      "hash_status": "RECORDED_IN_EXISTING_REGISTER_NOT_RECOMPUTED_IN_THIS_RUN",
+      "hash_status": "HASH_RECORDED_IN_RECONCILIATION_METADATA_NOT_RECOMPUTED; ORIGINAL_PDF_NOT_AVAILABLE_IN_CURRENT_PR_BRANCH_OR_STAGING",
       "original_bytes_available_in_staging": "NO; no captured bytes in legal_source_artifacts",
       "official_publisher_confirmed": true,
-      "source_authentication_status": "NOT_AUTHENTICATED",
+      "source_authentication_status": "OFFICIAL_DPP_LOCATOR_AND_BDLaws_COMMENCEMENT_NOTE_CONFIRMED; ORIGINAL_GAZETTE_BYTES_NOT_CAPTURED_IN_CURRENT_PR_BRANCH_OR_STAGING; PUBLICATION_DATE_DISCREPANCY_AND_COMPETING_SRO_CLAIM_OPEN",
       "legal_proposition_status": "COMMENCEMENT_DATE_CANDIDATE; PUBLICATION_DATE_DISCREPANCY_AND_COMPETING_SRO_CLAIM_OPEN",
-      "notes": "Do not propagate 1994-09-12 as the operative date. Require visual/text inspection of the original Gazette and resolution of the SRO 311-Law/1994 competing reference."
+      "notes": "Do not propagate 1994-09-12 as the operative date. Require visual/text inspection of the original Gazette and resolution of the SRO 311-Law/1994 competing reference.",
+      "repository_artifact_available_on_pr_branch": false
     },
     {
       "source_id": "SRC-COMPANIES-SECOND-AMENDMENT-2020",
@@ -187,7 +190,9 @@
     "repository_capture_artifacts_hash_verified": 1,
     "repository_capture_artifact_ids": [
       "SRC-COMPANIES-SECOND-AMENDMENT-2020"
-    ]
+    ],
+    "neon_auth_users": 0,
+    "company_facts_rows": 0
   },
   "release_policy": {
     "all_candidate_deadlines_enabled": false,
