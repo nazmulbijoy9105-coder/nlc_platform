@@ -194,10 +194,10 @@
       "canonical_rule_ids": [
         "CHG-001"
       ],
-      "mapping": "RELATED_IDENTITY_PROVISION_MISMATCH",
+      "mapping": "EXACT_IDENTITY_AFTER_STATUTORY_PROVISION_CORRECTION",
       "deadline_type": "EVENT_TRIGGERED_CANDIDATE",
-      "source": "Companies Act 1994 s.172(1), read with s.159; RJSC FAQ cross-references ss.12 and 391.",
-      "open": "Section 172(1) states the 21-day company-to-Registrar intimation duty after payment/satisfaction of a registrable charge. Reconcile the RJSC FAQ's Form XXVIII cross-reference to ss.12 and 391 against the operative statutory text and prescribed form before approval."
+      "source": "Companies Act 1994 s.172(1), read with s.159; RJSC FAQ lists ss.12 and 391 (cross-reference discrepancy).",
+      "open": "CHG-001 is the charge-satisfaction proposition. Section 172(1) is the operative 21-day satisfaction intimation provision for charges registrable under s.159. The RJSC FAQ cross-reference to ss.12 and 391 is retained as a discrepancy; authenticate the original Form XXVIII and obtain legal approval before enabling."
     },
     {
       "candidate_id": "AUDITOR-FIRST-APPOINTMENT-1M",
@@ -255,6 +255,10 @@
     {
       "id": "AUD-001-FORM-23B-SEPARATION",
       "correction": "Added the existing canonical AUD-001 first-auditor appointment deadline under s.210(6), one calendar month from registration. Form 23B under s.210(2) remains unmapped and uses actual auditor receipt of the company's appointment intimation."
+    },
+    {
+      "id": "FORM-XXVIII-CHG-001",
+      "correction": "Promoted Form XXVIII from related-but-mismatched to exact identity after correcting the statutory anchor to s.172(1), read with s.159. The FAQ's ss.12/391 cross-reference remains an unresolved source discrepancy, not a reason to invent a new canonical rule."
     }
   ],
   "ledger_state": {
