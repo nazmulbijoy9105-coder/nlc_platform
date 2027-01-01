@@ -109,7 +109,7 @@ def test_deadline_activation_rejects_missing_or_changed_trigger_fact_binding():
             **event.__dict__,
             "event_metadata": {
                 **event.event_metadata,
-                "trigger_fact_key": "incorporation_date",
+                "trigger_fact_key": "last_agm_date",
             },
         }
     )
