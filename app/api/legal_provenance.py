@@ -46,6 +46,7 @@ from app.models.legal_provenance import (
 )
 from app.models.rules import LegalRule
 from app.services.legal_deadline_engine import DeadlineRule, calculate_deadline_candidate
+from app.rule_engine.deadlines import canonical_deadline_trigger_fact_key_matches
 
 router = APIRouter(prefix="/legal-provenance", tags=["Legal Source Provenance"])
 
@@ -1423,6 +1424,10 @@ async def record_product_owner_decision(
                 or deadline_definition.anchor_event.strip().upper() == "UNRESOLVED"
                 or not deadline_definition.trigger_fact_key
                 or not deadline_definition.trigger_fact_key.strip()
+                or not canonical_deadline_trigger_fact_key_matches(
+                    deadline_definition.rule_id,
+                    deadline_definition.trigger_fact_key,
+                )
                 or not deadline_definition.statutory_section
                 or not deadline_definition.source_url
                 or not deadline_definition.source_url.startswith("https://")
