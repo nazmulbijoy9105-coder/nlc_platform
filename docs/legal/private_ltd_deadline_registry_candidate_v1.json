@@ -73,7 +73,10 @@
         "persisted_status_mapping": "company_facts.verification_status=VERIFIED; effective_verification_status=VERIFIED; trust_level=AUTHORIZED_DOCUMENT_BACKED or AUTHORIZED_REFERENCE_BACKED; source_reference or document_id; verified_by and verified_at",
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
-        "connection_status": "CONNECTED_TO_EXISTING_FACT_PROVENANCE"
+        "connection_status": "CONNECTED_TO_EXISTING_FACT_PROVENANCE",
+        "runtime_event_types": [
+          "FIRST_AGM"
+        ]
       }
     },
     {
@@ -105,7 +108,10 @@
         "persisted_status_mapping": "AGM held/date must be independently verified with evidence ref, reviewer id and verification timestamp; no DECLARED-only date",
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
-        "connection_status": "CONNECTED_WITH_AGM_EVENT_PROVENANCE_REVIEW"
+        "connection_status": "CONNECTED_WITH_AGM_EVENT_PROVENANCE_REVIEW",
+        "runtime_event_types": [
+          "SUBSEQUENT_AGM"
+        ]
       }
     },
     {
@@ -140,7 +146,10 @@
         "persisted_status_mapping": "Both scheduled date and notice dispatch date must be independently verified from same event evidence; short-notice consent separately verified",
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
-        "connection_status": "BLOCKED_FACT_PROVENANCE_GAP"
+        "connection_status": "BLOCKED_FACT_PROVENANCE_GAP",
+        "runtime_event_types": [
+          "OTHER"
+        ]
       }
     },
     {
@@ -174,7 +183,11 @@
         "persisted_status_mapping": "agms.agm_held_verified=true with agm_held_evidence_ref, agm_held_verified_by and agm_held_verified_at; filing outcome separately evidenced",
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
-        "connection_status": "CONNECTED_TO_AGM_EVENT_PROVENANCE"
+        "connection_status": "CONNECTED_TO_AGM_EVENT_PROVENANCE",
+        "runtime_event_types": [
+          "FIRST_ANNUAL_LIST",
+          "ANNUAL_RETURN"
+        ]
       }
     },
     {
@@ -212,7 +225,10 @@
         "persisted_status_mapping": "agms.agm_held_verified=true with evidence ref, independent reviewer and timestamp; financial-statement filing fact separately evidenced",
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
-        "connection_status": "CONNECTED_TO_AGM_EVENT_PROVENANCE"
+        "connection_status": "CONNECTED_TO_AGM_EVENT_PROVENANCE",
+        "runtime_event_types": [
+          "FINANCIAL_STATEMENTS"
+        ]
       }
     },
     {
@@ -244,7 +260,10 @@
         "persisted_status_mapping": "Existing share_compliance_events event_type constraint has no consolidation/division event; do not coerce ALLOTMENT or CAPITAL_INCREASE_RESOLUTION",
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
-        "connection_status": "UNCONNECTED_NO_EXISTING_EVENT_TYPE"
+        "connection_status": "UNCONNECTED_NO_EXISTING_EVENT_TYPE",
+        "runtime_event_types": [
+          "OTHER"
+        ]
       }
     },
     {
@@ -276,7 +295,10 @@
         "persisted_status_mapping": "event_verified=true, event_evidence_ref, event_verified_by, event_verified_at; event_type=CAPITAL_INCREASE_RESOLUTION and filing_form=FORM_IV",
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
-        "connection_status": "CONNECTED_TO_EXISTING_VERIFIED_EVENT_MODEL"
+        "connection_status": "CONNECTED_TO_EXISTING_VERIFIED_EVENT_MODEL",
+        "runtime_event_types": [
+          "OTHER"
+        ]
       }
     },
     {
@@ -309,7 +331,10 @@
         "persisted_status_mapping": "registered_office_history currently has no evidence_ref, verified_by or verified_at columns; do not infer independent verification from row existence",
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
-        "connection_status": "BLOCKED_FACT_PROVENANCE_GAP"
+        "connection_status": "BLOCKED_FACT_PROVENANCE_GAP",
+        "runtime_event_types": [
+          "OTHER"
+        ]
       }
     },
     {
@@ -343,7 +368,10 @@
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
         "connection_status": "BLOCKED_FACT_PROVENANCE_GAP",
-        "source_fact_key_alias": "resolution_meeting_date"
+        "source_fact_key_alias": "resolution_meeting_date",
+        "runtime_event_types": [
+          "OTHER"
+        ]
       }
     },
     {
@@ -377,7 +405,10 @@
         "persisted_status_mapping": "directors.appointment_date_verified=true with evidence_ref, verified_by and verified_at; legal proposition/Form IX 30-day filing remains disputed",
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
-        "connection_status": "BLOCKED_LEGAL_PROPOSITION_REVIEW"
+        "connection_status": "BLOCKED_LEGAL_PROPOSITION_REVIEW",
+        "runtime_event_types": [
+          "FORM_XII"
+        ]
       }
     },
     {
@@ -412,7 +443,10 @@
         "persisted_status_mapping": "appointment_date_verified/departure_date_verified with matching evidence ref, reviewer id and timestamp; filing status separately verified",
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
-        "connection_status": "CONNECTED_TO_EXISTING_DIRECTOR_EVENT_PROVENANCE"
+        "connection_status": "CONNECTED_TO_EXISTING_DIRECTOR_EVENT_PROVENANCE",
+        "runtime_event_types": [
+          "FORM_XII"
+        ]
       }
     },
     {
@@ -445,7 +479,10 @@
         "persisted_status_mapping": "event_type=ALLOTMENT; event_verified=true with event_evidence_ref, event_verified_by and event_verified_at; filing status separately verified",
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
-        "connection_status": "CONNECTED_TO_EXISTING_VERIFIED_EVENT_MODEL"
+        "connection_status": "CONNECTED_TO_EXISTING_VERIFIED_EVENT_MODEL",
+        "runtime_event_types": [
+          "OTHER"
+        ]
       }
     },
     {
@@ -478,7 +515,10 @@
         "persisted_status_mapping": "creation_date_verified=true with creation_date_evidence_ref, creation_date_verified_by and creation_date_verified_at; registrability under s.159 separately verified",
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
-        "connection_status": "CONNECTED_TO_EXISTING_CHARGE_PROVENANCE"
+        "connection_status": "CONNECTED_TO_EXISTING_CHARGE_PROVENANCE",
+        "runtime_event_types": [
+          "OTHER"
+        ]
       }
     },
     {
@@ -508,7 +548,10 @@
         "persisted_status_mapping": "company_charges has no modification_date / modification verification provenance fields; do not substitute charge creation date",
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
-        "connection_status": "UNCONNECTED_NO_EXISTING_EVENT_FIELD"
+        "connection_status": "UNCONNECTED_NO_EXISTING_EVENT_FIELD",
+        "runtime_event_types": [
+          "OTHER"
+        ]
       }
     },
     {
@@ -542,7 +585,10 @@
         "persisted_status_mapping": "satisfaction_verified=true with satisfaction_evidence_ref, satisfaction_verified_by and satisfaction_verified_at; statutory provision must be reconciled to s.172(1)",
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
-        "connection_status": "CONNECTED_TO_EXISTING_CHARGE_PROVENANCE_LEGAL_SOURCE_REVIEW_BLOCKED"
+        "connection_status": "CONNECTED_TO_EXISTING_CHARGE_PROVENANCE_LEGAL_SOURCE_REVIEW_BLOCKED",
+        "runtime_event_types": [
+          "OTHER"
+        ]
       }
     },
     {
@@ -574,7 +620,10 @@
         "persisted_status_mapping": "company_facts.verification_status=VERIFIED; effective_verification_status=VERIFIED; authorized trust level; source_reference or document_id; verified_by and verified_at",
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
-        "connection_status": "CONNECTED_TO_EXISTING_FACT_PROVENANCE"
+        "connection_status": "CONNECTED_TO_EXISTING_FACT_PROVENANCE",
+        "runtime_event_types": [
+          "AUDITOR_APPOINTMENT"
+        ]
       }
     },
     {
@@ -605,7 +654,10 @@
         "persisted_status_mapping": "Date must prove actual auditor receipt; board appointment date is not a substitute; no canonical rule ID exists in the 85-rule catalogue",
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
-        "connection_status": "UNCONNECTED_NO_CANONICAL_RULE_IDENTITY"
+        "connection_status": "UNCONNECTED_NO_CANONICAL_RULE_IDENTITY",
+        "runtime_event_types": [
+          "AUDITOR_APPOINTMENT"
+        ]
       }
     }
   ],
@@ -649,6 +701,7 @@
     "company_scope": "Verified company classification PRIVATE_LIMITED required for RJSC_PRIVATE_LTD definitions.",
     "runtime_activation": "Existing legal_deadline_definitions.trigger_fact_key must be populated; deadline approval event must snapshot the exact trigger_fact_key; missing or mismatched key fails closed.",
     "release_state": "All candidate definitions remain disabled and computation_allowed=false until primary source authentication, legal approval, canonical identity and fact provenance all pass.",
-    "candidate_count": 17
+    "candidate_count": 17,
+    "event_type_policy": "Create a separate existing-ledger definition for each runtime_event_type listed on a candidate. In particular, Schedule X/AR-001 requires both FIRST_ANNUAL_LIST and ANNUAL_RETURN variants with the same AGM trigger and 21-day period; do not reuse the first-AGM 18-month definition."
   }
 }
