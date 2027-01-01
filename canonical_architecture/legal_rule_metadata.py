@@ -14,7 +14,6 @@ from typing import Any, Literal
 from canonical_architecture.applicability_model import APPLICABILITY_REGISTRY
 from canonical_architecture.statutory_rules import STATUTORY_RULE_REGISTRY
 from canonical_architecture.evidence_role_mapping_approvals import EVIDENCE_ROLE_MAPPING_APPROVALS
-from canonical_architecture.legal_source_verification_approvals import LEGAL_SOURCE_VERIFICATION_APPROVALS
 from canonical_architecture.evidence_role_fact_candidate_links import EVIDENCE_ROLE_FACT_CANDIDATE_LINKS
 from canonical_architecture.legal_source_catalogue import (
     INTERVAL_REGISTER,
@@ -594,7 +593,7 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
         source_validation.get("source_capture_sha256")
         or next((a.artifact_sha256 for a in anchors if a.artifact_sha256), None)
     )
-    source_approval = LEGAL_SOURCE_VERIFICATION_APPROVALS.get(rule_id, {})
+    source_approval = {}
     source_approval_status = str(source_approval.get("status") or "PENDING").upper()
     source_verified_by = str(source_approval.get("verified_by") or "").strip() or None
     source_verified_at = _parse_date(source_approval.get("verified_at"))
