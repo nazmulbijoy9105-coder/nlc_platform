@@ -43,3 +43,19 @@ def test_ledger_exposes_only_auditable_approved_fact_bindings():
         assert row["approved_fact_keys"] == []
         assert row["malformed_approved_evidence_roles"] == []
 
+
+
+def test_source_capture_and_fact_contract_gates_are_exposed_for_all_rules():
+    report = legal_mapping_completion_report()
+    assert report["canonical_rule_count"] == 85
+    for row in report["rules"]:
+        assert "source_capture_sha256_present" in row
+        assert "source_capture_hash_matches_text" in row
+        assert "source_capture_status" in row
+        assert "issuing_authority_present" in row
+        assert "source_revision_count" in row
+        assert "fact_input_contracts_complete" in row
+        assert "malformed_fact_contract_keys" in row
+        assert "malformed_evidence_contracts" in row
+        assert row["scoring_release_eligible"] is False
+    assert report["coverage"]["scoring_release_eligible_rules"] == 0
