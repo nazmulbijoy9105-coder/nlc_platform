@@ -61,3 +61,25 @@ def test_release_policy_never_marks_rules_as_verified():
         assert "legal_review_verified=f.rule_id in release_rule_ids()" not in source
         assert "not in engine_module.release_rule_ids()" not in source
     assert "legal_review_verified=f.rule_id in VERIFIED_RULE_IDS" in inspect.getsource(cs)
+
+
+def _real_engine(monkeypatch):
+    # Deliberately NOT the rule_engine fixture: that one fakes Advocate approvals.
+    monkeypatch.setattr(engine, "LEGAL_REVIEW_REQUIRED", False)
+    monkeypatch.setattr(engine, "LEGAL_SCORE_RELEASED", True)
+    return engine.NLCRuleEngine()
+
+
+def test_unresolved_core_facts_withhold_the_score(monkeypatch, build_profile):
+    out = _real_engine(monkeypatch).evaluate(
+        build_profile(agm_count=0, agm_held_this_cycle=False, unfiled_returns_count=2)
+    )
+    assert out.score_breakdown.final_score is None
+    assert out.score_breakdown.override_reason.startswith("UNRESOLVED_FACTS")
+
+
+def test_blockers_rule():
+    flag = lambda r: SimpleNamespace(rule_id=r, eval_state="UNKNOWN")
+    assert engine.unresolved_score_blockers([]) == []
+    assert engine.unresolved_score_blockers([flag("AR-001")]) == ["AR-001"]
+    assert engine.unresolved_score_blockers([flag("INC-003")]) == []

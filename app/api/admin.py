@@ -392,7 +392,7 @@ async def deactivate_user(user_id: str, admin=Depends(require_admin), db: AsyncS
 
 
 @router.post("/users/{user_id}/approve", status_code=200)
-async def approve_signup(user_id: str, admin=Depends(require_admin), db: AsyncSession = Depends(get_db_for_user)):
+async def approve_signup(user_id: str, admin=Depends(require_super_admin), db: AsyncSession = Depends(get_db_for_user)):
     """Activate a pending public signup as a client director.
 
     Company access is granted separately through /users/{user_id}/company-access.

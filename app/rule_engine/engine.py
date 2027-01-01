@@ -733,6 +733,23 @@ def release_rule_ids() -> frozenset[str]:
     """Rule IDs that may be released to customers under the active policy."""
     return VERIFIED_RULE_IDS if LEGAL_REVIEW_REQUIRED else PRODUCT_SCORING_RULE_IDS
 
+
+# With the review gate off, a score is still withheld when too much is unknown:
+# a number built on unresolved AGM, audit or return facts reads as a clean bill.
+MIN_DETERMINED_COVERAGE = 0.75
+CORE_RULE_PREFIXES = ("AGM-", "AUD-", "AR-")
+
+
+def unresolved_score_blockers(flags) -> list[str]:
+    """Rule IDs that stop a score; empty means the score may be shown."""
+    unknown = sorted({
+        f.rule_id for f in flags
+        if f.eval_state == "UNKNOWN" and f.rule_id in RJSC_IN_SCOPE_RULE_IDS
+    })
+    core = [r for r in unknown if r.startswith(CORE_RULE_PREFIXES)]
+    determined = 1 - len(unknown) / len(RJSC_IN_SCOPE_RULE_IDS)
+    return core or (unknown if determined < MIN_DETERMINED_COVERAGE else [])
+
 # Product candidate catalogue: all 85 rules remain available for deterministic
 # evaluation and visibility. This is not a statement that any rule has legal approval
 # or score eligibility. Customer-facing scoring remains withheld until the explicit
@@ -933,6 +950,8 @@ def persisted_scoring_approval_snapshot_complete(company) -> bool:
     """
     if getattr(company, "legal_proposition_load_failed", False):
         return False
+    if not LEGAL_REVIEW_REQUIRED:
+        return True
     registry = getattr(company, "legal_proposition_registry", None)
     reviewer_ids = getattr(company, "qualified_legal_reviewer_ids", None)
     if not isinstance(registry, Mapping) or not registry or not reviewer_ids:
@@ -1383,6 +1402,11 @@ class NLCRuleEngine:
             )
             detail["legal_proposition"] = proposition_gate
             detail["legal_proposition_status"] = proposition_gate["status"]
+            if not LEGAL_REVIEW_REQUIRED:
+                # Product-owner policy: evidence-based findings count without
+                # rule approval. They stay labelled as not legally verified.
+                statutory_authorized = True
+                detail["legal_validation_status"] = "NOT_LEGALLY_VERIFIED"
             detail["statutory_finding_authorized"] = statutory_authorized
             if not statutory_authorized:
                 detail.update({
@@ -5796,9 +5820,14 @@ class NLCRuleEngine:
             and approval_snapshot_complete
             and not getattr(company, "legal_proposition_load_failed", False)
         )
+        blockers = [] if LEGAL_REVIEW_REQUIRED else unresolved_score_blockers(flags)
+        if blockers:
+            release_authorized = False
         override = False
         reason = (
-            None
+            f"UNRESOLVED_FACTS: {', '.join(blockers)}"
+            if blockers and legal_score_is_released()
+            else None
             if release_authorized
             else "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
             if legal_score_is_released()

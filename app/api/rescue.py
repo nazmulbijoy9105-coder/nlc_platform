@@ -677,7 +677,9 @@ async def update_rescue_step(
             detail="Rescue action blocked because persisted legal approvals cannot be verified.",
         ) from exc
 
-    for rule_id in source_rule_ids:
+    from app.rule_engine import engine as engine_module
+
+    for rule_id in source_rule_ids if engine_module.LEGAL_REVIEW_REQUIRED else ():
         gate = proposition_authorization_status(
             rule_id,
             qualified_legal_reviewer_ids=reviewer_ids,

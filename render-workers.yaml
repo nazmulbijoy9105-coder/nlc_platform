@@ -12,6 +12,10 @@ services:
     dockerContext: .
     dockerCommand: celery -A app.worker.celery_app worker --loglevel=info --concurrency=2
     envVars:
+      - key: LEGAL_SCORE_RELEASED
+        sync: false
+      - key: LEGAL_REVIEW_REQUIRED
+        value: "false"
       - key: ENVIRONMENT
         value: production
       - key: DATABASE_URL
@@ -39,6 +43,10 @@ services:
     dockerContext: .
     dockerCommand: celery -A app.worker.celery_app beat --loglevel=info --scheduler redbeat.RedBeatScheduler
     envVars:
+      - key: LEGAL_SCORE_RELEASED
+        sync: false
+      - key: LEGAL_REVIEW_REQUIRED
+        value: "false"
       - key: ENVIRONMENT
         value: production
       - key: DATABASE_URL
