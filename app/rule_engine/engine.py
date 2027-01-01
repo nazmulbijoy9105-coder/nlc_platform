@@ -2053,6 +2053,11 @@ class NLCRuleEngine:
                     "AUDITOR_DEADLINE_PROPOSITION_MISMATCH",
                     "Form 23B / section 210(2) is a separate auditor-to-Registrar notice and is not the first-auditor appointment duty under section 210(6).",
                 )
+            elif deadline_definition.anchor_event == "UNRESOLVED":
+                add_aud001_unknown(
+                    "AUDITOR_DEADLINE_INSUFFICIENT_DATA",
+                    "AUD-001 has no approved statutory anchor or enabled source-linked definition; no deadline can be computed.",
+                )
             elif deadline_definition.anchor_event != "incorporation_date":
                 is_receipt_anchor = deadline_definition.anchor_event == "appointment_info_received_date"
                 description = (
