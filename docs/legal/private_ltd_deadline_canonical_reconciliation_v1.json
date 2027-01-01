@@ -216,7 +216,7 @@
     },
     {
       "issue": "Section 183(4)",
-      "finding": "This is an extension of the accounting-period window used for accounts; it is not a general extension of the AGM deadline under s.81."
+      "finding": "Section 183(4) defines the accounting period/financial year as not exceeding 15 months, with Registrar special permission extending it up to 18 months. This is an accounts-period rule; it does not itself extend the separate AGM deadline under s.81. The approved deadline engine must represent the two permissions independently."
     },
     {
       "issue": "Form 23B",
