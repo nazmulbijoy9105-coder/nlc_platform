@@ -102,6 +102,10 @@ class CanonicalLifecycleEngine:
                     evidence_statuses[key] = EvidenceStatus.VERIFIED_ABSENT
                 elif value is EvidenceStatus.CONFLICTING:
                     evidence_statuses[key] = EvidenceStatus.CONFLICTING
+                elif value is EvidenceStatus.DISPUTED:
+                    evidence_statuses[key] = EvidenceStatus.DISPUTED
+                elif value is EvidenceStatus.REQUIRES_LAWYER_JUDGMENT:
+                    evidence_statuses[key] = EvidenceStatus.REQUIRES_LAWYER_JUDGMENT
                 else:
                     evidence_statuses[key] = EvidenceStatus.UNVERIFIED
             return evaluate_rule(rule, applicability_facts, evidence_statuses).state
