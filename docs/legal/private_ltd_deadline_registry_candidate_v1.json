@@ -332,17 +332,18 @@
       "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_LEGAL_REVIEW_PENDING",
       "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
       "event_fact_connection": {
-        "trigger_fact_key": "resolution_meeting_date",
+        "trigger_fact_key": "special_resolution_date",
         "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
         "accepted_evidence_types": [
           "SPECIAL_RESOLUTION_MINUTES",
           "RJSC_FILING_ACKNOWLEDGEMENT"
         ],
-        "fact_source": "compliance_events / special_resolution facts",
-        "persisted_status_mapping": "Current compliance_events row has no independent verification actor/evidence provenance; separate fact verification required",
+        "fact_source": "CompanyProfile.special_resolution_date / verified fact context",
+        "persisted_status_mapping": "special_resolution_date and special_resolution_filed must both be in verified_fact_keys and share the same verified evidence context; missing source_reference/document_id remains UNKNOWN",
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
-        "connection_status": "BLOCKED_FACT_PROVENANCE_GAP"
+        "connection_status": "BLOCKED_FACT_PROVENANCE_GAP",
+        "source_fact_key_alias": "resolution_meeting_date"
       }
     },
     {
