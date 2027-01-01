@@ -543,6 +543,8 @@ def test_deadline_approval_records_event_without_mutating_definition():
     assert "PRODUCT_OWNER_APPROVED" in source
     assert "PRODUCT_OWNER_REVOKED" in source
     assert "deadline_definition_id=body.deadline_definition_id" in source
+    assert "deadline_definition.trigger_fact_key" in source
+    assert '"trigger_fact_key": (' in source
     assert "deadline_definition.enabled = True" not in source
     assert "deadline_definition.enabled = False" not in source
 
