@@ -26,6 +26,10 @@ def _definition(rule_id: str, event_type: CalendarEventType, days: int) -> Deadl
             "DIR-002": "director_cessation_date",
             "AUD-001": "incorporation_date",
         }[rule_id],
+        trigger_fact_key=(
+            "director_appointment_or_change_date"
+            if director else "incorporation_date"
+        ),
         deadline_days=days,
         statutory_section="Synthetic source-linked period",
         source_url="https://example.invalid/test-only-deadline",
