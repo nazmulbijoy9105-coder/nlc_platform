@@ -28,6 +28,43 @@ def test_all_candidate_rule_ids_exist_in_the_canonical_85_rule_catalogue():
         assert row["ledger_population_status"].startswith("BLOCKED_")
 
 
+
+def test_first_auditor_one_month_deadline_maps_to_aud001_not_form_23b():
+    candidates = load(CANDIDATES)
+    first_auditor = next(
+        x for x in candidates["records"]
+        if x["candidate_id"] == "AUDITOR-FIRST-APPOINTMENT-1M"
+    )
+    form_23b = next(
+        x for x in candidates["records"]
+        if x["candidate_id"] == "FORM-23B-AUDITOR-NOTICE"
+    )
+    assert first_auditor["canonical_rule_ids"] == ["AUD-001"]
+    assert first_auditor["period"] == 1
+    assert first_auditor["unit"] == "CALENDAR_MONTHS"
+    assert form_23b["canonical_rule_ids"] == []
+    assert first_auditor["event_fact_connection"]["trigger_fact_key"] == "incorporation_date"
+    assert first_auditor["event_fact_connection"]["computation_allowed"] is False
+
+
+def test_every_candidate_has_a_fail_closed_event_fact_connection():
+    candidates = load(CANDIDATES)
+    for row in candidates["records"]:
+        connection = row["event_fact_connection"]
+        assert connection["trigger_fact_key"]
+        assert connection["trigger_fact_required_status"] == "INDEPENDENTLY_VERIFIED"
+        assert connection["fallback_if_unverified"] == "UNKNOWN"
+        assert connection["computation_allowed"] is False
+
+
+def test_source_capture_matrix_does_not_mistake_metadata_for_captured_bytes():
+    matrix = load(ROOT / "docs/legal/private_ltd_deadline_source_authentication_matrix_v1.json")
+    assert matrix["staging_integrity_snapshot"]["legal_source_artifacts_rows"] == 11
+    assert matrix["staging_integrity_snapshot"]["captured_bytes_non_null_rows"] == 0
+    assert matrix["staging_integrity_snapshot"]["legal_source_authentications_rows"] == 0
+    assert matrix["release_policy"]["all_candidate_deadlines_enabled"] is False
+
+
 def test_financial_statement_filing_is_acc_002_not_presentation_rule_acc_001():
     candidates = load(CANDIDATES)
     row = next(x for x in candidates["records"] if x["candidate_id"] == "FINANCIAL-STATEMENTS-AGM-30D")
