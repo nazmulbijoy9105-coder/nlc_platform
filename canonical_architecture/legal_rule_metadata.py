@@ -71,7 +71,7 @@ class LegalSourceMetadata:
     source_capture_status: str
     source_capture_sha256: str | None
     source_revision_sha256: str
-    operative_interval_status:
+    operative_interval_status: str
     operative_interval_from: date | None
     operative_interval_to_exclusive: date | None
     operative_interval_reason: str
