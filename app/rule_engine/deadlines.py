@@ -28,7 +28,7 @@ _ACTIVE_DEFINITIONS: ContextVar[tuple[DeadlineDefinition, ...]] = ContextVar(
 # the existing RJSC deadline runtime. Related or unmapped candidates are absent.
 CANONICAL_DEADLINE_TRIGGER_FACT_KEYS: dict[str, frozenset[str]] = {
     "AGM-001": frozenset({"incorporation_date"}),
-    "AGM-002": frozenset({"last_agm_date"}),
+    "AGM-002": frozenset({"last_agm_date", "first_agm_date"}),
     "AGM-003": frozenset({"agm_scheduled_date"}),
     "AGM-004": frozenset({"agm_scheduled_date"}),
     "AR-001": frozenset({"agm_date"}),
