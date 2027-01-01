@@ -8,6 +8,7 @@ import pytest
 from app.models.enums import CalendarEventType
 from app.rule_engine.deadlines import (
     DeadlineDefinition,
+    deadline_due_date_for_rule,
     get_deadline_definition,
     use_deadline_registry,
 )
@@ -328,6 +329,34 @@ def test_form_23b_proposition_cannot_be_disguised_with_incorporation_anchor(
     assert flag.flag_code == "AUDITOR_DEADLINE_PROPOSITION_MISMATCH"
     assert flag.eval_state == "UNKNOWN"
     assert flag.score_impact == 0
+
+
+def test_deadline_computation_requires_the_exact_approved_trigger_fact_key():
+    definition = replace(
+        _definition("DIR-001", CalendarEventType.FORM_XII, 14),
+        trigger_fact_key="director_appointment_or_change_date",
+    )
+    event_date = date(2026, 1, 1)
+
+    with use_deadline_registry((definition,)):
+        assert deadline_due_date_for_rule(
+            "DIR-001",
+            event_date,
+            event_type=CalendarEventType.FORM_XII,
+            trigger_fact_key="director_appointment_or_change_date",
+        ) is not None
+        assert deadline_due_date_for_rule(
+            "DIR-001",
+            event_date,
+            event_type=CalendarEventType.FORM_XII,
+            trigger_fact_key="director_appointment_date",
+        ) is None
+        assert deadline_due_date_for_rule(
+            "DIR-001",
+            event_date,
+            event_type=CalendarEventType.FORM_XII,
+        ) is None
+
 
 def test_schedule_x_does_not_reuse_first_agm_18_month_deadline_as_annual_return_deadline():
     definition = DeadlineDefinition(
