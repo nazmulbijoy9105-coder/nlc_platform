@@ -197,8 +197,11 @@ def test_ledger_population_is_blocked_without_verified_effective_intervals():
 def test_staging_database_inspection_prevents_unsafe_synthetic_ledger_population():
     reconciliation = load(RECON)
     snapshot = reconciliation["database_inspection"]
-    assert snapshot["mode"] == "READ_ONLY"
+    assert snapshot["mode"] == "CONTROLLED_STAGING_WRITE_FOR_SOURCE_ARTIFACT_ONLY"
     assert snapshot["observed_migration_revision"] == "0149_authoritative_rule_registry"
+    assert len(snapshot["writes"]) == 1
+    assert snapshot["writes"][0]["table"] == "legal_source_artifacts"
+    assert snapshot["writes"][0]["authentication_status"] == "NOT_AUTHENTICATED"
     assert snapshot["canonical_legal_rule_rows"] == 86
     assert snapshot["active_rule_rows"] == 85
     assert snapshot["inactive_rule_rows"] == 1
