@@ -118,6 +118,24 @@ def test_deadline_activation_rejects_missing_or_changed_trigger_fact_binding():
     ) is False
 
 
+
+def test_deadline_activation_rejects_noncanonical_fact_key_even_with_matching_approval_metadata():
+    definition, source, mapping, event, authentication = approval_records()
+    definition.trigger_fact_key = "last_agm_date"
+    changed = SimpleNamespace(
+        **{
+            **event.__dict__,
+            "event_metadata": {
+                **event.event_metadata,
+                "trigger_fact_key": "last_agm_date",
+            },
+        }
+    )
+    assert _deadline_definition_has_current_approval(
+        definition, source, mapping, changed, authentication, as_of=AS_OF
+    ) is False
+
+
 def test_deadline_revocation_disables_runtime_even_when_definition_row_is_immutable():
     definition, source, mapping, event, authentication = approval_records()
     revoked = SimpleNamespace(
