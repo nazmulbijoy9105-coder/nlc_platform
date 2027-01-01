@@ -1,0 +1,291 @@
+{
+  "schema": "nlc.bd.private_limited_deadline_candidate_registry",
+  "schema_version": "1.0.0",
+  "jurisdiction": "BD",
+  "entity_scope": "ORDINARY_PRIVATE_LIMITED_COMPANY",
+  "status": "ENGINEERING_CANDIDATE_ONLY",
+  "as_of_date": "2027-01-02",
+  "runtime_policy": {
+    "enable_any_record": false,
+    "candidate_records_are_not_legal_approval": true,
+    "missing_or_conflicting_authority_result": "UNRESOLVED_ANCHOR",
+    "never_infer_non_filing_from_missing_upload": true,
+    "no_penalty_calculation_without_separately_approved_penalty_rule": true,
+    "opc_scope": "SEPARATE_REGISTRY_REQUIRED"
+  },
+  "source_policy": {
+    "primary_statutory_source": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+    "official_rjsc_process_source": "https://ebrs.rjsc.gov.bd/public/faqs",
+    "source_bytes_sha256": null,
+    "note": "URLs are discovery/citation anchors only. No source artifact hash, manual Bangla page authentication, rule-specific operative interval, or qualified legal approval is asserted by this candidate file."
+  },
+  "records": [
+    {
+      "candidate_id": "AGM-FIRST-18M",
+      "canonical_rule_id": "AGM-001",
+      "obligation": "First annual general meeting",
+      "trigger": "verified_incorporation_date",
+      "period": 18,
+      "unit": "CALENDAR_MONTHS",
+      "calculation_kind": "FIXED_FROM_EVENT",
+      "authority": "Companies Act 1994 section 81(1), first proviso",
+      "candidate_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "release_state": "BLOCKED_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
+      "runtime_enabled": false,
+      "open_issue": "Verify operative Bangla text, date computation convention, first-AGM proviso and historical effective interval."
+    },
+    {
+      "candidate_id": "AGM-SUBSEQUENT-15M",
+      "canonical_rule_id": "AGM-002",
+      "obligation": "Maximum interval between successive AGMs",
+      "trigger": "verified_previous_agm_date",
+      "period": 15,
+      "unit": "CALENDAR_MONTHS",
+      "calculation_kind": "MAXIMUM_INTERVAL_MONITOR",
+      "authority": "Companies Act 1994 section 81(1), main clause and provisos",
+      "candidate_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "release_state": "BLOCKED_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
+      "runtime_enabled": false,
+      "open_issue": "Also verify the separate Gregorian-calendar-year duty, first-AGM proviso, and actual Registrar extension order before changing the monitored interval."
+    },
+    {
+      "candidate_id": "AGM-NOTICE",
+      "canonical_rule_id": "AGM-003",
+      "obligation": "Notice of general meeting",
+      "trigger": "verified_agm_date",
+      "period": 21,
+      "unit": "CLEAR_DAYS",
+      "direction": "BEFORE_EVENT",
+      "calculation_kind": "PRE_EVENT_NOTICE",
+      "authority": "Companies Act 1994 section 85(1), as amended by Companies (Second Amendment) Act 2020",
+      "candidate_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "release_state": "BLOCKED_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
+      "runtime_enabled": false,
+      "open_issue": "The supplied 14-day claim conflicts with NLC's current legal authority matrix, which records 21 days after the 2020 amendment. Do not configure 14 days. Confirm the current Bangla text and short-notice consent conditions."
+    },
+    {
+      "candidate_id": "SCHEDULE-X-ANNUAL-RETURN",
+      "canonical_rule_id": null,
+      "obligation": "Annual return in Schedule X",
+      "form": "Schedule X",
+      "trigger": "verified_agm_date",
+      "period": 21,
+      "unit": "DAYS",
+      "calculation_kind": "EVENT_TRIGGERED",
+      "authority": "Companies Act 1994 section 36",
+      "candidate_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
+      "release_state": "BLOCKED_CANONICAL_RULE_MAPPING_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
+      "runtime_enabled": false,
+      "open_issue": "Map to the exact existing canonical AR rule only after inspecting its proposition and fact contract; authenticate prescribed Schedule X and private-company certificate requirements."
+    },
+    {
+      "candidate_id": "FINANCIAL-STATEMENTS-AGM-30D",
+      "canonical_rule_id": null,
+      "obligation": "Filing of balance sheet and profit-and-loss account",
+      "forms": [
+        "Balance Sheet",
+        "Profit & Loss Account"
+      ],
+      "trigger": "verified_agm_date",
+      "period": 30,
+      "unit": "DAYS",
+      "calculation_kind": "EVENT_TRIGGERED",
+      "authority_candidates": [
+        "Companies Act 1994 sections 183 and 190"
+      ],
+      "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
+      "release_state": "BLOCKED_PROVISION_RECONCILIATION_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
+      "runtime_enabled": false,
+      "open_issue": "Do not merge preparation, laying before AGM and filing into one proposition. Verify which provision creates the filing deadline and the entity-specific applicability."
+    },
+    {
+      "candidate_id": "FORM-III-SHARE-CAPITAL-REORGANISATION",
+      "canonical_rule_id": null,
+      "form": "Form III",
+      "obligation": "Notice of consolidation, division, subdivision or conversion into stock of shares",
+      "trigger": "verified_share_capital_event_date",
+      "period": 15,
+      "unit": "DAYS",
+      "calculation_kind": "EVENT_TRIGGERED",
+      "authority": "Companies Act 1994 sections 53 and 54",
+      "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
+      "release_state": "BLOCKED_CANONICAL_RULE_MAPPING_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
+      "runtime_enabled": false
+    },
+    {
+      "candidate_id": "FORM-IV-INCREASE-CAPITAL",
+      "canonical_rule_id": null,
+      "form": "Form IV",
+      "obligation": "Notice of increase of share capital",
+      "trigger": "verified_share_capital_increase_date",
+      "period": 15,
+      "unit": "DAYS",
+      "calculation_kind": "EVENT_TRIGGERED",
+      "authority": "Companies Act 1994 section 56",
+      "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
+      "release_state": "BLOCKED_CANONICAL_RULE_MAPPING_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
+      "runtime_enabled": false
+    },
+    {
+      "candidate_id": "FORM-VI-REGISTERED-OFFICE",
+      "canonical_rule_id": null,
+      "form": "Form VI",
+      "obligation": "Notice of situation of registered office or change",
+      "trigger": "verified_registered_office_event_date",
+      "period": 28,
+      "unit": "DAYS",
+      "calculation_kind": "EVENT_TRIGGERED",
+      "authority": "Companies Act 1994 section 77",
+      "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
+      "release_state": "BLOCKED_CANONICAL_RULE_MAPPING_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
+      "runtime_enabled": false
+    },
+    {
+      "candidate_id": "FORM-VIII-SPECIAL-RESOLUTION",
+      "canonical_rule_id": null,
+      "form": "Form VIII",
+      "obligation": "Filing of special or extraordinary resolution",
+      "trigger": "verified_resolution_meeting_date",
+      "period": 15,
+      "unit": "DAYS",
+      "calculation_kind": "EVENT_TRIGGERED",
+      "authority": "Companies Act 1994 section 88(1)",
+      "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
+      "release_state": "BLOCKED_CANONICAL_RULE_MAPPING_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
+      "runtime_enabled": false,
+      "open_issue": "Determine covered resolution categories and whether any resolution-specific alternative filing rule applies."
+    },
+    {
+      "candidate_id": "FORM-IX-DIRECTOR-CONSENT",
+      "canonical_rule_id": null,
+      "form": "Form IX",
+      "obligation": "Consent of director to act",
+      "trigger": "verified_director_appointment_date",
+      "period": 30,
+      "unit": "DAYS",
+      "calculation_kind": "EVENT_TRIGGERED",
+      "authority": "Companies Act 1994 section 92",
+      "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
+      "release_state": "BLOCKED_CANONICAL_RULE_MAPPING_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
+      "runtime_enabled": false
+    },
+    {
+      "candidate_id": "FORM-XII-DIRECTOR-PARTICULARS",
+      "canonical_rule_id": "DIR-001",
+      "form": "Form XII",
+      "obligation": "Particulars of directors, manager and managing agents and changes",
+      "trigger": "verified_appointment_or_change_date",
+      "period": 14,
+      "unit": "DAYS",
+      "calculation_kind": "EVENT_TRIGGERED",
+      "authority": "Companies Act 1994 section 115",
+      "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
+      "release_state": "BLOCKED_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
+      "runtime_enabled": false,
+      "open_issue": "Distinguish the statutory register-keeping duty from the Registrar filing obligation and verify event-specific triggers."
+    },
+    {
+      "candidate_id": "FORM-XV-RETURN-ALLOTMENT",
+      "canonical_rule_id": "SH-001",
+      "form": "Form XV",
+      "obligation": "Return of allotment",
+      "trigger": "verified_share_allotment_date",
+      "period": 60,
+      "unit": "DAYS",
+      "calculation_kind": "EVENT_TRIGGERED",
+      "authority": "Companies Act 1994 section 151",
+      "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
+      "release_state": "BLOCKED_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
+      "runtime_enabled": false
+    },
+    {
+      "candidate_id": "FORM-XVIII-CHARGE-CREATION",
+      "canonical_rule_id": "CHG-001",
+      "form": "Form XVIII",
+      "obligation": "Particulars of mortgage or charge",
+      "trigger": "verified_charge_creation_date",
+      "period": 21,
+      "unit": "DAYS",
+      "calculation_kind": "EVENT_TRIGGERED",
+      "authority": "Companies Act 1994 sections 159 and 391",
+      "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
+      "release_state": "BLOCKED_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
+      "runtime_enabled": false
+    },
+    {
+      "candidate_id": "FORM-XIX-CHARGE-MODIFICATION",
+      "canonical_rule_id": null,
+      "form": "Form XIX",
+      "obligation": "Particulars of modification of mortgage or charge",
+      "trigger": "verified_charge_modification_date",
+      "period": 21,
+      "unit": "DAYS",
+      "calculation_kind": "EVENT_TRIGGERED",
+      "authority": "Companies Act 1994 sections 167(3) and 319",
+      "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
+      "release_state": "BLOCKED_CANONICAL_RULE_MAPPING_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
+      "runtime_enabled": false
+    },
+    {
+      "candidate_id": "FORM-XXVIII-CHARGE-SATISFACTION",
+      "canonical_rule_id": null,
+      "form": "Form XXVIII",
+      "obligation": "Memorandum of satisfaction of mortgage or charge",
+      "trigger": "verified_charge_satisfaction_date",
+      "period": 21,
+      "unit": "DAYS",
+      "calculation_kind": "EVENT_TRIGGERED",
+      "authority": "Companies Act 1994 sections 12 and 391",
+      "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
+      "release_state": "BLOCKED_CANONICAL_RULE_MAPPING_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
+      "runtime_enabled": false
+    },
+    {
+      "candidate_id": "FORM-23B-AUDITOR-NOTICE",
+      "canonical_rule_id": null,
+      "form": "Form 23B",
+      "obligation": "Auditor notice/consent filing",
+      "trigger": "verified_company_notification_to_auditor_or_appointment_information_receipt",
+      "period": 30,
+      "unit": "DAYS",
+      "calculation_kind": "EVENT_TRIGGERED",
+      "authority": "Companies Act 1994 section 210(2)",
+      "release_state": "BLOCKED_TRIGGER_AND_LEGAL_PROPOSITION_RECONCILIATION",
+      "runtime_enabled": false,
+      "open_issue": "Do not map this to DIR-007: NLC's existing DIR-007 proposition concerns a different director-related filing. Reconcile Form 23B against the exact auditor appointment/notice provision, actor and trigger before assigning a canonical identity."
+    }
+  ],
+  "separate_scopes": {
+    "opc": {
+      "runtime_in_ordinary_private_ltd_registry": false,
+      "status": "SEPARATE_LEGAL_REVIEW_REQUIRED",
+      "provisions_to_verify": [
+        "Companies Act 1994 sections 392A-392L",
+        "any later amending Act or Gazette"
+      ],
+      "capital_claims": "Do not apply either BDT 2.5m-50m or BDT 0.5m minimum without authenticating the alleged 2025 amendment and its commencement."
+    },
+    "penalties": {
+      "runtime_in_deadline_registry": false,
+      "status": "SEPARATE_PENALTY_PROPOSITION_REQUIRED",
+      "policy": "No fine, per-day accrual, liable-person attribution, cap, continuing-offence treatment or RJSC filing block may be inferred from a filing deadline or administrative FAQ."
+    },
+    "auditor_notice": {
+      "status": "TRIGGER_UNRESOLVED",
+      "policy": "Keep Form 23B outside the executable deadline set until the exact statutory actor, notice event and trigger date are authenticated."
+    }
+  },
+  "blocking_checks_before_runtime_release": [
+    "Capture original Bangla Act and relevant amending Gazette bytes; compute SHA-256 locally and preserve page references.",
+    "Authenticate current RJSC prescribed form versions and official filing process; retain source capture date and artifact hashes.",
+    "Reconcile every candidate against exactly one canonical rule identity or create a separately approved canonical proposition.",
+    "Record provision-level effective_from/effective_to and transition/savings rules for historical events.",
+    "Specify event fact key, source evidence type, verification actor, tenant/company binding and event-date provenance.",
+    "Resolve calendar-day, clear-day, month-end, closed-office and holiday treatment per provision; never assume one convention for every filing.",
+    "Keep ordinary private limited companies and OPCs in separate applicability scopes.",
+    "Require independent source authentication and append-only product-owner legal approval before enabling any definition.",
+    "Add boundary, missing-fact, wrong-company-type, historical-version, duplicate-definition and verified-nonfiling tests.",
+    "Run the exact final-commit CI and migration rehearsal before any deployment."
+  ]
+}
