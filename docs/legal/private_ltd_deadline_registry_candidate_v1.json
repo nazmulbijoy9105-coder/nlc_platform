@@ -545,6 +545,38 @@
       }
     },
     {
+      "candidate_id": "AUDITOR-FIRST-APPOINTMENT-1M",
+      "canonical_rule_id": "AUD-001",
+      "obligation": "Board appointment of first auditor within one calendar month after registration",
+      "trigger": "verified_incorporation_date",
+      "period": 1,
+      "unit": "CALENDAR_MONTHS",
+      "calculation_kind": "FIXED_FROM_EVENT",
+      "authority": "Companies Act 1994 section 210(6)",
+      "candidate_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+      "release_state": "BLOCKED_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
+      "runtime_enabled": false,
+      "open_issue": "This is the existing canonical AUD-001 proposition. Keep it distinct from Form 23B under s.210(2), whose 30-day clock starts when the auditor receives the company's appointment intimation and has no exact identity in the current 85-rule catalogue. Confirm calendar-month calculation and rule-specific operative interval.",
+      "canonical_rule_ids": [
+        "AUD-001"
+      ],
+      "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_LEGAL_REVIEW_PENDING",
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
+      "event_fact_connection": {
+        "trigger_fact_key": "incorporation_date",
+        "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
+        "accepted_evidence_types": [
+          "CERTIFICATE_OF_INCORPORATION",
+          "RJSC_INCORPORATION_CERTIFICATE"
+        ],
+        "fact_source": "company_facts",
+        "persisted_status_mapping": "company_facts.verification_status=VERIFIED; effective_verification_status=VERIFIED; authorized trust level; source_reference or document_id; verified_by and verified_at",
+        "fallback_if_unverified": "UNKNOWN",
+        "computation_allowed": false,
+        "connection_status": "CONNECTED_TO_EXISTING_FACT_PROVENANCE"
+      }
+    },
+    {
       "candidate_id": "FORM-23B-AUDITOR-NOTICE",
       "canonical_rule_id": null,
       "form": "Form 23B",
@@ -615,6 +647,7 @@
     "contradictions": "Conflicting active versions or disputed facts return REQUIRES_LAWYER_JUDGMENT; do not choose latest date silently.",
     "company_scope": "Verified company classification PRIVATE_LIMITED required for RJSC_PRIVATE_LTD definitions.",
     "runtime_activation": "Existing legal_deadline_definitions.trigger_fact_key must be populated; deadline approval event must snapshot the exact trigger_fact_key; missing or mismatched key fails closed.",
-    "release_state": "All candidate definitions remain disabled and computation_allowed=false until primary source authentication, legal approval, canonical identity and fact provenance all pass."
+    "release_state": "All candidate definitions remain disabled and computation_allowed=false until primary source authentication, legal approval, canonical identity and fact provenance all pass.",
+    "candidate_count": 17
   }
 }
