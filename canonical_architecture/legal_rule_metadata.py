@@ -637,6 +637,7 @@ def _source_metadata(rule_id: str, rule: Any) -> LegalSourceMetadata:
         if (
             not isinstance(raw_approved_source_ids, list)
             or not raw_approved_source_ids
+            or not all(isinstance(item, str) and item.strip() for item in raw_approved_source_ids)
             or len(raw_approved_source_ids) != len(set(raw_approved_source_ids))
             or tuple(raw_approved_source_ids) != source_ids
         ):
