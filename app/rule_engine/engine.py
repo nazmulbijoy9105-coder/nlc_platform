@@ -3366,11 +3366,11 @@ class NLCRuleEngine:
                     },
                 ))
             elif (
-                c.annual_list_filed is True
-                and c.annual_list_filed_date is not None
-                and c.annual_list_filed_date > deadline
+                filing_status_value is True
+                and filing_date_value is not None
+                and filing_date_value > deadline
             ):
-                delay = (c.annual_list_filed_date - deadline).days
+                delay = (filing_date_value - deadline).days
                 severity = Severity.RED if delay > 90 else Severity.YELLOW
                 self._add_flag(ComplianceFlag(
                     rule_id="AR-001",
@@ -3382,11 +3382,11 @@ class NLCRuleEngine:
                     statutory_basis="Section 36 (Schedule X), Companies Act 1994 (Bangladesh)",
                     detail={
                         "delay_days": delay,
-                        "filed_date": str(c.annual_list_filed_date),
+                        "filed_date": str(filing_date_value),
                         "deadline": str(deadline),
-                        "evidence_ref": c.annual_list_filing_status_evidence_ref,
-                        "verified_at": str(c.annual_list_filing_status_verified_at),
-                        "verified_by": c.annual_list_filing_status_verified_by,
+                        "evidence_ref": filing_evidence_ref,
+                        "verified_at": str(filing_verified_at),
+                        "verified_by": filing_verified_by,
                     },
                 ))
             elif c.annual_list_filed is None:
