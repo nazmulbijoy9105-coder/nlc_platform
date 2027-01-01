@@ -169,6 +169,7 @@ class NotificationService(BaseService[Notification]):
             body = (
                 f"{getattr(flag, 'description', '')}\n\n"
                 f"Statutory Basis: {getattr(flag, 'statutory_basis', '')}\n"
+                f"Automated signal, not independently legally verified and not legal advice.\n"
                 f"Score Impact: -{getattr(flag, 'score_impact', 0)} points\n"
                 f"Action Required: {getattr(flag, 'revenue_tier', '').replace('_', ' ')}"
             )
