@@ -5393,11 +5393,28 @@ class NLCRuleEngine:
                 },
             ))
 
-        # Section 190's 30-day period is only calculated from a legally
-        # established trigger. The current profile's filing boolean has no
-        # independent RJSC search/receipt provenance, so it cannot establish
-        # non-filing even when AGM history itself is verified.
+        # Section 190's 30-day period is bound to the verified AGM event.
+        # Computing a due date does not establish filing/non-filing: the filing
+        # status still requires an independently authenticated RJSC search or
+        # receipt. If the AGM fact or approved definition is absent, no date is
+        # produced and the finding remains UNKNOWN.
         if c.financial_statements_filed is False:
+            agm_history_verified = self._agm_history_is_verified(c)
+            agm_anchor_date = (
+                c.last_agm_date
+                if agm_history_verified and c.last_agm_date is not None
+                else None
+            )
+            filing_event_type = CalendarEventType.FINANCIAL_STATEMENTS
+            filing_deadline = deadline_due_date_for_rule(
+                "ACC-002",
+                agm_anchor_date,
+                event_type=filing_event_type,
+                trigger_fact_key="agm_date",
+            )
+            filing_definition = get_deadline_definition(
+                "ACC-002", agm_anchor_date, event_type=filing_event_type
+            )
             self._add_flag(ComplianceFlag(
                 rule_id="ACC-002",
                 flag_code="FINANCIAL_STATEMENTS_FILING_REQUIRES_VERIFICATION",
@@ -5406,19 +5423,29 @@ class NLCRuleEngine:
                 revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                 description=(
                     "The company profile reports that financial statements were not "
-                    "filed. No authenticated RJSC filing search, filing receipt or "
-                    "registry-unavailability record is bound to this field. Verify "
-                    "the Section 190 filing obligation, the applicable AGM/last due "
-                    "date, the filing receipt and any correction or extension before "
-                    "determining a default."
+                    "filed. The Section 190 due date is shown only when a verified AGM "
+                    "date and approved trigger-bound definition are available. No "
+                    "authenticated RJSC filing search, filing receipt or "
+                    "registry-unavailability record is bound to the filing-status "
+                    "field, so no default is determined."
                 ),
-                statutory_basis="Section 190, Companies Act 1994 (Bangladesh)",
+                statutory_basis="Section 190(1), Companies Act 1994 (Bangladesh)",
                 state=RuleState.UNKNOWN,
                 eval_state="UNKNOWN",
                 detail={
                     "reported_financial_statements_filed": False,
-                    "agm_history_verified": self._agm_history_is_verified(c),
-                    "verification_status": "UNVERIFIED_PROFILE_ASSERTION",
+                    "agm_history_verified": agm_history_verified,
+                    "trigger_fact_key": "agm_date",
+                    "trigger_fact_status": (
+                        "INDEPENDENTLY_VERIFIED" if agm_anchor_date is not None else "UNKNOWN"
+                    ),
+                    "agm_date": agm_anchor_date.isoformat() if agm_anchor_date else None,
+                    "statutory_deadline": filing_deadline.isoformat() if filing_deadline else None,
+                    "deadline_source_sha256": (
+                        filing_definition.source_sha256 if filing_definition else None
+                    ),
+                    "deadline_definition_available": filing_definition is not None,
+                    "filing_status_verification": "UNVERIFIED_PROFILE_ASSERTION",
                     "required_evidence": [
                         "AUTHENTICATED_RJSC_FILING_SEARCH_OR_RESPONSE",
                         "FILING_RECEIPT_OR_ACKNOWLEDGEMENT",
