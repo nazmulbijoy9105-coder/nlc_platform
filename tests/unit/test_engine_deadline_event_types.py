@@ -328,3 +328,59 @@ def test_form_23b_proposition_cannot_be_disguised_with_incorporation_anchor(
     assert flag.flag_code == "AUDITOR_DEADLINE_PROPOSITION_MISMATCH"
     assert flag.eval_state == "UNKNOWN"
     assert flag.score_impact == 0
+
+def test_schedule_x_does_not_reuse_first_agm_18_month_deadline_as_annual_return_deadline():
+    definition = DeadlineDefinition(
+        rule_id="AR-001",
+        event_type=CalendarEventType.FIRST_ANNUAL_LIST.value,
+        form="Schedule X",
+        anchor_event="agm_date",
+        trigger_fact_key="agm_date",
+        deadline_days=21,
+        statutory_section="Section 36",
+        source_url="https://example.invalid/test-only-schedule-x",
+        scope="RJSC_PRIVATE_LTD",
+        definition_version="synthetic-schedule-x-21-days",
+        enabled=True,
+        source_sha256="b" * 64,
+        effective_from=date(1994, 12, 1),
+    )
+    engine = NLCRuleEngine(today=date(2026, 1, 1))
+    engine._catalogue_binding_required = False
+    company = CompanyProfile(
+        company_id="synthetic-schedule-x-company",
+        company_name="Synthetic Schedule X Company",
+        incorporation_date=date(2024, 1, 1),
+        first_annual_list_filed=False,
+        first_annual_list_status_verified=True,
+        first_annual_list_status_evidence_ref="evidence://rjsc/first-annual-list-status",
+        first_annual_list_status_verified_at=date(2025, 1, 1),
+        first_annual_list_status_verified_by="independent-reviewer",
+        verified_fact_keys=frozenset({"incorporation_date"}),
+        verified_fact_context={
+            "incorporation_date": {
+                "source_reference": "evidence://rjsc/incorporation-certificate",
+                "verification_status": "VERIFIED",
+                "verified_by": "independent-reviewer",
+                "verified_at": "2024-01-01T00:00:00+06:00",
+            }
+        },
+    )
+
+    with use_deadline_registry((definition,)):
+        engine._run_annual_return_rules(company)
+
+    assert not any(
+        flag.flag_code in {
+            "FIRST_ANNUAL_LIST_DEFAULT",
+            "FIRST_ANNUAL_LIST_FILED_LATE",
+        }
+        for flag in engine._flags
+    )
+    assert any(
+        flag.flag_code == "ANNUAL_LIST_ANCHOR_UNRESOLVED"
+        and flag.eval_state == "UNKNOWN"
+        and flag.score_impact == 0
+        for flag in engine._flags
+    )
+
