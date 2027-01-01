@@ -98,6 +98,23 @@ def test_form_23b_and_form_xix_are_not_forced_into_nearby_rules():
 
 
 
+
+def test_submitted_penalty_anchors_do_not_override_canonical_rule_meanings():
+    reconciliation = load(RECON)
+    penalties = {x["penalty_id"]: x for x in reconciliation["penalty_reconciliation"]["records"]}
+    assert penalties["PEN-AGM-001"]["mapping_status"] == "REJECTED_WRONG_CANONICAL_IDENTITY"
+    assert penalties["PEN-AR-001"]["mapping_status"] == "REJECTED_WRONG_CANONICAL_IDENTITY"
+    assert penalties["PEN-AUD-001"]["canonical_rule_name"] == (
+        "AUD-002 = Audit Not Completed Before AGM"
+    )
+    assert penalties["PEN-AUD-001"]["mapping_status"] == "REJECTED_WRONG_CANONICAL_IDENTITY"
+    assert penalties["PEN-CAP-001"]["canonical_rule_name"] == (
+        "CAP-002 = Charge Not Registered With RJSC Within 21 Days"
+    )
+    assert all(row["enabled"] is False for row in penalties.values())
+    assert penalties["PEN-RJSC-001"]["mapping_status"] == "NOT_A_STATUTORY_PENALTY"
+
+
 def test_form_xxviii_maps_to_charge_satisfaction_chg001_under_s172_1():
     candidates = load(CANDIDATES)
     row = next(
