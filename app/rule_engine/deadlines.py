@@ -80,6 +80,9 @@ class DeadlineDefinition:
     effective_from: date | None = None
     effective_to: date | None = None
     event_type: str = ""
+    # The canonical CompanyProfile/company-event fact key whose provenance
+    # must be checked before this definition can be approved or evaluated.
+    trigger_fact_key: str | None = None
 
     def __post_init__(self) -> None:
         if not self.rule_id.strip():
@@ -124,8 +127,12 @@ class DeadlineDefinition:
         if self.enabled and (
             self.form.strip().upper() == "UNRESOLVED"
             or self.anchor_event.strip().upper() == "UNRESOLVED"
+            or not self.trigger_fact_key
+            or not self.trigger_fact_key.strip()
         ):
-            raise ValueError("enabled deadline definitions require an explicit form and anchor")
+            raise ValueError(
+                "enabled deadline definitions require an explicit form, anchor and trigger fact key"
+            )
         if self.enabled and self.deadline_value is None and self.deadline_days is None:
             raise ValueError("enabled deadline definitions require a resolved period")
         if self.enabled and not self.source_url.startswith("https://"):
