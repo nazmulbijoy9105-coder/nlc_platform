@@ -526,9 +526,9 @@
       "canonical_rule_ids": [
         "CHG-001"
       ],
-      "identity_reconciliation_status": "RELATED_IDENTITY_CHG-001_BUT_STATUTORY_PROVISION_MISMATCH_REQUIRES_RECONCILIATION",
+      "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_STATUTORY_PROVISION_CORRECTED_TO_S172_1",
       "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL",
-      "open_issue": "Section 172(1) states the company must notify the Registrar within 21 days after payment/satisfaction of a registrable mortgage or charge. RJSC FAQ currently cross-references sections 12 and 391 for Form XXVIII; reconcile this administrative cross-reference against the operative statutory duty before approval.",
+      "open_issue": "Section 172(1), read with s.159, states the 21-day company-to-Registrar intimation duty after satisfaction/payment of a registrable charge. The RJSC FAQ cross-reference to ss.12 and 391 appears mismatched; retain as a source discrepancy and verify the original prescribed Form XXVIII before legal approval.",
       "event_fact_connection": {
         "trigger_fact_key": "charge_satisfaction_date",
         "trigger_fact_required_status": "INDEPENDENTLY_VERIFIED",
@@ -541,7 +541,7 @@
         "persisted_status_mapping": "satisfaction_verified=true with satisfaction_evidence_ref, satisfaction_verified_by and satisfaction_verified_at; statutory provision must be reconciled to s.172(1)",
         "fallback_if_unverified": "UNKNOWN",
         "computation_allowed": false,
-        "connection_status": "CONNECTED_TO_EXISTING_CHARGE_PROVENANCE_LEGAL_MAPPING_BLOCKED"
+        "connection_status": "CONNECTED_TO_EXISTING_CHARGE_PROVENANCE_LEGAL_SOURCE_REVIEW_BLOCKED"
       }
     },
     {
