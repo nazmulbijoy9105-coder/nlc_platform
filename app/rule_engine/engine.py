@@ -2047,14 +2047,18 @@ class NLCRuleEngine:
                 deadline_event_date = (
                     reg_date if "incorporation_date" in verified else None
                 )
-            elif deadline_definition.anchor_event == "appointment_info_received_date":
-                deadline_event_date = (
-                    c.auditor_appointment_info_received_date
-                    if "auditor_appointment_info_received_date" in verified
-                    else None
-                )
             else:
+                # AUD-001 is the first-auditor appointment deadline (s.210(6)),
+                # anchored to incorporation/registration. Form 23B under s.210(2)
+                # is a distinct auditor-to-Registrar notice triggered by the
+                # auditor's receipt of the company's appointment intimation.
+                # It has no exact identity in the current 85-rule catalogue and
+                # must never be evaluated or scored as AUD-001.
                 deadline_event_date = None
+                add_aud001_unknown(
+                    "AUDITOR_DEADLINE_ANCHOR_MISMATCH",
+                    "AUD-001 requires the verified incorporation date. An appointment-information receipt anchor belongs to the separate Form 23B proposition and cannot be evaluated under AUD-001.",
+                )
 
             appointment_evidence_verified = (
                 c.first_auditor_appointment_verified is True
