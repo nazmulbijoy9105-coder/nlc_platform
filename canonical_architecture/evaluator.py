@@ -43,9 +43,9 @@ def evaluate_rule(rule: StatutoryRule,
         return Finding(rid, RuleState.NOT_APPLICABLE, "applicability predicate is false or an exception applies")
 
     statuses = {e: evidence.get(e, EvidenceStatus.UNVERIFIED) for e in rule.evidence_required}
-    absent = [e for e, s in statuses.items() if s is EvidenceStatus.VERIFIED_ABSENT]
-    if absent:
-        return Finding(rid, RuleState.NON_COMPLIANT, "verified absent: " + ", ".join(absent))
+    # Unresolved legal interpretation and disputes take precedence over any
+    # apparently adverse evidence item. A disputed record cannot be converted
+    # into an established breach merely because another role is marked absent.
     lawyer_review = [e for e, s in statuses.items() if s is EvidenceStatus.REQUIRES_LAWYER_JUDGMENT]
     if lawyer_review:
         return Finding(rid, RuleState.REQUIRES_LAWYER_JUDGMENT, "legal interpretation required: " + ", ".join(lawyer_review))
@@ -55,6 +55,9 @@ def evaluate_rule(rule: StatutoryRule,
     conflicting = [e for e, s in statuses.items() if s is EvidenceStatus.CONFLICTING]
     if conflicting:                                                   # R-009 legacy contradiction state
         return Finding(rid, RuleState.CONTRADICTORY, "conflicting: " + ", ".join(conflicting))
+    absent = [e for e, s in statuses.items() if s is EvidenceStatus.VERIFIED_ABSENT]
+    if absent:
+        return Finding(rid, RuleState.NON_COMPLIANT, "verified absent: " + ", ".join(absent))
     if all(s is EvidenceStatus.VERIFIED_PRESENT for s in statuses.values()):
         return Finding(rid, RuleState.COMPLIANT, "all required evidence verified")
     missing = [e for e, s in statuses.items() if s is not EvidenceStatus.VERIFIED_PRESENT]
