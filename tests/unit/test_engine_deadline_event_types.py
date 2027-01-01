@@ -400,7 +400,7 @@ def test_acc002_computes_only_from_verified_agm_fact_and_stays_unknown_without_r
     assert flag.detail["filing_status_verification"] == "UNVERIFIED_PROFILE_ASSERTION"
 
 
-def test_schedule_x_does_not_reuse_first_agm_18_month_deadline_as_annual_return_deadline():
+def test_verified_first_annual_list_status_uses_agm_anchored_schedule_x_deadline():
     definition = DeadlineDefinition(
         rule_id="AR-001",
         event_type=CalendarEventType.FIRST_ANNUAL_LIST.value,
@@ -422,14 +422,18 @@ def test_schedule_x_does_not_reuse_first_agm_18_month_deadline_as_annual_return_
         company_id="synthetic-schedule-x-company",
         company_name="Synthetic Schedule X Company",
         incorporation_date=date(2024, 1, 1),
+        has_share_capital=True,
+        annual_list_anchor_date=date(2025, 12, 1),
+        annual_list_anchor_verified=True,
+        annual_list_anchor_evidence_ref="evidence://rjsc/agm-minutes",
         first_annual_list_filed=False,
         first_annual_list_status_verified=True,
         first_annual_list_status_evidence_ref="evidence://rjsc/first-annual-list-status",
-        first_annual_list_status_verified_at=date(2025, 1, 1),
+        first_annual_list_status_verified_at=date(2025, 12, 30),
         first_annual_list_status_verified_by="independent-reviewer",
-        verified_fact_keys=frozenset({"incorporation_date"}),
+        verified_fact_keys=frozenset({"has_share_capital"}),
         verified_fact_context={
-            "incorporation_date": {
+            "has_share_capital": {
                 "source_reference": "evidence://rjsc/incorporation-certificate",
                 "verification_status": "VERIFIED",
                 "verified_by": "independent-reviewer",
@@ -441,17 +445,11 @@ def test_schedule_x_does_not_reuse_first_agm_18_month_deadline_as_annual_return_
     with use_deadline_registry((definition,)):
         engine._run_annual_return_rules(company)
 
-    assert not any(
-        flag.flag_code in {
-            "FIRST_ANNUAL_LIST_DEFAULT",
-            "FIRST_ANNUAL_LIST_FILED_LATE",
-        }
-        for flag in engine._flags
-    )
-    assert any(
-        flag.flag_code == "ANNUAL_LIST_ANCHOR_UNRESOLVED"
-        and flag.eval_state == "UNKNOWN"
-        and flag.score_impact == 0
-        for flag in engine._flags
-    )
-
+    [flag] = [
+        flag for flag in engine._flags
+        if flag.rule_id == "AR-001" and flag.flag_code == "ANNUAL_RETURN_DEFAULT"
+    ]
+    assert flag.eval_state == "VIOLATION"
+    assert flag.detail["statutory_deadline"] == "2025-12-22"
+    assert flag.detail["delay_days"] == 10
+    assert flag.detail["form"] == "Schedule X"
