@@ -181,3 +181,69 @@ def test_captured_source_byte_verifier_rejects_missing_and_path_escape(tmp_path)
     assert result["complete"] is False
     assert "CAPTURED_ARTIFACT_NOT_FOUND_OR_UNREADABLE" in result["sources"][0]["errors"]
     assert "ARTIFACT_PATH_ESCAPES_REPOSITORY" in result["sources"][1]["errors"]
+
+
+def test_source_inventory_keeps_byte_integrity_separate_from_failed_url_capture(tmp_path):
+    import hashlib
+
+    payload = b"captured source artifact"
+    (tmp_path / "source.bin").write_bytes(payload)
+    mappings = [[f"RULE-{index:03d}", "SRC-001"] for index in range(85)]
+    register = {
+        "sources": [{
+            "source_id": "SRC-001",
+            "artifact_path": "source.bin",
+            "sha256": hashlib.sha256(payload).hexdigest(),
+            "bytes": len(payload),
+            "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        }],
+        "rules": mappings,
+        "latest_capture": {
+            "unique_recorded_source_urls": 50,
+            "captured_source_urls": 49,
+            "failed_or_rejected_source_urls": 1,
+            "failed_source_records": [{
+                "source_id": "INC-006-FAILED-URL",
+                "rule_ids": ["INC-006"],
+                "status": "DOWNLOAD_FAILED",
+            }],
+        },
+    }
+    result = assess_captured_source_bytes(register, root=tmp_path)
+    assert result["byte_integrity_complete_for_registered_artifacts"] is True
+    assert result["source_url_capture_complete"] is False
+    assert result["failed_source_url_count"] == 1
+    assert result["complete"] is False
+    assert result["rule_source_mapping_errors"] == []
+    assert result["policy"] == "BYTE_INTEGRITY_ONLY_NOT_LEGAL_AUTHENTICATION_OR_APPROVAL"
+
+
+def test_source_inventory_rejects_rule_mapping_to_unknown_source(tmp_path):
+    payload = b"captured source artifact"
+    (tmp_path / "source.bin").write_bytes(payload)
+    import hashlib
+
+    register = {
+        "sources": [{
+            "source_id": "SRC-001",
+            "artifact_path": "source.bin",
+            "sha256": hashlib.sha256(payload).hexdigest(),
+            "bytes": len(payload),
+            "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        }],
+        "rules": [[f"RULE-{index:03d}", "SRC-MISSING"] for index in range(85)],
+        "latest_capture": {
+            "unique_recorded_source_urls": 1,
+            "captured_source_urls": 1,
+            "failed_or_rejected_source_urls": 0,
+            "failed_source_records": [],
+        },
+    }
+    result = assess_captured_source_bytes(register, root=tmp_path)
+    assert result["byte_integrity_complete_for_registered_artifacts"] is True
+    assert result["rule_source_mapping_errors"]
+    assert any(
+        item.startswith("RULE_SOURCE_REFERENCE_NOT_IN_CAPTURE_INVENTORY:")
+        for item in result["rule_source_mapping_errors"]
+    )
+    assert result["complete"] is False
