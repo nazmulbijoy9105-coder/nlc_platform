@@ -1,3 +1,4 @@
+from datetime import UTC
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -502,11 +503,15 @@ async def change_password(
     return {"status": "password_changed"}
 
 
+TERMS_VERSION = "2027-01"
+
+
 class SignupRequest(BaseModel):
     email: str
     password: str
     full_name: str
     role: str = "LEGAL_STAFF"
+    accept_terms: bool = False
 
 
 @router.post("/signup", status_code=202, response_model=dict)
@@ -522,12 +527,17 @@ async def signup(
     Signup has one public response shape and never issues credentials. Account
     activation/login follows the separately controlled onboarding flow.
     """
+    from datetime import datetime
+
     from app.core.security import hash_password, validate_password_strength
     from app.models.enums import UserRole
 
     cfg = get_settings()
-    if cfg.is_production_runtime or not cfg.ALLOW_PUBLIC_SIGNUP:
+    if not cfg.ALLOW_PUBLIC_SIGNUP:
         raise HTTPException(status_code=403, detail="Signup is disabled")
+
+    if not body.accept_terms:
+        raise HTTPException(status_code=422, detail="Terms and privacy notice must be accepted")
 
     normalized_email = body.email.strip().casefold()
     if not normalized_email:
@@ -546,6 +556,8 @@ async def signup(
         role=UserRole.CLIENT_VIEW_ONLY,
         password_hash=hash_password(body.password),
         is_active=False,
+        terms_accepted_at=datetime.now(UTC),
+        terms_version=TERMS_VERSION,
     )
     db.add(user)
     try:

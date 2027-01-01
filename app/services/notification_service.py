@@ -61,8 +61,8 @@ def is_notification_eligible(
         # Product scoring release is not authority to send statutory/legal alerts.
         # Rule-linked notifications require source verification and an authorised
         # product-owner legal disposition; external counsel review is optional.
-        from app.rule_engine.engine import VERIFIED_RULE_IDS
-        return normalized_type in PRODUCT_SCORING_RULE_IDS and normalized_type in VERIFIED_RULE_IDS
+        from app.rule_engine.engine import release_rule_ids
+        return normalized_type in PRODUCT_SCORING_RULE_IDS and normalized_type in release_rule_ids()
     if normalized_type in GENERIC_LEGAL_ALERT_TYPES:
         return False
     legal_tokens = (
@@ -141,9 +141,9 @@ class NotificationService(BaseService[Notification]):
         # alert. Require the product release predicate, verified rules, and authorised product-owner legal disposition.
         from app.rule_engine.engine import (
             PRODUCT_SCORING_RULE_IDS,
-            VERIFIED_RULE_IDS,
             RuleState,
             legal_score_is_released,
+            release_rule_ids,
         )
 
         if not legal_score_is_released():
@@ -155,7 +155,7 @@ class NotificationService(BaseService[Notification]):
             if (
                 severity not in ("RED", "BLACK")
                 or rule_id not in PRODUCT_SCORING_RULE_IDS
-                or rule_id not in VERIFIED_RULE_IDS
+                or rule_id not in release_rule_ids()
             ):
                 continue
             state = getattr(getattr(flag, "state", None), "value", getattr(flag, "state", None))
@@ -169,6 +169,7 @@ class NotificationService(BaseService[Notification]):
             body = (
                 f"{getattr(flag, 'description', '')}\n\n"
                 f"Statutory Basis: {getattr(flag, 'statutory_basis', '')}\n"
+                f"Automated signal, not independently legally verified and not legal advice.\n"
                 f"Score Impact: -{getattr(flag, 'score_impact', 0)} points\n"
                 f"Action Required: {getattr(flag, 'revenue_tier', '').replace('_', ' ')}"
             )
@@ -371,8 +372,8 @@ class NotificationService(BaseService[Notification]):
             ),
         )
         if legal_score_is_released():
-            from app.rule_engine.engine import VERIFIED_RULE_IDS
-            eligible_rule_ids = PRODUCT_SCORING_RULE_IDS & VERIFIED_RULE_IDS
+            from app.rule_engine.engine import release_rule_ids
+            eligible_rule_ids = PRODUCT_SCORING_RULE_IDS & release_rule_ids()
             eligible_rule = and_(
                 rule_id_type,
                 Notification.notification_type.in_(eligible_rule_ids),
