@@ -131,7 +131,14 @@ def test_captured_source_byte_verifier_checks_real_bytes_hash_and_length(tmp_pat
             "sha256": hashlib.sha256(payload).hexdigest(),
             "bytes": len(payload),
             "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
-        }]
+        }],
+        "rules": [[f"TEST-RULE-{index:03d}", "TEST-SOURCE-001"] for index in range(85)],
+        "latest_capture": {
+            "unique_recorded_source_urls": 1,
+            "captured_source_urls": 1,
+            "failed_or_rejected_source_urls": 0,
+            "failed_source_records": [],
+        },
     }
     result = assess_captured_source_bytes(register, root=tmp_path)
     assert result["complete"] is True
