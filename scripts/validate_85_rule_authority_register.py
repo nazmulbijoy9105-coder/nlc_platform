@@ -146,10 +146,62 @@ def assess_captured_source_bytes(hash_register: dict[str, Any], root: Path = ROO
             "legal_authenticity_established": False,
             "legal_effect_approved": False,
         })
+    # Reconcile the per-source byte inventory with the register's independent
+    # URL-capture run summary. A successful check of the 11 retained source
+    # records must not hide a failed URL (notably the distinct INC-006 BIDA
+    # guideline URL) or a rule-to-source reference that points nowhere.
+    latest = hash_register.get("latest_capture") or {}
+    failed_records = latest.get("failed_source_records") or []
+    recorded_urls = latest.get("unique_recorded_source_urls")
+    captured_urls = latest.get("captured_source_urls")
+    failed_urls = latest.get("failed_or_rejected_source_urls")
+    rule_pairs = hash_register.get("rules")
+    source_ids = {row.get("source_id") for row in rows if isinstance(row, dict)}
+    mapping_errors: list[str] = []
+    if not isinstance(rule_pairs, list) or len(rule_pairs) != 85:
+        mapping_errors.append("RULE_SOURCE_MAPPING_COUNT_NOT_85")
+    else:
+        mapped_rule_ids: set[str] = set()
+        for pair in rule_pairs:
+            if not isinstance(pair, list) or len(pair) != 2 or not all(_nonempty(v) for v in pair):
+                mapping_errors.append("MALFORMED_RULE_SOURCE_MAPPING")
+                continue
+            rule_id, source_id = pair
+            if rule_id in mapped_rule_ids:
+                mapping_errors.append(f"DUPLICATE_RULE_SOURCE_MAPPING:{rule_id}")
+            mapped_rule_ids.add(rule_id)
+            if source_id not in source_ids:
+                mapping_errors.append(f"RULE_SOURCE_REFERENCE_NOT_IN_CAPTURE_INVENTORY:{rule_id}:{source_id}")
+        if len(mapped_rule_ids) != 85:
+            mapping_errors.append("RULE_SOURCE_MAPPING_IDENTITY_COUNT_NOT_85")
+    url_summary_valid = (
+        isinstance(recorded_urls, int) and not isinstance(recorded_urls, bool)
+        and isinstance(captured_urls, int) and not isinstance(captured_urls, bool)
+        and isinstance(failed_urls, int) and not isinstance(failed_urls, bool)
+        and recorded_urls == captured_urls + failed_urls
+        and failed_urls == len(failed_records)
+    )
+    if not url_summary_valid:
+        errors.append("LATEST_CAPTURE_URL_SUMMARY_INCONSISTENT")
+    url_capture_complete = url_summary_valid and failed_urls == 0
+    if not url_capture_complete:
+        errors.append("REGISTERED_SOURCE_URL_CAPTURE_INCOMPLETE")
+    errors.extend(mapping_errors)
+    byte_integrity_complete = bool(results) and verified == len(results) and not any(
+        item for item in errors if not item.startswith("REGISTERED_SOURCE_URL_CAPTURE_INCOMPLETE")
+    )
     return {
         "checked_source_count": len(results),
         "verified_byte_count": verified,
-        "complete": bool(results) and verified == len(results) and not errors,
+        "byte_integrity_complete_for_registered_artifacts": byte_integrity_complete,
+        "registered_source_url_count": recorded_urls,
+        "captured_source_url_count": captured_urls,
+        "failed_source_url_count": failed_urls,
+        "failed_source_records": failed_records,
+        "source_url_capture_complete": url_capture_complete,
+        "rule_source_mapping_count": len(rule_pairs) if isinstance(rule_pairs, list) else 0,
+        "rule_source_mapping_errors": mapping_errors,
+        "complete": byte_integrity_complete and url_capture_complete and not mapping_errors,
         "errors": errors,
         "sources": results,
         "policy": "BYTE_INTEGRITY_ONLY_NOT_LEGAL_AUTHENTICATION_OR_APPROVAL",
