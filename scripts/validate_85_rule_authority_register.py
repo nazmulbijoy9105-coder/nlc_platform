@@ -74,6 +74,138 @@ def assess_scope_source_completeness(register: dict[str, Any], workpack: dict[st
     }
 
 
+
+def assess_captured_source_bytes(hash_register: dict[str, Any], root: Path = ROOT) -> dict[str, Any]:
+    """Verify actual artifact bytes; metadata hashes alone never prove capture integrity."""
+    rows = hash_register.get("sources")
+    if not isinstance(rows, list):
+        return {"checked_source_count": 0, "verified_byte_count": 0, "complete": False,
+                "errors": ["source hash register has no sources array"], "sources": []}
+    errors: list[str] = []
+    results: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    verified = 0
+    for row in rows:
+        if not isinstance(row, dict):
+            errors.append("source row is not an object")
+            continue
+        source_id = row.get("source_id")
+        relative_path = row.get("artifact_path")
+        expected_hash = row.get("sha256")
+        expected_bytes = row.get("bytes")
+        row_errors: list[str] = []
+        if not _nonempty(source_id):
+            row_errors.append("SOURCE_ID_MISSING")
+        elif source_id in seen:
+            row_errors.append("DUPLICATE_SOURCE_ID")
+        else:
+            seen.add(source_id)
+        if not _nonempty(relative_path):
+            row_errors.append("ARTIFACT_PATH_MISSING")
+            artifact = None
+        else:
+            candidate = (root / relative_path).resolve()
+            try:
+                candidate.relative_to(root.resolve())
+            except ValueError:
+                row_errors.append("ARTIFACT_PATH_ESCAPES_REPOSITORY")
+                candidate = None
+            artifact = candidate
+        if not _sha(expected_hash):
+            row_errors.append("EXPECTED_SHA256_INVALID")
+        if not isinstance(expected_bytes, int) or isinstance(expected_bytes, bool) or expected_bytes <= 0:
+            row_errors.append("EXPECTED_BYTE_COUNT_INVALID")
+        actual_hash = None
+        actual_bytes = None
+        if artifact is not None:
+            try:
+                payload = artifact.read_bytes()
+                actual_bytes = len(payload)
+                import hashlib
+                actual_hash = hashlib.sha256(payload).hexdigest()
+                if _sha(expected_hash) and actual_hash != expected_hash:
+                    row_errors.append("CAPTURED_BYTES_SHA256_MISMATCH")
+                if isinstance(expected_bytes, int) and not isinstance(expected_bytes, bool) and actual_bytes != expected_bytes:
+                    row_errors.append("CAPTURED_BYTES_LENGTH_MISMATCH")
+            except OSError:
+                row_errors.append("CAPTURED_ARTIFACT_NOT_FOUND_OR_UNREADABLE")
+        if row.get("capture_status") not in {"BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED", "CAPTURED"}:
+            row_errors.append("CAPTURE_STATUS_NOT_CAPTURED")
+        if not row_errors:
+            verified += 1
+        errors.extend(f"{source_id or '<unknown>'}:{item}" for item in row_errors)
+        results.append({
+            "source_id": source_id,
+            "artifact_path": relative_path,
+            "expected_sha256": expected_hash,
+            "actual_sha256": actual_hash,
+            "expected_bytes": expected_bytes,
+            "actual_bytes": actual_bytes,
+            "byte_integrity_verified": not row_errors,
+            "errors": row_errors,
+            "legal_authenticity_established": False,
+            "legal_effect_approved": False,
+        })
+    # Reconcile the per-source byte inventory with the register's independent
+    # URL-capture run summary. A successful check of the 11 retained source
+    # records must not hide a failed URL (notably the distinct INC-006 BIDA
+    # guideline URL) or a rule-to-source reference that points nowhere.
+    latest = hash_register.get("latest_capture") or {}
+    failed_records = latest.get("failed_source_records") or []
+    recorded_urls = latest.get("unique_recorded_source_urls")
+    captured_urls = latest.get("captured_source_urls")
+    failed_urls = latest.get("failed_or_rejected_source_urls")
+    rule_pairs = hash_register.get("rules")
+    source_ids = {row.get("source_id") for row in rows if isinstance(row, dict)}
+    mapping_errors: list[str] = []
+    if not isinstance(rule_pairs, list) or len(rule_pairs) != 85:
+        mapping_errors.append("RULE_SOURCE_MAPPING_COUNT_NOT_85")
+    else:
+        mapped_rule_ids: set[str] = set()
+        for pair in rule_pairs:
+            if not isinstance(pair, list) or len(pair) != 2 or not all(_nonempty(v) for v in pair):
+                mapping_errors.append("MALFORMED_RULE_SOURCE_MAPPING")
+                continue
+            rule_id, source_id = pair
+            if rule_id in mapped_rule_ids:
+                mapping_errors.append(f"DUPLICATE_RULE_SOURCE_MAPPING:{rule_id}")
+            mapped_rule_ids.add(rule_id)
+            if source_id not in source_ids:
+                mapping_errors.append(f"RULE_SOURCE_REFERENCE_NOT_IN_CAPTURE_INVENTORY:{rule_id}:{source_id}")
+        if len(mapped_rule_ids) != 85:
+            mapping_errors.append("RULE_SOURCE_MAPPING_IDENTITY_COUNT_NOT_85")
+    url_summary_valid = (
+        isinstance(recorded_urls, int) and not isinstance(recorded_urls, bool)
+        and isinstance(captured_urls, int) and not isinstance(captured_urls, bool)
+        and isinstance(failed_urls, int) and not isinstance(failed_urls, bool)
+        and recorded_urls == captured_urls + failed_urls
+        and failed_urls == len(failed_records)
+    )
+    if not url_summary_valid:
+        errors.append("LATEST_CAPTURE_URL_SUMMARY_INCONSISTENT")
+    url_capture_complete = url_summary_valid and failed_urls == 0
+    if not url_capture_complete:
+        errors.append("REGISTERED_SOURCE_URL_CAPTURE_INCOMPLETE")
+    errors.extend(mapping_errors)
+    byte_integrity_complete = bool(results) and verified == len(results)
+    return {
+        "checked_source_count": len(results),
+        "verified_byte_count": verified,
+        "byte_integrity_complete_for_registered_artifacts": byte_integrity_complete,
+        "registered_source_url_count": recorded_urls,
+        "captured_source_url_count": captured_urls,
+        "failed_source_url_count": failed_urls,
+        "failed_source_records": failed_records,
+        "source_url_capture_complete": url_capture_complete,
+        "rule_source_mapping_count": len(rule_pairs) if isinstance(rule_pairs, list) else 0,
+        "rule_source_mapping_errors": mapping_errors,
+        "complete": byte_integrity_complete and url_capture_complete and not mapping_errors,
+        "errors": errors,
+        "sources": results,
+        "policy": "BYTE_INTEGRITY_ONLY_NOT_LEGAL_AUTHENTICATION_OR_APPROVAL",
+    }
+
+
 def _date(value: Any) -> bool:
     if not _nonempty(value): return False
     try: date.fromisoformat(value[:10]); return True
@@ -213,6 +345,7 @@ def main():
     parser.add_argument("--manifest",type=Path,default=MANIFEST)
     parser.add_argument("--hash-register",type=Path,default=HASH_REGISTER)
     parser.add_argument("--scope-source-completeness-check",action="store_true",help="check 28 core source/provision mappings without individual legal-approval records")
+    parser.add_argument("--captured-bytes-check",action="store_true",help="verify each hash-register artifact's actual bytes, length and SHA-256")
     parser.add_argument("--report",type=Path)
     parser.add_argument("--legal-completeness-check",action="store_true",
         help="exit non-zero unless all 85 legal gates and source reconciliation are complete")
@@ -224,6 +357,8 @@ def main():
     report=build_report(register,assessments,errors)
     scope_source=assess_scope_source_completeness(register,workpack,hash_register)
     report["scope_source_completeness"]=scope_source
+    captured_bytes=assess_captured_source_bytes(hash_register)
+    report["captured_source_byte_integrity"]=captured_bytes
     if args.report:
         args.report.parent.mkdir(parents=True,exist_ok=True)
         args.report.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
@@ -231,6 +366,9 @@ def main():
     if errors: return 2
     if args.scope_source_completeness_check and not scope_source["complete"]:
         print("SCOPE/SOURCE COMPLETENESS BLOCKED: core RJSC source mappings are incomplete.",file=sys.stderr)
+        return 1
+    if args.captured_bytes_check and not captured_bytes["complete"]:
+        print("SOURCE BYTE INTEGRITY BLOCKED: one or more registered artifacts are missing or do not match their recorded bytes/hash.",file=sys.stderr)
         return 1
     if args.legal_completeness_check and report["legal_verification_status"]!="COMPLETE":
         print("LEGAL COMPLETENESS BLOCKED: one or more legal verification gates remain incomplete.",file=sys.stderr)

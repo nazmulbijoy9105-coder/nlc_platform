@@ -298,3 +298,66 @@ def test_inc006_unrelated_fact_in_evidence_mapping_stays_unknown():
         {"has_foreign_shareholder": True},
         facts=facts,
     ) is RuleState.UNKNOWN
+
+
+
+def test_disputed_and_lawyer_judgment_are_distinct_non_scoring_outcomes():
+    from canonical_architecture.evaluator import EvidenceStatus
+
+    rule = STATUTORY_RULE_REGISTRY["INC-006"]
+    facts = {
+        "has_foreign_shareholder": True,
+        "bida_registered": True,
+        "remittance_amount_usd": 49999,
+    }
+    disputed = {
+        key: EvidenceStatus.DISPUTED for key in rule.evidence_required
+    }
+    lawyer_review = {
+        key: EvidenceStatus.REQUIRES_LAWYER_JUDGMENT
+        for key in rule.evidence_required
+    }
+
+    assert evaluate_rule(rule, facts, disputed).state is RuleState.DISPUTED
+    assert evaluate_rule(rule, facts, lawyer_review).state is RuleState.REQUIRES_LAWYER_JUDGMENT
+
+
+def test_lifecycle_preserves_disputed_and_lawyer_judgment_without_coercion():
+    from canonical_architecture.evaluator import EvidenceStatus
+
+    engine = CanonicalLifecycleEngine()
+    rule = STATUTORY_RULE_REGISTRY["INC-006"]
+    facts = {
+        "has_foreign_shareholder": True,
+        "bida_registered": True,
+        "remittance_amount_usd": 49999,
+    }
+
+    for status, expected in (
+        (EvidenceStatus.DISPUTED, RuleState.DISPUTED),
+        (
+            EvidenceStatus.REQUIRES_LAWYER_JUDGMENT,
+            RuleState.REQUIRES_LAWYER_JUDGMENT,
+        ),
+    ):
+        evidence = {key: status for key in rule.evidence_required}
+        assert engine.evaluate_finding("INC-006", evidence, facts=facts) is expected
+
+
+
+def test_disputed_evidence_prevents_mixed_record_from_becoming_a_breach():
+    from canonical_architecture.evaluator import EvidenceStatus
+
+    rule = STATUTORY_RULE_REGISTRY["INC-006"]
+    facts = {
+        "has_foreign_shareholder": True,
+        "bida_registered": True,
+        "remittance_amount_usd": 49999,
+    }
+    evidence = {
+        key: EvidenceStatus.VERIFIED_ABSENT for key in rule.evidence_required
+    }
+    first_key = rule.evidence_required[0]
+    evidence[first_key] = EvidenceStatus.DISPUTED
+
+    assert evaluate_rule(rule, facts, evidence).state is RuleState.DISPUTED
