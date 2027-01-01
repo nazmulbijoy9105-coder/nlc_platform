@@ -2315,6 +2315,7 @@ class NLCRuleEngine:
         # promoted to an AGM event.
         if self._agm_history_is_verified(c) and c.last_agm_date is not None:
             preceding_agm_date = c.last_agm_date
+            preceding_agm_fact_key = "last_agm_date"
         elif (
             c.agm_count == 1
             and self._first_agm_date_is_verified(c)
@@ -2323,6 +2324,7 @@ class NLCRuleEngine:
             # A first-event date can represent the latest known event only
             # when the verified history establishes exactly one AGM.
             preceding_agm_date = c.first_agm_date
+            preceding_agm_fact_key = "first_agm_date"
         else:
             # If multiple meetings may have occurred, the first meeting is
             # never a safe substitute for the latest event.
@@ -5493,7 +5495,7 @@ class NLCRuleEngine:
                     "deadline_source_sha256": (
                         filing_definition.source_sha256 if filing_definition else None
                     ),
-                    "deadline_definition_available": filing_definition is not None,
+                    "deadline_definition_available": (filing_definition is not None and filing_deadline is not None),
                     "filing_status_verification": "UNVERIFIED_PROFILE_ASSERTION",
                     "required_evidence": [
                         "AUTHENTICATED_RJSC_FILING_SEARCH_OR_RESPONSE",
@@ -6499,7 +6501,12 @@ class NLCRuleEngine:
         if not self._agm_history_is_verified(c) or c.agm_count is None:
             return 0
         if c.agm_count == 0:
-            if c.incorporation_date is None:
+            verified_keys = set(getattr(c, "verified_fact_keys", ()) or ())
+            if (
+                c.incorporation_date is None
+                or "incorporation_date" not in verified_keys
+                or not self._fact_has_evidence_context(c, "incorporation_date")
+            ):
                 return 0
             deadline: date | None = deadline_due_date_for_rule(
                 "AGM-001", c.incorporation_date, event_type=CalendarEventType.FIRST_AGM,
