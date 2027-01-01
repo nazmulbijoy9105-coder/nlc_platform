@@ -483,3 +483,89 @@ def test_verified_first_annual_list_status_uses_agm_anchored_schedule_x_deadline
     assert flag.detail["statutory_deadline"] == "2025-12-22"
     assert flag.detail["delay_days"] == 10
     assert flag.detail["form"] == "Schedule X"
+
+
+def test_subsequent_agm_uses_verified_first_agm_when_last_agm_is_not_recorded():
+    definition = DeadlineDefinition(
+        rule_id="AGM-002",
+        event_type=CalendarEventType.SUBSEQUENT_AGM.value,
+        form="AGM",
+        anchor_event="first_agm_date",
+        trigger_fact_key="first_agm_date",
+        deadline_days=None,
+        deadline_unit="MONTHS",
+        deadline_value=15,
+        statutory_section="Section 81(1)",
+        source_url="https://example.invalid/test-only-agm",
+        scope="RJSC_PRIVATE_LTD",
+        definition_version="synthetic-subsequent-agm-15-months",
+        enabled=True,
+        source_sha256="d" * 64,
+        effective_from=date(1994, 12, 1),
+    )
+    engine = NLCRuleEngine(today=date(2026, 2, 1))
+    company = CompanyProfile(
+        company_id="synthetic-agm-company",
+        company_name="Synthetic AGM Company",
+        agm_count=1,
+        first_agm_date=date(2026, 1, 1),
+        first_agm_date_verified=True,
+        first_agm_date_evidence_ref="evidence://agm/first-minutes",
+        first_agm_date_verified_at=date(2026, 1, 2),
+        first_agm_date_verified_by="independent-reviewer",
+        verified_fact_keys=frozenset({"first_agm_date"}),
+    )
+    with use_deadline_registry((definition,)):
+        components = engine._subsequent_agm_deadline_components(company)
+    assert components is not None
+    assert components[0] == date(2027, 4, 1)
+
+
+def test_unverified_incorporation_date_cannot_drive_agm_default_years():
+    engine = NLCRuleEngine(today=date(2026, 2, 1))
+    company = CompanyProfile(
+        company_id="synthetic-unverified-incorporation",
+        company_name="Synthetic Company",
+        agm_count=0,
+        agm_history_verified=True,
+        agm_history_evidence_ref="evidence://agm/history",
+        agm_history_verified_at=date(2026, 1, 1),
+        agm_history_verified_by="independent-reviewer",
+        incorporation_date=date(2024, 1, 1),
+        verified_fact_keys=frozenset(),
+    )
+    assert engine._calculate_agm_default_years(company) == 0
+
+
+def test_acc002_does_not_report_disabled_definition_as_available():
+    definition = DeadlineDefinition(
+        rule_id="ACC-002",
+        event_type=CalendarEventType.FINANCIAL_STATEMENTS.value,
+        form="Financial statements",
+        anchor_event="agm_date",
+        trigger_fact_key="agm_date",
+        deadline_days=30,
+        statutory_section="Section 190(1)",
+        source_url="https://example.invalid/test-only-section-190",
+        scope="RJSC_PRIVATE_LTD",
+        definition_version="synthetic-disabled-acc002",
+        enabled=False,
+        source_sha256="e" * 64,
+        effective_from=date(1994, 12, 1),
+    )
+    engine = NLCRuleEngine(today=date(2026, 2, 15))
+    company = CompanyProfile(
+        company_id="synthetic-disabled-acc002",
+        company_name="Synthetic Company",
+        financial_statements_filed=False,
+        last_agm_date=date(2026, 1, 1),
+        agm_history_verified=True,
+        agm_history_evidence_ref="evidence://agm/history",
+        agm_history_verified_at=date(2026, 1, 2),
+        agm_history_verified_by="independent-reviewer",
+    )
+    with use_deadline_registry((definition,)):
+        engine._run_accounts_rules(company)
+    [flag] = [x for x in engine._flags if x.rule_id == "ACC-002"]
+    assert flag.detail["statutory_deadline"] is None
+    assert flag.detail["deadline_definition_available"] is False
