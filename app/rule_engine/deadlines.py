@@ -127,12 +127,8 @@ class DeadlineDefinition:
         if self.enabled and (
             self.form.strip().upper() == "UNRESOLVED"
             or self.anchor_event.strip().upper() == "UNRESOLVED"
-            or not self.trigger_fact_key
-            or not self.trigger_fact_key.strip()
         ):
-            raise ValueError(
-                "enabled deadline definitions require an explicit form, anchor and trigger fact key"
-            )
+            raise ValueError("enabled deadline definitions require an explicit form and anchor")
         if self.enabled and self.deadline_value is None and self.deadline_days is None:
             raise ValueError("enabled deadline definitions require a resolved period")
         if self.enabled and not self.source_url.startswith("https://"):
