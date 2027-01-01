@@ -37,12 +37,17 @@ def test_financial_statement_filing_is_acc_002_not_presentation_rule_acc_001():
 
 def test_form_23b_and_form_xix_are_not_forced_into_nearby_rules():
     candidates = load(CANDIDATES)
-    rows = {x["candidate_id"]: x for x in candidates["records"]}
-    assert rows["FORM-23B-AUDITOR-NOTICE"]["canonical_rule_ids"] == []
-    assert rows["FORM-XIX-CHARGE-MODIFICATION"]["canonical_rule_ids"] == []
-    assert "AUD-004" not in rows["FORM-23B-AUDITOR-NOTICE"]["canonical_rule_ids"]
-    assert "AUD-001" not in rows["FORM-23B-AUDITOR-NOTICE"]["canonical_rule_ids"]
-    assert "CAP-002" not in rows["FORM-XIX-CHARGE-MODIFICATION"]["canonical_rule_ids"]
+    candidate_ids = [x["candidate_id"] for x in candidates["records"]]
+    assert len(candidate_ids) == len(set(candidate_ids)), "candidate IDs must be unique"
+    rows = [x for x in candidates["records"] if x["candidate_id"] == "FORM-23B-AUDITOR-NOTICE"]
+    assert len(rows) == 1
+    assert rows[0]["canonical_rule_ids"] == []
+    form_xix_rows = [x for x in candidates["records"] if x["candidate_id"] == "FORM-XIX-CHARGE-MODIFICATION"]
+    assert len(form_xix_rows) == 1
+    assert form_xix_rows[0]["canonical_rule_ids"] == []
+    assert "AUD-004" not in rows[0]["canonical_rule_ids"]
+    assert "AUD-001" not in rows[0]["canonical_rule_ids"]
+    assert "CAP-002" not in form_xix_rows[0]["canonical_rule_ids"]
 
 
 def test_form_xii_has_separate_appointment_and_cessation_rule_identities():
