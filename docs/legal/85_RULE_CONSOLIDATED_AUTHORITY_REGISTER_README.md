@@ -18,6 +18,7 @@ A legal-review record must identify the reviewer and qualification, date, reason
 ## Commands
 
     python scripts/validate_85_rule_authority_register.py --report artifacts/85-rule-authority-register-check.json --scope-source-completeness-check
+    python scripts/validate_85_rule_authority_register.py --captured-bytes-check --report artifacts/85-rule-captured-byte-integrity.json
     python scripts/validate_85_rule_authority_register.py --legal-completeness-check  # Full legal verification; distinct from product-scope/source completeness
     python scripts/validate_85_rule_authority_register.py --release-check
 
@@ -41,3 +42,12 @@ For AGM-related court orders, retain event-specific source/certification, appeal
 The RJSC-only scope registry currently classifies 26 rules OUT_OF_SCOPE. The existing parameterized injection test runs once for each of those IDs and includes an in-scope positive control. This is runtime isolation evidence only; it is not a legal-validity finding. The consolidated register checker verifies that the test and 26-ID scope inventory remain present.
 
 The fact-provenance policy assigns AGM court-order status a 30-day maximum age. Stale status is not a discharge of the order and the affected risk band remains withheld. The AGM interpretation matrix also requires a reasoned, event-scoped decision before the next affected score publication; a missing decision keeps publication withheld.
+
+
+The captured-byte check reads each `artifact_path` from
+`docs/legal/85_rule_source_hash_register_v1.json` inside the repository,
+recomputes SHA-256 from the actual file bytes, checks the recorded byte length,
+and rejects missing files or paths escaping the repository. A passing byte
+check establishes byte integrity only. It does not establish issuer
+authenticity, legal effect, operative dates, or reviewer approval. Do not mark
+a source legally verified merely because its hash matches.
