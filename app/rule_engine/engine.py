@@ -3209,11 +3209,26 @@ class NLCRuleEngine:
         # Do not let legacy first_annual_list fields create a second deadline
         # from incorporation_date or reuse AGM-001's 18-month period.
         anchor_date = c.annual_list_anchor_date
+        anchor_evidence_ref = c.annual_list_anchor_evidence_ref
         anchor_verified = bool(
             anchor_date is not None
             and c.annual_list_anchor_verified is True
-            and c.annual_list_anchor_evidence_ref
+            and anchor_evidence_ref
         )
+        # Preserve the existing first-annual-list verification workflow. Where
+        # the company has exactly one AGM and its first-AGM date is independently
+        # verified, that event is also the first/only ordinary general meeting
+        # for this Schedule X filing. Do not generalise this fallback to multiple
+        # or unknown AGM histories.
+        if not anchor_verified and c.agm_count == 1:
+            if self._first_agm_date_is_verified(c):
+                anchor_date = c.first_agm_date
+                anchor_evidence_ref = c.first_agm_date_evidence_ref
+                anchor_verified = True
+            elif self._agm_history_is_verified(c) and c.last_agm_date is not None:
+                anchor_date = c.last_agm_date
+                anchor_evidence_ref = c.agm_history_evidence_ref
+                anchor_verified = True
         if not anchor_verified:
             self._add_flag(ComplianceFlag(
                 rule_id="AR-001",
@@ -3234,8 +3249,8 @@ class NLCRuleEngine:
                     "last_agm_date_not_used_as_proxy": (
                         c.last_agm_date.isoformat() if c.last_agm_date else None
                     ),
-                    "annual_list_anchor_verified": c.annual_list_anchor_verified,
-                    "annual_list_anchor_evidence_ref": c.annual_list_anchor_evidence_ref,
+                    "annual_list_anchor_verified": anchor_verified,
+                    "annual_list_anchor_evidence_ref": anchor_evidence_ref,
                     "section36_first_list_18_month_deadline_not_applied": True,
                     "section36_first_list_note": (
                         "The 18-month period is the first AGM period under section 81; "
