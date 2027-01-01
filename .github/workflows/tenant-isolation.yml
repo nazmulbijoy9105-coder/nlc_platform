@@ -46,7 +46,7 @@ jobs:
       REQUIRE_RLS_APP_ROLE: "true"
       ENVIRONMENT: test
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
