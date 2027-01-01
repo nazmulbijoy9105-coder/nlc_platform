@@ -38,8 +38,10 @@
         "pages": "12417-12427",
         "sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
         "captured_at": "2026-12-14",
-        "status": "CAPTURE_METADATA_SAYS_AUTHENTICATED_BY_PRODUCT_OWNER; INDEPENDENT_LEGAL_AUTHENTICATION_PENDING",
-        "note": "Section 1(2) immediate commencement; section 5 amends Companies Act s.85(1)."
+        "status": "ORIGINAL_BYTES_CAPTURED_IN_REPOSITORY_AND_STAGING; SHA256_RECOMPUTED_AND_MATCHED; INDEPENDENT_LEGAL_AUTHENTICATION_PENDING",
+        "note": "Section 1(2) immediate commencement; section 5 amends Companies Act s.85(1). Prior capture metadata described product-owner authentication, but no legal_source_authentications row or qualified reviewer event exists in the inspected staging branch; treat that historical label as unverified metadata, not legal authentication.",
+        "staging_artifact_id": "0da921e4-bd63-4d82-8f2e-8050ba96410b",
+        "staging_byte_length": 205042
       }
     ]
   },
