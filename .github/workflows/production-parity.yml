@@ -27,7 +27,7 @@ jobs:
       EXPECTED_DEPLOYED_SHA: ${{ inputs.expected_sha || github.sha }}
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Install read-only parity dependencies
