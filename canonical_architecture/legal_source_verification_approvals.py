@@ -27,5 +27,12 @@ from typing import Any
 #   "temporal_rationale": "..."
 # }
 #
+# A VERIFIED record is rejected unless source_record_ids exactly match the
+# current ordered source chain and source_revision_sha256 matches the canonical
+# JSON fingerprint of source_revisions_for_rule(rule_id). This invalidates a
+# review after any amendment-chain metadata change. The primary-source hash,
+# exact provisions, and operative interval must also match current catalogue
+# values. Do not populate from candidate metadata or user-submitted facts.
+#
 # Intentionally empty until verified from authoritative source material.
 LEGAL_SOURCE_VERIFICATION_APPROVALS: dict[str, dict[str, Any]] = {}
