@@ -83,12 +83,17 @@
       "candidate_id": "FINANCIAL-STATEMENTS-AGM-30D",
       "canonical_rule_id": null,
       "obligation": "Filing of balance sheet and profit-and-loss account",
-      "forms": ["Balance Sheet", "Profit & Loss Account"],
+      "forms": [
+        "Balance Sheet",
+        "Profit & Loss Account"
+      ],
       "trigger": "verified_agm_date",
       "period": 30,
       "unit": "DAYS",
       "calculation_kind": "EVENT_TRIGGERED",
-      "authority_candidates": ["Companies Act 1994 sections 183 and 190"],
+      "authority_candidates": [
+        "Companies Act 1994 sections 183 and 190"
+      ],
       "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
       "release_state": "BLOCKED_PROVISION_RECONCILIATION_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
       "runtime_enabled": false,
@@ -238,7 +243,7 @@
     },
     {
       "candidate_id": "FORM-23B-AUDITOR-NOTICE",
-      "canonical_rule_id": "DIR-007",
+      "canonical_rule_id": null,
       "form": "Form 23B",
       "obligation": "Auditor notice/consent filing",
       "trigger": "verified_company_notification_to_auditor_or_appointment_information_receipt",
@@ -248,14 +253,17 @@
       "authority": "Companies Act 1994 section 210(2)",
       "release_state": "BLOCKED_TRIGGER_AND_LEGAL_PROPOSITION_RECONCILIATION",
       "runtime_enabled": false,
-      "open_issue": "The user-supplied trigger and NLC's existing auditor information-received fact are not yet proven to be the same legal event. Do not use the director-appointment trigger."
+      "open_issue": "Do not map this to DIR-007: NLC's existing DIR-007 proposition concerns a different director-related filing. Reconcile Form 23B against the exact auditor appointment/notice provision, actor and trigger before assigning a canonical identity."
     }
   ],
   "separate_scopes": {
     "opc": {
       "runtime_in_ordinary_private_ltd_registry": false,
       "status": "SEPARATE_LEGAL_REVIEW_REQUIRED",
-      "provisions_to_verify": ["Companies Act 1994 sections 392A-392L", "any later amending Act or Gazette"],
+      "provisions_to_verify": [
+        "Companies Act 1994 sections 392A-392L",
+        "any later amending Act or Gazette"
+      ],
       "capital_claims": "Do not apply either BDT 2.5m-50m or BDT 0.5m minimum without authenticating the alleged 2025 amendment and its commencement."
     },
     "penalties": {
