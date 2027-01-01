@@ -17,7 +17,31 @@
     "primary_statutory_source": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
     "official_rjsc_process_source": "https://ebrs.rjsc.gov.bd/public/faqs",
     "source_bytes_sha256": null,
-    "note": "URLs are discovery/citation anchors only. No source artifact hash, manual Bangla page authentication, rule-specific operative interval, or qualified legal approval is asserted by this candidate file."
+    "note": "Source capture metadata and hashes below are inherited from the existing repository capture register. They establish byte-integrity records only. Independent issuer authentication, manual page-image transcription, legal effect and reviewer approval remain separate gates.",
+    "additional_captures": [
+      {
+        "source_id": "SRC-618b6f0bce839c6c",
+        "title": "Companies Act 1994 (Act XVIII of 1994), official BDLaws consolidated Bengali HTML",
+        "url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
+        "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+        "bytes": 2030544,
+        "captured_at": "2026-12-18T23:39:51.927940+00:00",
+        "status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
+        "note": "Existing 85-rule hash register entry; do not equate byte hash with issuer authentication or rule-specific legal approval."
+      },
+      {
+        "source_id": "BD_BGPRESS_GAZETTE_ACT_24_2020",
+        "title": "Companies (Second Amendment) Act 2020, Act No. 24 of 2020, Bangladesh Gazette Extraordinary",
+        "url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+        "index_url": "https://www.dpp.gov.bd/bgpress/index.php/document/get_extraordinary/37932",
+        "gazette_date": "2020-11-26",
+        "pages": "12417-12427",
+        "sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
+        "captured_at": "2026-12-14",
+        "status": "CAPTURE_METADATA_SAYS_AUTHENTICATED_BY_PRODUCT_OWNER; INDEPENDENT_LEGAL_AUTHENTICATION_PENDING",
+        "note": "Section 1(2) immediate commencement; section 5 amends Companies Act s.85(1)."
+      }
+    ]
   },
   "records": [
     {
@@ -32,7 +56,12 @@
       "candidate_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
       "release_state": "BLOCKED_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
       "runtime_enabled": false,
-      "open_issue": "Verify operative Bangla text, date computation convention, first-AGM proviso and historical effective interval."
+      "open_issue": "Verify operative Bangla text, date computation convention, first-AGM proviso and historical effective interval.",
+      "canonical_rule_ids": [
+        "AGM-001"
+      ],
+      "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_LEGAL_REVIEW_PENDING",
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
     },
     {
       "candidate_id": "AGM-SUBSEQUENT-15M",
@@ -46,11 +75,16 @@
       "candidate_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
       "release_state": "BLOCKED_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
       "runtime_enabled": false,
-      "open_issue": "Also verify the separate Gregorian-calendar-year duty and first-AGM proviso. Section 81's Registrar extension is for an AGM other than the first, on application within 30 days after expiry of the prescribed AGM period, for up to 90 days or 31 December of the relevant year, whichever is earlier; require the actual order. Do not treat the accounting-period extension under section 183(4) as an AGM extension."
+      "open_issue": "Also verify the separate Gregorian-calendar-year duty and first-AGM proviso. Section 81's Registrar extension is for an AGM other than the first, on application within 30 days after expiry of the prescribed AGM period, for up to 90 days or 31 December of the relevant year, whichever is earlier; require the actual order. Do not treat the accounting-period extension under section 183(4) as an AGM extension.",
+      "canonical_rule_ids": [
+        "AGM-002"
+      ],
+      "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_LEGAL_REVIEW_PENDING",
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
     },
     {
       "candidate_id": "AGM-NOTICE",
-      "canonical_rule_id": "AGM-003",
+      "canonical_rule_id": null,
       "obligation": "Notice of general meeting",
       "trigger": "verified_agm_date",
       "period": 21,
@@ -61,11 +95,17 @@
       "candidate_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
       "release_state": "BLOCKED_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
       "runtime_enabled": false,
-      "open_issue": "The supplied 14-day claim conflicts with NLC's current legal authority matrix, which records 21 days after the 2020 amendment. Do not configure 14 days. Confirm the current Bangla text and short-notice consent conditions."
+      "open_issue": "The supplied 14-day claim conflicts with NLC's current legal authority matrix, which records 21 days after the 2020 amendment. Do not configure 14 days. Confirm the current Bangla text and short-notice consent conditions.",
+      "canonical_rule_ids": [
+        "AGM-003",
+        "AGM-004"
+      ],
+      "identity_reconciliation_status": "TWO_RULE_IDENTITIES_SAME_NOTICE_PERIOD_LEGAL_REVIEW_PENDING",
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
     },
     {
       "candidate_id": "SCHEDULE-X-ANNUAL-RETURN",
-      "canonical_rule_id": null,
+      "canonical_rule_id": "AR-001",
       "obligation": "Annual return in Schedule X",
       "form": "Schedule X",
       "trigger": "verified_agm_date",
@@ -77,11 +117,16 @@
       "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
       "release_state": "BLOCKED_CANONICAL_RULE_MAPPING_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
       "runtime_enabled": false,
-      "open_issue": "Map to the exact existing canonical AR rule only after inspecting its proposition and fact contract; authenticate prescribed Schedule X and private-company certificate requirements."
+      "open_issue": "Map to the exact existing canonical AR rule only after inspecting its proposition and fact contract; authenticate prescribed Schedule X and private-company certificate requirements.",
+      "canonical_rule_ids": [
+        "AR-001"
+      ],
+      "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_LEGAL_REVIEW_PENDING",
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
     },
     {
       "candidate_id": "FINANCIAL-STATEMENTS-AGM-30D",
-      "canonical_rule_id": null,
+      "canonical_rule_id": "ACC-002",
       "obligation": "Filing of balance sheet and profit-and-loss account",
       "forms": [
         "Balance Sheet",
@@ -97,11 +142,16 @@
       "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
       "release_state": "BLOCKED_PROVISION_RECONCILIATION_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
       "runtime_enabled": false,
-      "open_issue": "Section 190(1) expressly sets the 30-day filing period from presentation at the AGM, or (if no AGM was held in that year) from the latest date by which the AGM ought to have been held. Keep preparation under section 183 and laying before the AGM as separate obligations; confirm all attachments and applicable company categories."
+      "open_issue": "Section 190(1) expressly sets the 30-day filing period from presentation at the AGM, or (if no AGM was held in that year) from the latest date by which the AGM ought to have been held. Keep preparation under section 183 and laying before the AGM as separate obligations; confirm all attachments and applicable company categories.",
+      "canonical_rule_ids": [
+        "ACC-002"
+      ],
+      "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_KEEP_SEPARATE_FROM_ACC-001_PRESENTATION_DUTY",
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
     },
     {
       "candidate_id": "FORM-III-SHARE-CAPITAL-REORGANISATION",
-      "canonical_rule_id": null,
+      "canonical_rule_id": "CAP-001",
       "form": "Form III",
       "obligation": "Notice of consolidation, division, subdivision or conversion into stock of shares",
       "trigger": "verified_share_capital_event_date",
@@ -111,11 +161,16 @@
       "authority": "Companies Act 1994 sections 53 and 54",
       "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
       "release_state": "BLOCKED_CANONICAL_RULE_MAPPING_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
-      "runtime_enabled": false
+      "runtime_enabled": false,
+      "canonical_rule_ids": [
+        "CAP-001"
+      ],
+      "identity_reconciliation_status": "RELATED_CAPITAL_AUTHORITY_RULE_NOT_A_DEADLINE_EQUIVALENT",
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
     },
     {
       "candidate_id": "FORM-IV-INCREASE-CAPITAL",
-      "canonical_rule_id": null,
+      "canonical_rule_id": "SH-003",
       "form": "Form IV",
       "obligation": "Notice of increase of share capital",
       "trigger": "verified_share_capital_increase_date",
@@ -125,11 +180,16 @@
       "authority": "Companies Act 1994 section 56",
       "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
       "release_state": "BLOCKED_CANONICAL_RULE_MAPPING_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
-      "runtime_enabled": false
+      "runtime_enabled": false,
+      "canonical_rule_ids": [
+        "SH-003"
+      ],
+      "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_LEGAL_REVIEW_PENDING",
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
     },
     {
       "candidate_id": "FORM-VI-REGISTERED-OFFICE",
-      "canonical_rule_id": null,
+      "canonical_rule_id": "OFF-001",
       "form": "Form VI",
       "obligation": "Notice of situation of registered office or change",
       "trigger": "verified_registered_office_event_date",
@@ -139,11 +199,16 @@
       "authority": "Companies Act 1994 section 77",
       "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
       "release_state": "BLOCKED_CANONICAL_RULE_MAPPING_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
-      "runtime_enabled": false
+      "runtime_enabled": false,
+      "canonical_rule_ids": [
+        "OFF-001"
+      ],
+      "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_LEGAL_REVIEW_PENDING",
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
     },
     {
       "candidate_id": "FORM-VIII-SPECIAL-RESOLUTION",
-      "canonical_rule_id": null,
+      "canonical_rule_id": "CAP-004",
       "form": "Form VIII",
       "obligation": "Filing of special or extraordinary resolution",
       "trigger": "verified_resolution_meeting_date",
@@ -154,11 +219,16 @@
       "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
       "release_state": "BLOCKED_CANONICAL_RULE_MAPPING_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
       "runtime_enabled": false,
-      "open_issue": "Determine covered resolution categories and whether any resolution-specific alternative filing rule applies."
+      "open_issue": "Determine covered resolution categories and whether any resolution-specific alternative filing rule applies.",
+      "canonical_rule_ids": [
+        "CAP-004"
+      ],
+      "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_LEGAL_REVIEW_PENDING",
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
     },
     {
       "candidate_id": "FORM-IX-DIRECTOR-CONSENT",
-      "canonical_rule_id": null,
+      "canonical_rule_id": "DIR-007",
       "form": "Form IX",
       "obligation": "Consent of director to act",
       "trigger": "verified_director_appointment_date",
@@ -168,11 +238,16 @@
       "authority": "Companies Act 1994 section 92",
       "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
       "release_state": "BLOCKED_CANONICAL_RULE_MAPPING_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
-      "runtime_enabled": false
+      "runtime_enabled": false,
+      "canonical_rule_ids": [
+        "DIR-007"
+      ],
+      "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_DIR-007_SECTION_93_2_MAPPING_REQUIRES_FINAL_REVIEW",
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
     },
     {
       "candidate_id": "FORM-XII-DIRECTOR-PARTICULARS",
-      "canonical_rule_id": "DIR-001",
+      "canonical_rule_id": null,
       "form": "Form XII",
       "obligation": "Particulars of directors, manager and managing agents and changes",
       "trigger": "verified_appointment_or_change_date",
@@ -183,7 +258,13 @@
       "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
       "release_state": "BLOCKED_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
       "runtime_enabled": false,
-      "open_issue": "Distinguish the statutory register-keeping duty from the Registrar filing obligation and verify event-specific triggers."
+      "open_issue": "Distinguish the statutory register-keeping duty from the Registrar filing obligation and verify event-specific triggers.",
+      "canonical_rule_ids": [
+        "DIR-001",
+        "DIR-002"
+      ],
+      "identity_reconciliation_status": "TWO_EVENT_SPECIFIC_RULE_IDENTITIES_LEGAL_REVIEW_PENDING",
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
     },
     {
       "candidate_id": "FORM-XV-RETURN-ALLOTMENT",
@@ -197,11 +278,16 @@
       "authority": "Companies Act 1994 section 151",
       "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
       "release_state": "BLOCKED_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
-      "runtime_enabled": false
+      "runtime_enabled": false,
+      "canonical_rule_ids": [
+        "SH-001"
+      ],
+      "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_LEGAL_REVIEW_PENDING",
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
     },
     {
       "candidate_id": "FORM-XVIII-CHARGE-CREATION",
-      "canonical_rule_id": "CHG-001",
+      "canonical_rule_id": "CAP-002",
       "form": "Form XVIII",
       "obligation": "Particulars of mortgage or charge",
       "trigger": "verified_charge_creation_date",
@@ -211,7 +297,12 @@
       "authority": "Companies Act 1994 sections 159 and 391",
       "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
       "release_state": "BLOCKED_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
-      "runtime_enabled": false
+      "runtime_enabled": false,
+      "canonical_rule_ids": [
+        "CAP-002"
+      ],
+      "identity_reconciliation_status": "EXACT_IDENTITY_MATCH_CAP-002_SECTION_159_1",
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
     },
     {
       "candidate_id": "FORM-XIX-CHARGE-MODIFICATION",
@@ -225,11 +316,14 @@
       "authority": "Companies Act 1994 sections 167(3) and 319",
       "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
       "release_state": "BLOCKED_CANONICAL_RULE_MAPPING_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
-      "runtime_enabled": false
+      "runtime_enabled": false,
+      "canonical_rule_ids": [],
+      "identity_reconciliation_status": "NO_EXACT_CANONICAL_RULE_IDENTITY_IN_85_RULE_CATALOGUE",
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
     },
     {
       "candidate_id": "FORM-XXVIII-CHARGE-SATISFACTION",
-      "canonical_rule_id": null,
+      "canonical_rule_id": "CHG-001",
       "form": "Form XXVIII",
       "obligation": "Memorandum of satisfaction of mortgage or charge",
       "trigger": "verified_charge_satisfaction_date",
@@ -239,7 +333,12 @@
       "authority": "Companies Act 1994 sections 12 and 391",
       "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
       "release_state": "BLOCKED_CANONICAL_RULE_MAPPING_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
-      "runtime_enabled": false
+      "runtime_enabled": false,
+      "canonical_rule_ids": [
+        "CHG-001"
+      ],
+      "identity_reconciliation_status": "RELATED_IDENTITY_CHG-001_BUT_STATUTORY_PROVISION_MISMATCH_REQUIRES_RECONCILIATION",
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
     },
     {
       "candidate_id": "FORM-23B-AUDITOR-NOTICE",
@@ -253,7 +352,10 @@
       "authority": "Companies Act 1994 section 210(2)",
       "release_state": "BLOCKED_TRIGGER_AND_LEGAL_PROPOSITION_RECONCILIATION",
       "runtime_enabled": false,
-      "open_issue": "Do not map this to DIR-007: NLC's existing DIR-007 proposition concerns a different director-related filing. Reconcile Form 23B against the exact auditor appointment/notice provision, actor and trigger before assigning a canonical identity."
+      "open_issue": "Do not map this to DIR-007: NLC's existing DIR-007 proposition concerns a different director-related filing. Reconcile Form 23B against the exact auditor appointment/notice provision, actor and trigger before assigning a canonical identity.",
+      "canonical_rule_ids": [],
+      "identity_reconciliation_status": "NO_EXACT_CANONICAL_RULE_IDENTITY; DO_NOT_REUSE_AUD-004_OR_AUD-001",
+      "ledger_population_status": "BLOCKED_UNTIL_RULE_SPECIFIC_EFFECTIVE_INTERVAL_AND_LEGAL_SOURCE_APPROVAL"
     }
   ],
   "separate_scopes": {
