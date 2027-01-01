@@ -220,3 +220,54 @@ def test_historical_definitions_with_same_anchor_allow_anchor_discovery():
         )
     assert discovered is not None
     assert discovered.anchor_event == "incorporation_date"
+
+
+def test_form_23b_receipt_anchor_cannot_be_evaluated_as_aud001():
+    appointment = replace(
+        _definition("AUD-001", CalendarEventType.AUDITOR_APPOINTMENT, 30),
+        anchor_event="appointment_info_received_date",
+        form="Form 23B",
+        statutory_section="Section 210(2)",
+    )
+    engine = NLCRuleEngine(today=date(2026, 2, 1))
+    engine._catalogue_binding_required = False
+    company = CompanyProfile(
+        company_id="synthetic-auditor-company",
+        company_name="Synthetic auditor company",
+        incorporation_date=date(2026, 1, 1),
+        first_auditor_appointed=True,
+        first_auditor_appointment_date=date(2026, 1, 20),
+        auditor_appointment_info_received_date=date(2026, 1, 10),
+        verified_fact_keys=frozenset({
+            "incorporation_date",
+            "first_auditor_appointed",
+            "first_auditor_appointment_date",
+            "auditor_appointment_info_received_date",
+        }),
+        verified_fact_context={
+            "incorporation_date": {
+                "document_id": "synthetic-incorporation-certificate",
+                "source_reference": "synthetic://incorporation-certificate",
+            },
+            "first_auditor_appointed": {
+                "document_id": "synthetic-auditor-appointment",
+                "source_reference": "synthetic://auditor-appointment",
+            },
+            "first_auditor_appointment_date": {
+                "document_id": "synthetic-auditor-appointment",
+                "source_reference": "synthetic://auditor-appointment",
+            },
+            "auditor_appointment_info_received_date": {
+                "document_id": "synthetic-auditor-intimation",
+                "source_reference": "synthetic://auditor-intimation-received",
+            },
+        },
+    )
+
+    with use_deadline_registry((appointment,)):
+        engine._run_auditor_rules(company)
+
+    flags = [flag for flag in engine._flags if flag.rule_id == "AUD-001"]
+    assert any(flag.flag_code == "AUDITOR_DEADLINE_ANCHOR_MISMATCH" for flag in flags)
+    assert all(flag.eval_state != "VIOLATION" for flag in flags)
+    assert all(flag.score_impact == 0 for flag in flags)
