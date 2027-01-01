@@ -290,5 +290,60 @@
     "legal_source_artifacts_metadata_rows": 11,
     "legal_source_artifacts_with_captured_bytes": 0,
     "note": "Read-only verification confirms source artifact metadata exists, but captured_bytes is NULL for all 11 rows; legal_sources, mappings, authentications, deadline definitions, release events, users and companies remain empty. No synthetic source or reviewer rows inserted."
+  },
+  "penalty_reconciliation": {
+    "policy": "Penalty consequences are not deadline definitions and do not create canonical rule identities. Never attach a penalty to a rule solely because the subject area is similar. All amounts remain disabled until exact primary Act text, liable person, trigger, continuing-default calculation and effective interval are verified.",
+    "records": [
+      {
+        "penalty_id": "PEN-AGM-001",
+        "submitted_anchor": "AGM-004",
+        "provision": "s.82",
+        "mapping_status": "REJECTED_WRONG_CANONICAL_IDENTITY",
+        "canonical_rule_name": "AGM-004 = AGM Notice Missing",
+        "issue": "Section 82 penalty for AGM default is not the AGM notice-missing proposition. AGM-001/AGM-002 concern first/subsequent AGM timing; any penalty consequence must be linked to the correct AGM default proposition after primary-text review.",
+        "amount_status": "UNVERIFIED_DISABLED",
+        "enabled": false
+      },
+      {
+        "penalty_id": "PEN-AR-001",
+        "submitted_anchor": "AR-002",
+        "provision": "s.36(5)",
+        "mapping_status": "REJECTED_WRONG_CANONICAL_IDENTITY",
+        "canonical_rule_name": "AR-002 = Annual Return Backlog — Review Required",
+        "issue": "The s.36(5) penalty relates to annual-return default, not the backlog-review identity AR-002. AR-001 is the single-year annual return default proposition; penalty linkage still requires counsel review.",
+        "amount_status": "SECONDARY_SOURCE_ONLY_DISABLED",
+        "enabled": false
+      },
+      {
+        "penalty_id": "PEN-AUD-001",
+        "submitted_anchor": "AUD-002",
+        "provision": "s.190(3)",
+        "mapping_status": "REJECTED_WRONG_CANONICAL_IDENTITY",
+        "canonical_rule_name": "AUD-002 = Audit Not Completed Before AGM",
+        "issue": "Section 190(3) penalty relates to financial-statement filing default. ACC-002 is the canonical financial-statements-not-filed identity; AUD-002 concerns completion of audit before AGM. Do not attach s.190(3) to AUD-002.",
+        "amount_status": "SECONDARY_SOURCE_ONLY_DISABLED",
+        "enabled": false
+      },
+      {
+        "penalty_id": "PEN-CAP-001",
+        "submitted_anchor": "CAP-002",
+        "provision": "s.54(2)",
+        "mapping_status": "REJECTED_WRONG_CANONICAL_IDENTITY",
+        "canonical_rule_name": "CAP-002 = Charge Not Registered With RJSC Within 21 Days",
+        "issue": "Section 54(2) concerns the capital consolidation/division notice proposition; CAP-002 is the separate charge-registration rule under s.159. CAP-001 is related capital-authority review but not an exact deadline identity. Do not attach this penalty to CAP-002.",
+        "amount_status": "SECONDARY_SOURCE_ONLY_DISABLED",
+        "enabled": false
+      },
+      {
+        "penalty_id": "PEN-RJSC-001",
+        "submitted_anchor": null,
+        "provision": "RJSC fee schedule",
+        "mapping_status": "NOT_A_STATUTORY_PENALTY",
+        "canonical_rule_name": null,
+        "issue": "Tk 500/day capped at Tk 1,000/document is presented as an administrative late fee. It belongs in a separate administrative-fee schedule with its own official source/effective date, not a statutory penalty or deadline definition.",
+        "amount_status": "OFFICIAL_SCHEDULE_NOT_CAPTURED_DISABLED",
+        "enabled": false
+      }
+    ]
   }
 }
