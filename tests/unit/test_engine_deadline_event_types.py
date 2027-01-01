@@ -9,6 +9,8 @@ import pytest
 from app.models.enums import CalendarEventType
 from app.rule_engine.deadlines import (
     DeadlineDefinition,
+    DeadlineStatus,
+    evaluate as evaluate_deadline,
     configure_deadline_registry,
     deadline_due_date_for_rule,
     get_deadline_definition,
@@ -387,6 +389,22 @@ def test_concurrent_deadline_registry_loads_keep_context_local_snapshots():
     first, second = asyncio.run(run())
     assert first == date(2026, 1, 31)
     assert second == date(2026, 2, 15)
+
+
+
+def test_evaluator_returns_insufficient_data_for_mismatched_trigger_even_with_verified_absence():
+    definition = _definition("AUD-001", CalendarEventType.AUDITOR_APPOINTMENT, 30)
+    with use_deadline_registry((definition,)):
+        status = evaluate_deadline(
+            "AUD-001",
+            date(2026, 1, 1),
+            None,
+            evaluation_timestamp=date(2026, 3, 1),
+            filing_absence_verified=True,
+            event_type=CalendarEventType.AUDITOR_APPOINTMENT,
+            trigger_fact_key="appointment_info_received_date",
+        )
+    assert status == DeadlineStatus.INSUFFICIENT_DATA
 
 
 def test_acc002_computes_only_from_verified_agm_fact_and_stays_unknown_without_rjsc_filing_evidence():
