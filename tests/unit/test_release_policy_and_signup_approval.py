@@ -1,5 +1,5 @@
-from types import SimpleNamespace
 import uuid
+from types import SimpleNamespace
 
 import pytest
 from fastapi import HTTPException
@@ -12,7 +12,7 @@ from app.models.enums import UserRole
 def test_release_needs_only_the_switch_when_review_not_required(monkeypatch):
     monkeypatch.setattr(engine, "LEGAL_REVIEW_REQUIRED", False)
     monkeypatch.setattr(engine, "LEGAL_SCORE_RELEASED", True)
-    assert engine.VERIFIED_RULE_IDS == frozenset()
+    assert frozenset() == engine.VERIFIED_RULE_IDS
     assert engine.legal_score_is_released() is True
     monkeypatch.setattr(engine, "LEGAL_SCORE_RELEASED", False)
     assert engine.legal_score_is_released() is False

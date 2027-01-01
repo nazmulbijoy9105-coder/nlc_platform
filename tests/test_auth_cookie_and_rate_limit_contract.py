@@ -143,7 +143,7 @@ def test_public_signup_is_controlled_only_by_the_switch():
     assert "create_access_token" not in signup
     assert "_set_refresh_cookie" not in signup
     assert "scalar_one_or_none" not in signup
-    assert "status_code=202" in signup
+    assert '@router.post("/signup", status_code=202' in SOURCE
 
 
 def test_production_cors_and_operational_endpoints_fail_closed():
