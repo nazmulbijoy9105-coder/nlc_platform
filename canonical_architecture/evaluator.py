@@ -16,6 +16,8 @@ class EvidenceStatus(str, Enum):
     VERIFIED_ABSENT = "VERIFIED_ABSENT"   # confirmed not to exist: the only path to NON_COMPLIANT
     UNVERIFIED = "UNVERIFIED"             # uploaded but not verified; same as missing
     CONFLICTING = "CONFLICTING"
+    DISPUTED = "DISPUTED"  # evidence conflict is formally disputed by an authorised party
+    REQUIRES_LAWYER_JUDGMENT = "REQUIRES_LAWYER_JUDGMENT"
 
 
 @dataclass(frozen=True)
@@ -44,8 +46,14 @@ def evaluate_rule(rule: StatutoryRule,
     absent = [e for e, s in statuses.items() if s is EvidenceStatus.VERIFIED_ABSENT]
     if absent:
         return Finding(rid, RuleState.NON_COMPLIANT, "verified absent: " + ", ".join(absent))
+    lawyer_review = [e for e, s in statuses.items() if s is EvidenceStatus.REQUIRES_LAWYER_JUDGMENT]
+    if lawyer_review:
+        return Finding(rid, RuleState.REQUIRES_LAWYER_JUDGMENT, "legal interpretation required: " + ", ".join(lawyer_review))
+    disputed = [e for e, s in statuses.items() if s is EvidenceStatus.DISPUTED]
+    if disputed:
+        return Finding(rid, RuleState.DISPUTED, "disputed evidence: " + ", ".join(disputed))
     conflicting = [e for e, s in statuses.items() if s is EvidenceStatus.CONFLICTING]
-    if conflicting:                                                   # R-009
+    if conflicting:                                                   # R-009 legacy contradiction state
         return Finding(rid, RuleState.CONTRADICTORY, "conflicting: " + ", ".join(conflicting))
     if all(s is EvidenceStatus.VERIFIED_PRESENT for s in statuses.values()):
         return Finding(rid, RuleState.COMPLIANT, "all required evidence verified")
