@@ -46,7 +46,7 @@
       "candidate_source_url": "https://bdlaws.minlaw.gov.bd/act-print-788.html",
       "release_state": "BLOCKED_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
       "runtime_enabled": false,
-      "open_issue": "Also verify the separate Gregorian-calendar-year duty, first-AGM proviso, and actual Registrar extension order before changing the monitored interval."
+      "open_issue": "Also verify the separate Gregorian-calendar-year duty and first-AGM proviso. Section 81's Registrar extension is for an AGM other than the first, on application within 30 days after expiry of the prescribed AGM period, for up to 90 days or 31 December of the relevant year, whichever is earlier; require the actual order. Do not treat the accounting-period extension under section 183(4) as an AGM extension."
     },
     {
       "candidate_id": "AGM-NOTICE",
@@ -92,12 +92,12 @@
       "unit": "DAYS",
       "calculation_kind": "EVENT_TRIGGERED",
       "authority_candidates": [
-        "Companies Act 1994 sections 183 and 190"
+        "Companies Act 1994 section 190(1) for filing with the Registrar"
       ],
       "procedure_source_url": "https://ebrs.rjsc.gov.bd/public/faqs",
       "release_state": "BLOCKED_PROVISION_RECONCILIATION_SOURCE_AUTHENTICATION_AND_LEGAL_APPROVAL",
       "runtime_enabled": false,
-      "open_issue": "Do not merge preparation, laying before AGM and filing into one proposition. Verify which provision creates the filing deadline and the entity-specific applicability."
+      "open_issue": "Section 190(1) expressly sets the 30-day filing period from presentation at the AGM, or (if no AGM was held in that year) from the latest date by which the AGM ought to have been held. Keep preparation under section 183 and laying before the AGM as separate obligations; confirm all attachments and applicable company categories."
     },
     {
       "candidate_id": "FORM-III-SHARE-CAPITAL-REORGANISATION",
@@ -262,9 +262,10 @@
       "status": "SEPARATE_LEGAL_REVIEW_REQUIRED",
       "provisions_to_verify": [
         "Companies Act 1994 sections 392A-392L",
+        "section 392G (inserted by Companies (Second Amendment) Act 2020) for the 180-day financial-statement filing rule",
         "any later amending Act or Gazette"
       ],
-      "capital_claims": "Do not apply either BDT 2.5m-50m or BDT 0.5m minimum without authenticating the alleged 2025 amendment and its commencement."
+      "capital_claims": "The currently located official text in section 392C states BDT 2.5 million minimum paid-up capital and BDT 50 million maximum. No authenticated 2025 amending Gazette establishing a BDT 500,000 minimum has been captured; keep the alleged amendment unresolved and do not encode it."
     },
     "penalties": {
       "runtime_in_deadline_registry": false,
