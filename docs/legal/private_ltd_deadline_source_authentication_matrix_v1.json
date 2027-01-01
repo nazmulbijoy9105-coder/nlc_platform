@@ -201,7 +201,20 @@
     "captured_artifact_source_ids": [
       "SRC-COMPANIES-SECOND-AMENDMENT-2020"
     ],
-    "database_authentication_events": 0
+    "database_authentication_events": 0,
+    "mode": "CONTROLLED_STAGING_WRITE_FOR_SOURCE_ARTIFACT_ONLY",
+    "writes": [
+      {
+        "table": "legal_source_artifacts",
+        "operation": "INSERT",
+        "artifact_id": "0da921e4-bd63-4d82-8f2e-8050ba96410b",
+        "captured_bytes_length": 205042,
+        "sha256": "66634fe8f2d520585f39e89a87346898fc2e39daaa4f5cb38343582e37cb5d13",
+        "authentication_status": "NOT_AUTHENTICATED",
+        "authenticated_by": null,
+        "authenticated_at": null
+      }
+    ]
   },
   "release_policy": {
     "all_candidate_deadlines_enabled": false,
