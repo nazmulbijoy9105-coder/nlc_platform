@@ -1,0 +1,859 @@
+From c7838c13ce1761fdeafb45049077648d94507766 Mon Sep 17 00:00:00 2001
+From: patch <patch@localhost>
+Date: Fri, 1 Jan 2027 11:56:10 +0000
+Subject: [PATCH 1/5] Remove rule-review release prerequisite (switchable);
+ enable production signup with admin approval
+
+---
+ .env.example                                  |  3 ++
+ app/api/admin.py                              | 27 ++++++++++
+ app/api/auth.py                               |  2 +-
+ app/rule_engine/engine.py                     | 12 ++++-
+ app/services/compliance_service.py            | 10 ++--
+ app/services/notification_service.py          | 12 ++---
+ app/services/pdf_report_service.py            |  2 +-
+ scripts/check_rule_verification.py            |  5 +-
+ tests/conftest.py                             |  3 ++
+ ...est_auth_cookie_and_rate_limit_contract.py |  4 +-
+ ...test_release_policy_and_signup_approval.py | 50 +++++++++++++++++++
+ 11 files changed, 112 insertions(+), 18 deletions(-)
+ create mode 100644 tests/unit/test_release_policy_and_signup_approval.py
+
+diff --git a/.env.example b/.env.example
+index 2e4b07a9..9fbcbad8 100644
+--- a/.env.example
++++ b/.env.example
+@@ -294,6 +294,9 @@ WHATSAPP_ENABLED=false
+ # Default false keeps customer-facing scores withheld until source verification,
+ # authorised product-owner legal disposition, and an explicit deployment release.
+ LEGAL_SCORE_RELEASED=false
++# false: rule-by-rule legal review is not required to release scores
++LEGAL_REVIEW_REQUIRED=false
++
+ 
+ 
+ # [OPTIONAL] Rule engine version (semantic version, shown in score hash)
+diff --git a/app/api/admin.py b/app/api/admin.py
+index 1bd128ec..d73768dc 100644
+--- a/app/api/admin.py
++++ b/app/api/admin.py
+@@ -391,6 +391,33 @@ async def deactivate_user(user_id: str, admin=Depends(require_admin), db: AsyncS
+     return {"id": user_id, "is_active": False}
+ 
+ 
++@router.post("/users/{user_id}/approve", status_code=200)
++async def approve_signup(user_id: str, admin=Depends(require_admin), db: AsyncSession = Depends(get_db_for_user)):
++    """Activate a pending public signup as a client director.
++
++    Company access is granted separately through /users/{user_id}/company-access.
++    """
++    import uuid as _uuid
++
++    from sqlalchemy import select
++
++    from app.models.enums import UserRole
++    from app.models.user import User
++    try:
++        uid = _uuid.UUID(user_id)
++    except ValueError:
++        raise HTTPException(status_code=422, detail="Invalid user ID")
++    user = (await db.execute(select(User).where(User.id == uid).with_for_update())).scalar_one_or_none()
++    if not user:
++        raise HTTPException(status_code=404, detail="User not found")
++    if user.is_active or user.role != UserRole.CLIENT_VIEW_ONLY:
++        raise HTTPException(status_code=409, detail="User is not a pending signup")
++    user.role = UserRole.CLIENT_DIRECTOR
++    user.is_active = True
++    await db.commit()
++    return {"id": user_id, "role": "CLIENT_DIRECTOR", "is_active": True}
++
++
+ @router.patch("/users/{user_id}/reactivate", status_code=200)
+ async def reactivate_user(user_id: str, admin=Depends(require_admin), db: AsyncSession = Depends(get_db_for_user)):
+     import uuid as _uuid
+diff --git a/app/api/auth.py b/app/api/auth.py
+index 25b010b8..abab3171 100644
+--- a/app/api/auth.py
++++ b/app/api/auth.py
+@@ -526,7 +526,7 @@ async def signup(
+     from app.models.enums import UserRole
+ 
+     cfg = get_settings()
+-    if cfg.is_production_runtime or not cfg.ALLOW_PUBLIC_SIGNUP:
++    if not cfg.ALLOW_PUBLIC_SIGNUP:
+         raise HTTPException(status_code=403, detail="Signup is disabled")
+ 
+     normalized_email = body.email.strip().casefold()
+diff --git a/app/rule_engine/engine.py b/app/rule_engine/engine.py
+index e8edd97a..16c8536c 100644
+--- a/app/rule_engine/engine.py
++++ b/app/rule_engine/engine.py
+@@ -723,6 +723,16 @@ BLACK_OVERRIDE_RULES: set[str] = set()
+ # Keep empty until those records exist.
+ VERIFIED_RULE_IDS: frozenset[str] = frozenset()
+ 
++# Product-owner decision (Jan 2027): rule-by-rule legal review is not a release
++# prerequisite. VERIFIED_RULE_IDS stays a truthful record used for labels.
++# Set LEGAL_REVIEW_REQUIRED=true to restore the review gate.
++LEGAL_REVIEW_REQUIRED: bool = os.getenv("LEGAL_REVIEW_REQUIRED", "false").strip().lower() in {"true", "1", "yes", "on"}
++
++
++def release_rule_ids() -> frozenset[str]:
++    """Rule IDs that may be released to customers under the active policy."""
++    return VERIFIED_RULE_IDS if LEGAL_REVIEW_REQUIRED else PRODUCT_SCORING_RULE_IDS
++
+ # Product candidate catalogue: all 85 rules remain available for deterministic
+ # evaluation and visibility. This is not a statement that any rule has legal approval
+ # or score eligibility. Customer-facing scoring remains withheld until the explicit
+@@ -967,7 +977,7 @@ def legal_score_is_released() -> bool:
+     return (
+         LEGAL_SCORE_RELEASED is True
+         and bool(required_rule_ids)
+-        and required_rule_ids.issubset(VERIFIED_RULE_IDS)
++        and required_rule_ids.issubset(release_rule_ids())
+     )
+ 
+ 
+diff --git a/app/services/compliance_service.py b/app/services/compliance_service.py
+index 1b97ebb1..73f3cf1d 100644
+--- a/app/services/compliance_service.py
++++ b/app/services/compliance_service.py
+@@ -596,7 +596,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
+         from app.rule_engine import CompanyProfile
+         from app.rule_engine.engine import (
+             PRODUCT_SCORING_RULE_IDS,
+-            VERIFIED_RULE_IDS,
++            release_rule_ids,
+             legal_score_is_released,
+         )
+         from app.services.company_service import CompanyService
+@@ -1168,7 +1168,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
+                     "legal_state": getattr(f.state, "value", f.state),
+                     "evaluation_state": getattr(f.eval_state, "value", f.eval_state),
+                     "compliance_outcome": derive_compliance_outcome(
+-                        f, legal_review_verified=f.rule_id in VERIFIED_RULE_IDS
++                        f, legal_review_verified=f.rule_id in release_rule_ids()
+                     ),
+                     "description": f.description,
+                     "score_impact": f.score_impact,
+@@ -1190,7 +1190,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
+                     "engine_state": getattr(flag.state, "value", flag.state),
+                     "engine_evaluation_state": getattr(flag.eval_state, "value", flag.eval_state),
+                     "compliance_outcome": derive_compliance_outcome(
+-                        flag, legal_review_verified=flag.rule_id in VERIFIED_RULE_IDS
++                        flag, legal_review_verified=flag.rule_id in release_rule_ids()
+                     ),
+                     "review_status": applied_impacts[index]["status"],
+                     "identity_binding_status": (
+@@ -2088,7 +2088,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
+ 
+         from app.rule_engine.engine import (
+             PRODUCT_SCORING_RULE_IDS,
+-            VERIFIED_RULE_IDS,
++            release_rule_ids,
+             legal_score_is_released,
+         )
+         from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS
+@@ -2099,7 +2099,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
+             set(PRODUCT_SCORING_RULE_IDS).intersection(RJSC_IN_SCOPE_RULE_IDS)
+         )
+         verified_rule_ids = sorted(
+-            set(VERIFIED_RULE_IDS).intersection(RJSC_IN_SCOPE_RULE_IDS)
++            set(release_rule_ids()).intersection(RJSC_IN_SCOPE_RULE_IDS)
+         )
+         product_filter = (
+             ComplianceFlag.rule_id.in_(product_rule_ids)
+diff --git a/app/services/notification_service.py b/app/services/notification_service.py
+index c42d2a51..5b3ec2d4 100644
+--- a/app/services/notification_service.py
++++ b/app/services/notification_service.py
+@@ -61,8 +61,8 @@ def is_notification_eligible(
+         # Product scoring release is not authority to send statutory/legal alerts.
+         # Rule-linked notifications require source verification and an authorised
+         # product-owner legal disposition; external counsel review is optional.
+-        from app.rule_engine.engine import VERIFIED_RULE_IDS
+-        return normalized_type in PRODUCT_SCORING_RULE_IDS and normalized_type in VERIFIED_RULE_IDS
++        from app.rule_engine.engine import release_rule_ids
++        return normalized_type in PRODUCT_SCORING_RULE_IDS and normalized_type in release_rule_ids()
+     if normalized_type in GENERIC_LEGAL_ALERT_TYPES:
+         return False
+     legal_tokens = (
+@@ -141,9 +141,9 @@ class NotificationService(BaseService[Notification]):
+         # alert. Require the product release predicate, verified rules, and authorised product-owner legal disposition.
+         from app.rule_engine.engine import (
+             PRODUCT_SCORING_RULE_IDS,
+-            VERIFIED_RULE_IDS,
+             RuleState,
+             legal_score_is_released,
++            release_rule_ids,
+         )
+ 
+         if not legal_score_is_released():
+@@ -155,7 +155,7 @@ class NotificationService(BaseService[Notification]):
+             if (
+                 severity not in ("RED", "BLACK")
+                 or rule_id not in PRODUCT_SCORING_RULE_IDS
+-                or rule_id not in VERIFIED_RULE_IDS
++                or rule_id not in release_rule_ids()
+             ):
+                 continue
+             state = getattr(getattr(flag, "state", None), "value", getattr(flag, "state", None))
+@@ -371,8 +371,8 @@ class NotificationService(BaseService[Notification]):
+             ),
+         )
+         if legal_score_is_released():
+-            from app.rule_engine.engine import VERIFIED_RULE_IDS
+-            eligible_rule_ids = PRODUCT_SCORING_RULE_IDS & VERIFIED_RULE_IDS
++            from app.rule_engine.engine import release_rule_ids
++            eligible_rule_ids = PRODUCT_SCORING_RULE_IDS & release_rule_ids()
+             eligible_rule = and_(
+                 rule_id_type,
+                 Notification.notification_type.in_(eligible_rule_ids),
+diff --git a/app/services/pdf_report_service.py b/app/services/pdf_report_service.py
+index 854a6582..ad174bb9 100644
+--- a/app/services/pdf_report_service.py
++++ b/app/services/pdf_report_service.py
+@@ -709,7 +709,7 @@ def build_compliance_report_html(
+         review_flags = [
+             flag for flag in (flags or [])
+             if is_rjsc_rule_in_scope(str(getattr(flag, "rule_id", "")))
+-            and getattr(flag, "rule_id", "") not in engine_module.VERIFIED_RULE_IDS
++            and getattr(flag, "rule_id", "") not in engine_module.release_rule_ids()
+         ]
+         flags = [
+             flag for flag in (flags or [])
+diff --git a/scripts/check_rule_verification.py b/scripts/check_rule_verification.py
+index 60f6eade..8d810956 100644
+--- a/scripts/check_rule_verification.py
++++ b/scripts/check_rule_verification.py
+@@ -320,8 +320,9 @@ def main() -> int:
+         and isinstance(node.func.value, ast.Name)
+         and node.func.value.id == "required_rule_ids"
+         and len(node.args) == 1
+-        and isinstance(node.args[0], ast.Name)
+-        and node.args[0].id == "VERIFIED_RULE_IDS"
++        and isinstance(node.args[0], ast.Call)
++        and isinstance(node.args[0].func, ast.Name)
++        and node.args[0].func.id == "release_rule_ids"
+         for node in returned_nodes
+     )
+     scoped_assignment = next(
+diff --git a/tests/conftest.py b/tests/conftest.py
+index c2a8cfff..d708093a 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -28,6 +28,9 @@ Usage:
+ """
+ 
+ from __future__ import annotations
++import os
++# Existing suites exercise the review-gated policy; the default-off policy has its own tests.
++os.environ.setdefault("LEGAL_REVIEW_REQUIRED", "true")
+ 
+ import asyncio
+ import os
+diff --git a/tests/test_auth_cookie_and_rate_limit_contract.py b/tests/test_auth_cookie_and_rate_limit_contract.py
+index ef775082..3329b942 100644
+--- a/tests/test_auth_cookie_and_rate_limit_contract.py
++++ b/tests/test_auth_cookie_and_rate_limit_contract.py
+@@ -129,13 +129,13 @@ def test_auth_sensitive_routes_have_route_specific_shared_rate_limits():
+         assert any(limit in decorator for decorator in decorators), name
+ 
+ 
+-def test_public_signup_is_disabled_for_all_production_runtimes():
++def test_public_signup_is_controlled_only_by_the_switch():
+     functions = {
+         node.name: node for node in TREE.body
+         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+     }
+     signup = ast.get_source_segment(SOURCE, functions["signup"])
+-    assert "cfg.is_production_runtime" in signup
++    assert "cfg.is_production_runtime" not in signup
+     assert "cfg.ALLOW_PUBLIC_SIGNUP" in signup
+     assert "IntegrityError" in signup
+     assert "await db.rollback()" in signup
+diff --git a/tests/unit/test_release_policy_and_signup_approval.py b/tests/unit/test_release_policy_and_signup_approval.py
+new file mode 100644
+index 00000000..4ae1a95b
+--- /dev/null
++++ b/tests/unit/test_release_policy_and_signup_approval.py
+@@ -0,0 +1,50 @@
++from types import SimpleNamespace
++import uuid
++
++import pytest
++from fastapi import HTTPException
++
++import app.rule_engine.engine as engine
++from app.api.admin import approve_signup
++from app.models.enums import UserRole
++
++
++def test_release_needs_only_the_switch_when_review_not_required(monkeypatch):
++    monkeypatch.setattr(engine, "LEGAL_REVIEW_REQUIRED", False)
++    monkeypatch.setattr(engine, "LEGAL_SCORE_RELEASED", True)
++    assert engine.VERIFIED_RULE_IDS == frozenset()
++    assert engine.legal_score_is_released() is True
++    monkeypatch.setattr(engine, "LEGAL_SCORE_RELEASED", False)
++    assert engine.legal_score_is_released() is False
++
++
++def test_review_gate_can_be_restored(monkeypatch):
++    monkeypatch.setattr(engine, "LEGAL_REVIEW_REQUIRED", True)
++    monkeypatch.setattr(engine, "LEGAL_SCORE_RELEASED", True)
++    assert engine.legal_score_is_released() is False
++
++
++class _DB:
++    def __init__(self, user):
++        self.user, self.committed = user, False
++
++    async def execute(self, _stmt):
++        return SimpleNamespace(scalar_one_or_none=lambda: self.user)
++
++    async def commit(self):
++        self.committed = True
++
++
++async def test_approval_activates_pending_signup():
++    user = SimpleNamespace(is_active=False, role=UserRole.CLIENT_VIEW_ONLY)
++    db = _DB(user)
++    await approve_signup(str(uuid.uuid4()), admin=None, db=db)
++    assert user.is_active and user.role == UserRole.CLIENT_DIRECTOR and db.committed
++
++
++@pytest.mark.parametrize("active,role", [(True, UserRole.CLIENT_VIEW_ONLY), (False, UserRole.ADMIN_STAFF)])
++async def test_approval_rejects_non_pending_users(active, role):
++    db = _DB(SimpleNamespace(is_active=active, role=role))
++    with pytest.raises(HTTPException) as exc:
++        await approve_signup(str(uuid.uuid4()), admin=None, db=db)
++    assert exc.value.status_code == 409 and not db.committed
+-- 
+2.43.0
+
+
+From 943ebf4a01a9b40a12b30af012978b65641ab6c0 Mon Sep 17 00:00:00 2001
+From: patch <patch@localhost>
+Date: Fri, 1 Jan 2027 11:58:36 +0000
+Subject: [PATCH 2/5] Keep verification labels truthful; label unverified
+ alerts
+
+---
+ app/services/compliance_service.py                  | 10 +++++-----
+ app/services/notification_service.py                |  1 +
+ app/services/pdf_report_service.py                  |  2 +-
+ .../unit/test_release_policy_and_signup_approval.py | 13 +++++++++++++
+ 4 files changed, 20 insertions(+), 6 deletions(-)
+
+diff --git a/app/services/compliance_service.py b/app/services/compliance_service.py
+index 73f3cf1d..1b97ebb1 100644
+--- a/app/services/compliance_service.py
++++ b/app/services/compliance_service.py
+@@ -596,7 +596,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
+         from app.rule_engine import CompanyProfile
+         from app.rule_engine.engine import (
+             PRODUCT_SCORING_RULE_IDS,
+-            release_rule_ids,
++            VERIFIED_RULE_IDS,
+             legal_score_is_released,
+         )
+         from app.services.company_service import CompanyService
+@@ -1168,7 +1168,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
+                     "legal_state": getattr(f.state, "value", f.state),
+                     "evaluation_state": getattr(f.eval_state, "value", f.eval_state),
+                     "compliance_outcome": derive_compliance_outcome(
+-                        f, legal_review_verified=f.rule_id in release_rule_ids()
++                        f, legal_review_verified=f.rule_id in VERIFIED_RULE_IDS
+                     ),
+                     "description": f.description,
+                     "score_impact": f.score_impact,
+@@ -1190,7 +1190,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
+                     "engine_state": getattr(flag.state, "value", flag.state),
+                     "engine_evaluation_state": getattr(flag.eval_state, "value", flag.eval_state),
+                     "compliance_outcome": derive_compliance_outcome(
+-                        flag, legal_review_verified=flag.rule_id in release_rule_ids()
++                        flag, legal_review_verified=flag.rule_id in VERIFIED_RULE_IDS
+                     ),
+                     "review_status": applied_impacts[index]["status"],
+                     "identity_binding_status": (
+@@ -2088,7 +2088,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
+ 
+         from app.rule_engine.engine import (
+             PRODUCT_SCORING_RULE_IDS,
+-            release_rule_ids,
++            VERIFIED_RULE_IDS,
+             legal_score_is_released,
+         )
+         from canonical_architecture.rjsc_scope import RJSC_IN_SCOPE_RULE_IDS
+@@ -2099,7 +2099,7 @@ class ComplianceService(BaseService[ComplianceFlag]):
+             set(PRODUCT_SCORING_RULE_IDS).intersection(RJSC_IN_SCOPE_RULE_IDS)
+         )
+         verified_rule_ids = sorted(
+-            set(release_rule_ids()).intersection(RJSC_IN_SCOPE_RULE_IDS)
++            set(VERIFIED_RULE_IDS).intersection(RJSC_IN_SCOPE_RULE_IDS)
+         )
+         product_filter = (
+             ComplianceFlag.rule_id.in_(product_rule_ids)
+diff --git a/app/services/notification_service.py b/app/services/notification_service.py
+index 5b3ec2d4..737f25a9 100644
+--- a/app/services/notification_service.py
++++ b/app/services/notification_service.py
+@@ -169,6 +169,7 @@ class NotificationService(BaseService[Notification]):
+             body = (
+                 f"{getattr(flag, 'description', '')}\n\n"
+                 f"Statutory Basis: {getattr(flag, 'statutory_basis', '')}\n"
++                f"Automated signal, not independently legally verified and not legal advice.\n"
+                 f"Score Impact: -{getattr(flag, 'score_impact', 0)} points\n"
+                 f"Action Required: {getattr(flag, 'revenue_tier', '').replace('_', ' ')}"
+             )
+diff --git a/app/services/pdf_report_service.py b/app/services/pdf_report_service.py
+index ad174bb9..854a6582 100644
+--- a/app/services/pdf_report_service.py
++++ b/app/services/pdf_report_service.py
+@@ -709,7 +709,7 @@ def build_compliance_report_html(
+         review_flags = [
+             flag for flag in (flags or [])
+             if is_rjsc_rule_in_scope(str(getattr(flag, "rule_id", "")))
+-            and getattr(flag, "rule_id", "") not in engine_module.release_rule_ids()
++            and getattr(flag, "rule_id", "") not in engine_module.VERIFIED_RULE_IDS
+         ]
+         flags = [
+             flag for flag in (flags or [])
+diff --git a/tests/unit/test_release_policy_and_signup_approval.py b/tests/unit/test_release_policy_and_signup_approval.py
+index 4ae1a95b..75bbb9db 100644
+--- a/tests/unit/test_release_policy_and_signup_approval.py
++++ b/tests/unit/test_release_policy_and_signup_approval.py
+@@ -48,3 +48,16 @@ async def test_approval_rejects_non_pending_users(active, role):
+     with pytest.raises(HTTPException) as exc:
+         await approve_signup(str(uuid.uuid4()), admin=None, db=db)
+     assert exc.value.status_code == 409 and not db.committed
++
++
++def test_release_policy_never_marks_rules_as_verified():
++    import inspect
++
++    import app.services.compliance_service as cs
++    import app.services.pdf_report_service as pdf
++
++    for module in (cs, pdf):
++        source = inspect.getsource(module)
++        assert "legal_review_verified=f.rule_id in release_rule_ids()" not in source
++        assert "not in engine_module.release_rule_ids()" not in source
++    assert "legal_review_verified=f.rule_id in VERIFIED_RULE_IDS" in inspect.getsource(cs)
+-- 
+2.43.0
+
+
+From e1d60121ba74f2c518894b91cfeafb1862b97750 Mon Sep 17 00:00:00 2001
+From: patch <patch@localhost>
+Date: Fri, 1 Jan 2027 12:07:48 +0000
+Subject: [PATCH 3/5] Review-off release path, unresolved-fact score hold,
+ consented signup, RLS insert fix, super-admin approval
+
+---
+ alembic/versions/0151_signup_consent.py       | 38 +++++++++++++++++++
+ app/api/admin.py                              |  2 +-
+ app/api/auth.py                               | 11 ++++++
+ app/api/rescue.py                             |  4 +-
+ app/models/user.py                            |  2 +
+ app/rule_engine/engine.py                     | 31 ++++++++++++++-
+ app/services/compliance_service.py            |  2 +
+ render-workers.yaml                           |  8 ++++
+ render.yaml                                   |  6 +++
+ ...test_release_policy_and_signup_approval.py | 22 +++++++++++
+ 10 files changed, 123 insertions(+), 3 deletions(-)
+ create mode 100644 alembic/versions/0151_signup_consent.py
+
+diff --git a/alembic/versions/0151_signup_consent.py b/alembic/versions/0151_signup_consent.py
+new file mode 100644
+index 00000000..df99a228
+--- /dev/null
++++ b/alembic/versions/0151_signup_consent.py
+@@ -0,0 +1,38 @@
++"""Record terms acceptance for public signups.
++
++Revision ID: 0151_signup_consent
++Revises: 0150_rescue_evaluation_lineage
++"""
++import sqlalchemy as sa
++from alembic import op
++
++revision = "0151_signup_consent"
++down_revision = "0150_rescue_evaluation_lineage"
++branch_labels = None
++depends_on = None
++
++
++_POLICY = (
++    "CREATE POLICY users_auth_insert ON public.users FOR INSERT "
++    "WITH CHECK (public.nlc_current_user_principal() = 'AUTH' "
++    "AND role::text = 'CLIENT_VIEW_ONLY' AND is_active IS {state})"
++)
++
++
++def _replace_policy(state: str) -> None:
++    op.execute("DROP POLICY IF EXISTS users_auth_insert ON public.users")
++    op.execute(_POLICY.format(state=state))
++
++
++def upgrade() -> None:
++    # Public signup creates pending (inactive) accounts; the old policy only
++    # admitted active ones, so every real signup was rejected.
++    _replace_policy("FALSE")
++    op.add_column("users", sa.Column("terms_accepted_at", sa.DateTime(timezone=True), nullable=True))
++    op.add_column("users", sa.Column("terms_version", sa.String(32), nullable=True))
++
++
++def downgrade() -> None:
++    _replace_policy("TRUE")
++    op.drop_column("users", "terms_version")
++    op.drop_column("users", "terms_accepted_at")
+diff --git a/app/api/admin.py b/app/api/admin.py
+index d73768dc..51ef6e91 100644
+--- a/app/api/admin.py
++++ b/app/api/admin.py
+@@ -392,7 +392,7 @@ async def deactivate_user(user_id: str, admin=Depends(require_admin), db: AsyncS
+ 
+ 
+ @router.post("/users/{user_id}/approve", status_code=200)
+-async def approve_signup(user_id: str, admin=Depends(require_admin), db: AsyncSession = Depends(get_db_for_user)):
++async def approve_signup(user_id: str, admin=Depends(require_super_admin), db: AsyncSession = Depends(get_db_for_user)):
+     """Activate a pending public signup as a client director.
+ 
+     Company access is granted separately through /users/{user_id}/company-access.
+diff --git a/app/api/auth.py b/app/api/auth.py
+index abab3171..2b9edc6e 100644
+--- a/app/api/auth.py
++++ b/app/api/auth.py
+@@ -502,11 +502,15 @@ async def change_password(
+     return {"status": "password_changed"}
+ 
+ 
++TERMS_VERSION = "2027-01"
++
++
+ class SignupRequest(BaseModel):
+     email: str
+     password: str
+     full_name: str
+     role: str = "LEGAL_STAFF"
++    accept_terms: bool = False
+ 
+ 
+ @router.post("/signup", status_code=202, response_model=dict)
+@@ -523,12 +527,17 @@ async def signup(
+     activation/login follows the separately controlled onboarding flow.
+     """
+     from app.core.security import hash_password, validate_password_strength
++    from datetime import datetime, timezone
++
+     from app.models.enums import UserRole
+ 
+     cfg = get_settings()
+     if not cfg.ALLOW_PUBLIC_SIGNUP:
+         raise HTTPException(status_code=403, detail="Signup is disabled")
+ 
++    if not body.accept_terms:
++        raise HTTPException(status_code=422, detail="Terms and privacy notice must be accepted")
++
+     normalized_email = body.email.strip().casefold()
+     if not normalized_email:
+         raise HTTPException(status_code=422, detail="A valid email address is required")
+@@ -546,6 +555,8 @@ async def signup(
+         role=UserRole.CLIENT_VIEW_ONLY,
+         password_hash=hash_password(body.password),
+         is_active=False,
++        terms_accepted_at=datetime.now(timezone.utc),
++        terms_version=TERMS_VERSION,
+     )
+     db.add(user)
+     try:
+diff --git a/app/api/rescue.py b/app/api/rescue.py
+index 74874052..5c2b8d52 100644
+--- a/app/api/rescue.py
++++ b/app/api/rescue.py
+@@ -677,7 +677,9 @@ async def update_rescue_step(
+             detail="Rescue action blocked because persisted legal approvals cannot be verified.",
+         ) from exc
+ 
+-    for rule_id in source_rule_ids:
++    from app.rule_engine import engine as engine_module
++
++    for rule_id in source_rule_ids if engine_module.LEGAL_REVIEW_REQUIRED else ():
+         gate = proposition_authorization_status(
+             rule_id,
+             qualified_legal_reviewer_ids=reviewer_ids,
+diff --git a/app/models/user.py b/app/models/user.py
+index 617268fe..20415d2a 100644
+--- a/app/models/user.py
++++ b/app/models/user.py
+@@ -51,6 +51,8 @@ class User(FullMixin, Base):
+     )
+ 
+     # ── Profile ───────────────────────────────────────────────────
++    terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
++    terms_version: Mapped[str | None] = mapped_column(String(32), nullable=True)
+     phone: Mapped[str | None] = mapped_column(String(50), nullable=True)
+     designation: Mapped[str | None] = mapped_column(String(255), nullable=True)
+     avatar_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+diff --git a/app/rule_engine/engine.py b/app/rule_engine/engine.py
+index 16c8536c..9de3c3f0 100644
+--- a/app/rule_engine/engine.py
++++ b/app/rule_engine/engine.py
+@@ -733,6 +733,23 @@ def release_rule_ids() -> frozenset[str]:
+     """Rule IDs that may be released to customers under the active policy."""
+     return VERIFIED_RULE_IDS if LEGAL_REVIEW_REQUIRED else PRODUCT_SCORING_RULE_IDS
+ 
++
++# With the review gate off, a score is still withheld when too much is unknown:
++# a number built on unresolved AGM, audit or return facts reads as a clean bill.
++MIN_DETERMINED_COVERAGE = 0.75
++CORE_RULE_PREFIXES = ("AGM-", "AUD-", "AR-")
++
++
++def unresolved_score_blockers(flags) -> list[str]:
++    """Rule IDs that stop a score; empty means the score may be shown."""
++    unknown = sorted({
++        f.rule_id for f in flags
++        if f.eval_state == "UNKNOWN" and f.rule_id in RJSC_IN_SCOPE_RULE_IDS
++    })
++    core = [r for r in unknown if r.startswith(CORE_RULE_PREFIXES)]
++    determined = 1 - len(unknown) / len(RJSC_IN_SCOPE_RULE_IDS)
++    return core or (unknown if determined < MIN_DETERMINED_COVERAGE else [])
++
+ # Product candidate catalogue: all 85 rules remain available for deterministic
+ # evaluation and visibility. This is not a statement that any rule has legal approval
+ # or score eligibility. Customer-facing scoring remains withheld until the explicit
+@@ -933,6 +950,8 @@ def persisted_scoring_approval_snapshot_complete(company) -> bool:
+     """
+     if getattr(company, "legal_proposition_load_failed", False):
+         return False
++    if not LEGAL_REVIEW_REQUIRED:
++        return True
+     registry = getattr(company, "legal_proposition_registry", None)
+     reviewer_ids = getattr(company, "qualified_legal_reviewer_ids", None)
+     if not isinstance(registry, Mapping) or not registry or not reviewer_ids:
+@@ -1383,6 +1402,11 @@ class NLCRuleEngine:
+             )
+             detail["legal_proposition"] = proposition_gate
+             detail["legal_proposition_status"] = proposition_gate["status"]
++            if not LEGAL_REVIEW_REQUIRED:
++                # Product-owner policy: evidence-based findings count without
++                # rule approval. They stay labelled as not legally verified.
++                statutory_authorized = True
++                detail["legal_validation_status"] = "NOT_LEGALLY_VERIFIED"
+             detail["statutory_finding_authorized"] = statutory_authorized
+             if not statutory_authorized:
+                 detail.update({
+@@ -5796,9 +5820,14 @@ class NLCRuleEngine:
+             and approval_snapshot_complete
+             and not getattr(company, "legal_proposition_load_failed", False)
+         )
++        blockers = [] if LEGAL_REVIEW_REQUIRED else unresolved_score_blockers(flags)
++        if blockers:
++            release_authorized = False
+         override = False
+         reason = (
+-            None
++            f"UNRESOLVED_FACTS: {', '.join(blockers)}"
++            if blockers and legal_score_is_released()
++            else None
+             if release_authorized
+             else "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+             if legal_score_is_released()
+diff --git a/app/services/compliance_service.py b/app/services/compliance_service.py
+index 1b97ebb1..a690471c 100644
+--- a/app/services/compliance_service.py
++++ b/app/services/compliance_service.py
+@@ -1151,6 +1151,8 @@ class ComplianceService(BaseService[ComplianceFlag]):
+                 if score_is_released
+                 else "NOT_EVALUATED_LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
+                 if output.score_breakdown.override_reason == "LEGAL_APPROVAL_SNAPSHOT_INCOMPLETE"
++                else "NOT_EVALUATED_INSUFFICIENT_EVIDENCE"
++                if str(output.score_breakdown.override_reason or "").startswith("UNRESOLVED_FACTS")
+                 else "NOT_EVALUATED_PRODUCT_SCORING_DISABLED"
+                 if output.score_breakdown.override_reason == "LEGAL_SCORE_RELEASE_GATE_CLOSED"
+                 else "NOT_EVALUATED_APPLICABILITY_UNRESOLVED"
+diff --git a/render-workers.yaml b/render-workers.yaml
+index c3c3f769..7aefd49b 100644
+--- a/render-workers.yaml
++++ b/render-workers.yaml
+@@ -12,6 +12,10 @@ services:
+     dockerContext: .
+     dockerCommand: celery -A app.worker.celery_app worker --loglevel=info --concurrency=2
+     envVars:
++      - key: LEGAL_SCORE_RELEASED
++        sync: false
++      - key: LEGAL_REVIEW_REQUIRED
++        value: "false"
+       - key: ENVIRONMENT
+         value: production
+       - key: DATABASE_URL
+@@ -39,6 +43,10 @@ services:
+     dockerContext: .
+     dockerCommand: celery -A app.worker.celery_app beat --loglevel=info --scheduler redbeat.RedBeatScheduler
+     envVars:
++      - key: LEGAL_SCORE_RELEASED
++        sync: false
++      - key: LEGAL_REVIEW_REQUIRED
++        value: "false"
+       - key: ENVIRONMENT
+         value: production
+       - key: DATABASE_URL
+diff --git a/render.yaml b/render.yaml
+index ccd86ac3..c4d2dcdc 100644
+--- a/render.yaml
++++ b/render.yaml
+@@ -8,6 +8,12 @@ services:
+     healthCheckPath: /api/v1/health/ready
+     autoDeploy: false
+     envVars:
++      - key: LEGAL_SCORE_RELEASED
++        sync: false
++      - key: LEGAL_REVIEW_REQUIRED
++        value: "false"
++      - key: ALLOW_PUBLIC_SIGNUP
++        sync: false
+       - key: ENVIRONMENT
+         value: production
+       - key: DATABASE_URL
+diff --git a/tests/unit/test_release_policy_and_signup_approval.py b/tests/unit/test_release_policy_and_signup_approval.py
+index 75bbb9db..759bc82e 100644
+--- a/tests/unit/test_release_policy_and_signup_approval.py
++++ b/tests/unit/test_release_policy_and_signup_approval.py
+@@ -61,3 +61,25 @@ def test_release_policy_never_marks_rules_as_verified():
+         assert "legal_review_verified=f.rule_id in release_rule_ids()" not in source
+         assert "not in engine_module.release_rule_ids()" not in source
+     assert "legal_review_verified=f.rule_id in VERIFIED_RULE_IDS" in inspect.getsource(cs)
++
++
++def _real_engine(monkeypatch):
++    # Deliberately NOT the rule_engine fixture: that one fakes Advocate approvals.
++    monkeypatch.setattr(engine, "LEGAL_REVIEW_REQUIRED", False)
++    monkeypatch.setattr(engine, "LEGAL_SCORE_RELEASED", True)
++    return engine.NLCRuleEngine()
++
++
++def test_unresolved_core_facts_withhold_the_score(monkeypatch, build_profile):
++    out = _real_engine(monkeypatch).evaluate(
++        build_profile(agm_count=0, agm_held_this_cycle=False, unfiled_returns_count=2)
++    )
++    assert out.score_breakdown.final_score is None
++    assert out.score_breakdown.override_reason.startswith("UNRESOLVED_FACTS")
++
++
++def test_blockers_rule():
++    flag = lambda r: SimpleNamespace(rule_id=r, eval_state="UNKNOWN")
++    assert engine.unresolved_score_blockers([]) == []
++    assert engine.unresolved_score_blockers([flag("AR-001")]) == ["AR-001"]
++    assert engine.unresolved_score_blockers([flag("INC-003")]) == []
+-- 
+2.43.0
+
+
+From add8e749f47a9d96cece0478d2bf7f78f9ef7cf7 Mon Sep 17 00:00:00 2001
+From: patch <patch@localhost>
+Date: Fri, 1 Jan 2027 12:08:53 +0000
+Subject: [PATCH 4/5] Fix signup contract test
+
+---
+ tests/test_auth_cookie_and_rate_limit_contract.py     | 2 +-
+ tests/unit/test_release_policy_and_signup_approval.py | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/tests/test_auth_cookie_and_rate_limit_contract.py b/tests/test_auth_cookie_and_rate_limit_contract.py
+index 3329b942..e6d4f886 100644
+--- a/tests/test_auth_cookie_and_rate_limit_contract.py
++++ b/tests/test_auth_cookie_and_rate_limit_contract.py
+@@ -143,7 +143,7 @@ def test_public_signup_is_controlled_only_by_the_switch():
+     assert "create_access_token" not in signup
+     assert "_set_refresh_cookie" not in signup
+     assert "scalar_one_or_none" not in signup
+-    assert "status_code=202" in signup
++    assert '@router.post("/signup", status_code=202' in SOURCE
+ 
+ 
+ def test_production_cors_and_operational_endpoints_fail_closed():
+diff --git a/tests/unit/test_release_policy_and_signup_approval.py b/tests/unit/test_release_policy_and_signup_approval.py
+index 759bc82e..29f14e3f 100644
+--- a/tests/unit/test_release_policy_and_signup_approval.py
++++ b/tests/unit/test_release_policy_and_signup_approval.py
+@@ -1,5 +1,5 @@
+-from types import SimpleNamespace
+ import uuid
++from types import SimpleNamespace
+ 
+ import pytest
+ from fastapi import HTTPException
+@@ -12,7 +12,7 @@ from app.models.enums import UserRole
+ def test_release_needs_only_the_switch_when_review_not_required(monkeypatch):
+     monkeypatch.setattr(engine, "LEGAL_REVIEW_REQUIRED", False)
+     monkeypatch.setattr(engine, "LEGAL_SCORE_RELEASED", True)
+-    assert engine.VERIFIED_RULE_IDS == frozenset()
++    assert frozenset() == engine.VERIFIED_RULE_IDS
+     assert engine.legal_score_is_released() is True
+     monkeypatch.setattr(engine, "LEGAL_SCORE_RELEASED", False)
+     assert engine.legal_score_is_released() is False
+-- 
+2.43.0
+
+
+From 21b89d49c6c16da615d01752ad9e111aab9f2b8c Mon Sep 17 00:00:00 2001
+From: patch <patch@localhost>
+Date: Fri, 1 Jan 2027 12:08:58 +0000
+Subject: [PATCH 5/5] Lint
+
+---
+ app/api/auth.py                                       | 7 ++++---
+ tests/unit/test_release_policy_and_signup_approval.py | 5 ++++-
+ 2 files changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/app/api/auth.py b/app/api/auth.py
+index 2b9edc6e..072ed00e 100644
+--- a/app/api/auth.py
++++ b/app/api/auth.py
+@@ -1,3 +1,4 @@
++from datetime import UTC
+ from urllib.parse import urlsplit
+ 
+ from fastapi import APIRouter, Depends, HTTPException, Request, Response
+@@ -526,9 +527,9 @@ async def signup(
+     Signup has one public response shape and never issues credentials. Account
+     activation/login follows the separately controlled onboarding flow.
+     """
+-    from app.core.security import hash_password, validate_password_strength
+-    from datetime import datetime, timezone
++    from datetime import datetime
+ 
++    from app.core.security import hash_password, validate_password_strength
+     from app.models.enums import UserRole
+ 
+     cfg = get_settings()
+@@ -555,7 +556,7 @@ async def signup(
+         role=UserRole.CLIENT_VIEW_ONLY,
+         password_hash=hash_password(body.password),
+         is_active=False,
+-        terms_accepted_at=datetime.now(timezone.utc),
++        terms_accepted_at=datetime.now(UTC),
+         terms_version=TERMS_VERSION,
+     )
+     db.add(user)
+diff --git a/tests/unit/test_release_policy_and_signup_approval.py b/tests/unit/test_release_policy_and_signup_approval.py
+index 29f14e3f..3059ab0a 100644
+--- a/tests/unit/test_release_policy_and_signup_approval.py
++++ b/tests/unit/test_release_policy_and_signup_approval.py
+@@ -79,7 +79,10 @@ def test_unresolved_core_facts_withhold_the_score(monkeypatch, build_profile):
+ 
+ 
+ def test_blockers_rule():
+-    flag = lambda r: SimpleNamespace(rule_id=r, eval_state="UNKNOWN")
++
++    def flag(rule_id):
++        return SimpleNamespace(rule_id=rule_id, eval_state="UNKNOWN")
++
+     assert engine.unresolved_score_blockers([]) == []
+     assert engine.unresolved_score_blockers([flag("AR-001")]) == ["AR-001"]
+     assert engine.unresolved_score_blockers([flag("INC-003")]) == []
+-- 
+2.43.0
+
