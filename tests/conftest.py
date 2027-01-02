@@ -779,8 +779,13 @@ def build_profile():
             "company_id": str(uuid.uuid4()),
             "company_name": "Test Company Ltd",
             "company_type": "PRIVATE_LIMITED",
+            "private_company_classification_verified": True,
+            "private_company_classification_evidence_refs": {
+                "company_register": "TEST-COMPANY-REGISTER",
+            },
             # Pure-engine fixtures model explicit document-backed verification.
             "verified_fact_context": {
+                "agm_held_this_cycle": {"source_reference": "AGM-MINUTES-TEST"},
                 "trade_license_obtained": {"document_id": "doc-tl", "source_reference": "licence:2026"},
                 "trade_license_expiry": {"document_id": "doc-tl", "source_reference": "licence:2026"},
                 "registered_office_change_date": {"document_id": "doc-office", "source_reference": "office-change:2026"},

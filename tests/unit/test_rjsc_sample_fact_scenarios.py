@@ -482,6 +482,7 @@ def test_sample_g_director_consent_filed_after_section_93_2_thirty_days_is_revie
     with use_deadline_registry((definition,)):
         finding = _by_rule(_flags(profile), "DIR-007")
     target = [flag for flag in finding if flag.flag_code == "DIRECTOR_CONSENT_LEGAL_BASIS_UNRESOLVED"]
+    assert len(finding) == 1
     assert len(target) == 1
     assert target[0].state == RuleState.UNKNOWN
     assert target[0].severity == Severity.NOT_EVALUATED
