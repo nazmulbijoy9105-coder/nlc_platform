@@ -66,11 +66,26 @@ class AGMService(BaseService[AGM]):
         agm_type = str(agm_type).strip().upper()
         if agm_type not in {"ANNUAL", "FIRST", "EXTRAORDINARY"}:
             raise HTTPException(status_code=422, detail="agm_type must be ANNUAL, FIRST or EXTRAORDINARY.")
+        # Lock the company row so concurrent service creates serialize before
+        # checking the company/financial-year uniqueness key.
         company_lock = await self.db.execute(
             select(Company.id).where(Company.id == company_id).with_for_update()
         )
         if company_lock.scalar_one_or_none() is None:
             raise HTTPException(status_code=404, detail="Company not found.")
+        # Only the annual/first-AGM cycle is unique per company and financial year.
+        # Extraordinary general meetings may occur more than once in that year.
+        existing_agm = None
+        if agm_type in {"ANNUAL", "FIRST"}:
+            existing_agm = await self.db.execute(
+                select(AGM.id).where(
+                    AGM.company_id == company_id,
+                    AGM.financial_year == financial_year,
+                    AGM.is_active.is_(True),
+                    AGM.agm_type.in_({"ANNUAL", "FIRST"}),
+                ).limit(1)
+            )
+        if existing_agm is not None and existing_agm.scalar_one_or_none() is not None:
         existing_agm = await self.db.execute(
             select(AGM.id).where(
                 AGM.company_id == company_id,

@@ -20,7 +20,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID
 from urllib.parse import urlsplit
 
-import httpx
+from app.core.http_transport import create_http_session
 import structlog
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -254,33 +254,46 @@ class WebhookService:
 
         try:
             await validate_webhook_url(endpoint.url)
-            async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT, follow_redirects=False) as client:
-                resp = await client.post(endpoint.url, json=delivery.payload, headers=headers)
+            async with create_http_session(REQUEST_TIMEOUT) as client:
+                async with client.post(
+                    endpoint.url,
+                    json=delivery.payload,
+                    headers=headers,
+                    allow_redirects=False,
+                ) as response:
+                    response_code = response.status
+                    response_body = (await response.text())[:1000]
 
-            delivery.response_code = resp.status_code
-            delivery.response_body = resp.text[:1000]  # Truncate for storage
+            delivery.response_code = response_code
+            delivery.response_body = response_body
 
-            if resp.status_code < 300:
+            if response_code < 300:
                 delivery.status = DeliveryStatus.DELIVERED
                 delivery.delivered_at = datetime.now(UTC)
                 delivery.next_retry_at = None
-                logger.info("webhook_delivered",
+                logger.info(
+                    "webhook_delivered",
                     delivery_id=str(delivery.id),
                     endpoint=endpoint.url[:50],
-                    status_code=resp.status_code)
+                    status_code=response_code,
+                )
             else:
-                # Non-2xx response — retry if attempts remain
+                # Non-2xx response — retry if attempts remain.
                 if delivery.attempts >= delivery.max_attempts:
                     delivery.status = DeliveryStatus.FAILED
-                    delivery.error_message = f"HTTP {resp.status_code} after {delivery.attempts} attempts"
+                    delivery.error_message = (
+                        f"HTTP {response_code} after {delivery.attempts} attempts"
+                    )
                 else:
                     delay = INITIAL_RETRY_DELAY * (2 ** (delivery.attempts - 1))
                     delivery.next_retry_at = datetime.now(UTC) + timedelta(seconds=delay)
-                    delivery.error_message = f"HTTP {resp.status_code}, will retry"
-                logger.warning("webhook_delivery_failed",
+                    delivery.error_message = f"HTTP {response_code}, will retry"
+                logger.warning(
+                    "webhook_delivery_failed",
                     delivery_id=str(delivery.id),
-                    status_code=resp.status_code,
-                    attempts=delivery.attempts)
+                    status_code=response_code,
+                    attempts=delivery.attempts,
+                )
 
         except Exception as e:
             delivery.error_message = str(e)[:500]
