@@ -22,6 +22,7 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, TSVECTOR, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -540,6 +541,9 @@ class CompanyUserAccess(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     RLS uses this table to enforce company-level isolation.
     """
     __tablename__ = "company_user_access"
+    __table_args__ = (
+        UniqueConstraint("company_id", "user_id", name="uq_company_user_access"),
+    )
 
     company_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),

@@ -34,11 +34,24 @@ def _base_profile(**overrides) -> CompanyProfile:
         company_id="test-company",
         company_name="Test Company Ltd.",
         company_type="PRIVATE_LIMITED",
+        private_company_classification_verified=True,
+        private_company_classification_evidence_refs={
+            "company_register": "TEST-COMPANY-REGISTER",
+        },
         incorporation_date=today - timedelta(days=365 * 3),
         financial_year_end=date(today.year - 1, 12, 31),
         agm_count=3,
         last_agm_date=today - timedelta(days=120),
         agm_held_this_cycle=True,
+        verified_fact_keys=frozenset({
+            "agm_held_this_cycle",
+            "last_agm_date",
+            "incorporation_date",
+        }),
+        verified_fact_context={
+            "agm_held_this_cycle": {"source_reference": "AGM-MINUTES-TEST"},
+            "last_agm_date": {"source_reference": "AGM-REGISTER-VERIFIED-001"},
+        },
         current_director_count=3,
         directors_verified=True,
         first_auditor_appointed=True,
@@ -426,7 +439,7 @@ class TestVerifiedAGMStatutoryDeadlines:
         )
         on_deadline = NLCRuleEngine().evaluate(profile, today=date(2025, 7, 31))
         after_deadline = NLCRuleEngine().evaluate(profile, today=date(2025, 8, 1))
-        assert _flag_by_id(on_deadline, "AGM-001").state == RuleState.UNKNOWN
+        assert _flag_by_id(on_deadline, "AGM-001") is None
         assert _flag_by_id(after_deadline, "AGM-001") is not None
 
     def test_DATE_006_subsequent_agm_enforces_calendar_year_and_15_month_cap(self):

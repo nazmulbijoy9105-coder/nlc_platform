@@ -23,6 +23,7 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    UniqueConstraint,
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
@@ -180,6 +181,9 @@ class RescueStep(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     Completing a step triggers compliance re-evaluation in background.
     """
     __tablename__ = "rescue_steps"
+    __table_args__ = (
+        UniqueConstraint("rescue_plan_id", "step_number", name="uq_rescue_step_number"),
+    )
 
     rescue_plan_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),

@@ -562,13 +562,13 @@
       "source_id": "SRC-618b6f0bce839c6c",
       "title": "Companies Act, 1994 (Act XVIII of 1994)",
       "url": "http://bdlaws.minlaw.gov.bd/act-print-788.html",
-      "sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "sha256": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "bytes": 2030544,
       "content_type": "text/html;charset=UTF-8",
-      "retrieved_at_utc": "2026-12-18T23:39:51.927940+00:00",
+      "retrieved_at_utc": "2026-12-14T01:51:45Z",
       "capture_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "final_url": "http://bdlaws.minlaw.gov.bd/act-print-788.html",
-      "artifact_path": "artifacts/SRC-618b6f0bce839c6c.html",
+      "artifact_path": "capture/companies_act_1994/act-print-788.html",
       "source_roles": [
         "RULE_PRIMARY_INSTRUMENT"
       ]

@@ -244,7 +244,11 @@ class TestAGMRules:
         assert flag.detail["interval_deadline"] == "2025-04-10"
         assert flag.detail["deadline"] == "2025-04-10"
         assert flag.detail["basis"] == "15_MONTH_INTERVAL"
-        assert flag.score_impact > 0
+        assert flag.state == RuleState.UNKNOWN
+        assert flag.eval_state == "UNKNOWN"
+        assert flag.score_impact == 0
+        assert flag.detail["candidate_state"] == RuleState.NON_COMPLIANT.value
+        assert flag.detail["candidate_score_impact"] > 0
 
     def test_AGM002_current_year_meeting_verified_does_not_violate(self, rule_engine, build_profile):
         profile = verify_agm_history(
@@ -264,6 +268,10 @@ class TestAGMRules:
             agm_count=2,
             last_agm_date=date(2024, 1, 10),
             agm_held_this_cycle=False,
+            agm_history_verified=False,
+            agm_history_evidence_ref=None,
+            agm_history_verified_at=None,
+            agm_history_verified_by=None,
         )
         output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
         flag = next(f for f in output.flags if f.rule_id == "AGM-002")
@@ -2076,6 +2084,7 @@ class TestVerdictRegression:
     def test_two_year_agm_default_never_green(self, rule_engine, build_profile):
         profile = verify_agm_history(
             build_profile(
+                incorporation_date=date(2020, 1, 1),
                 agm_count=1,
                 last_agm_date=date(2024, 1, 10),
                 agm_held_this_cycle=False,
@@ -2084,6 +2093,7 @@ class TestVerdictRegression:
         )
         output = rule_engine.evaluate(profile, today=date(2026, 10, 1))
         assert_flag_triggered(output, "AGM-002")
+        assert next(flag for flag in output.flags if flag.rule_id == "AGM-002").state == RuleState.UNKNOWN
         assert output.score_breakdown.risk_band.value not in ("RED", "BLACK")
 
     def test_tax003_fires_when_latest_due_return_unfiled(self, rule_engine, build_profile):

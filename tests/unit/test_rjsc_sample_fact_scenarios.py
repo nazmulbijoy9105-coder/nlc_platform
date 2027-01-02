@@ -332,19 +332,6 @@ def test_sample_e_verified_rjsc_filing_after_21_days_remains_candidate_without_l
         annual_list_filing_status_verified_at=date(2026, 7, 22),
         annual_list_filing_status_verified_by="fixture-reviewer",
     )
-<<<<<<< HEAD
-    finding = _by_rule(_flags(profile), "AR-001")
-    assert len(finding) == 1
-    assert finding[0].flag_code == "ANNUAL_RETURN_FILED_LATE"
-    assert finding[0].state == RuleState.UNKNOWN
-    assert finding[0].eval_state == "UNKNOWN"
-    assert finding[0].severity == Severity.NOT_EVALUATED
-    assert finding[0].detail["candidate_state"] == RuleState.NON_COMPLIANT.value
-    assert finding[0].detail["candidate_eval_state"] == "VIOLATION"
-    assert finding[0].detail["legal_finding_disposition"] == "UNVERIFIED_CANDIDATE_NOT_A_BREACH"
-    assert finding[0].score_impact == 0
-    assert finding[0].detail["delay_days"] == 9
-=======
     with use_deadline_registry(_annual_return_test_registry()):
         finding = _by_rule(_flags(profile), "AR-001")
     target = [flag for flag in finding if flag.flag_code == "ANNUAL_RETURN_FILED_LATE"]
@@ -359,7 +346,6 @@ def test_sample_e_verified_rjsc_filing_after_21_days_remains_candidate_without_l
     assert target[0].detail["legal_validation_status"] == "PENDING_PRIVATE_LIMITED_APPLICABILITY_REVIEW"
     assert target[0].score_impact == 0
     assert target[0].detail["delay_days"] == 9
->>>>>>> origin/fix/rjsc-inc006-source-gate-20261231
 
 
 def test_sample_e_verified_rjsc_non_filing_after_21_days_remains_candidate_without_legal_approval():
@@ -393,18 +379,6 @@ def test_sample_e_verified_rjsc_non_filing_after_21_days_remains_candidate_witho
         annual_list_filing_status_verified_at=date(2026, 7, 22),
         annual_list_filing_status_verified_by="fixture-reviewer",
     )
-<<<<<<< HEAD
-    finding = _by_rule(_flags(profile), "AR-001")
-    assert len(finding) == 1
-    assert finding[0].flag_code == "ANNUAL_RETURN_DEFAULT"
-    assert finding[0].state == RuleState.UNKNOWN
-    assert finding[0].eval_state == "UNKNOWN"
-    assert finding[0].severity == Severity.NOT_EVALUATED
-    assert finding[0].detail["candidate_state"] == RuleState.NON_COMPLIANT.value
-    assert finding[0].detail["candidate_eval_state"] == "VIOLATION"
-    assert finding[0].detail["legal_finding_disposition"] == "UNVERIFIED_CANDIDATE_NOT_A_BREACH"
-    assert finding[0].score_impact == 0
-=======
     with use_deadline_registry(_annual_return_test_registry()):
         finding = _by_rule(_flags(profile), "AR-001")
     target = [flag for flag in finding if flag.flag_code == "ANNUAL_RETURN_DEFAULT"]
@@ -418,7 +392,6 @@ def test_sample_e_verified_rjsc_non_filing_after_21_days_remains_candidate_witho
     assert target[0].detail["statutory_finding_authorized"] is False
     assert target[0].detail["legal_validation_status"] == "PENDING_PRIVATE_LIMITED_APPLICABILITY_REVIEW"
     assert target[0].score_impact == 0
->>>>>>> origin/fix/rjsc-inc006-source-gate-20261231
 
 
 def test_sample_f_verified_first_auditor_appointment_remains_candidate_without_legal_approval():
@@ -442,20 +415,6 @@ def test_sample_f_verified_first_auditor_appointment_remains_candidate_without_l
         first_auditor_appointment_verified_at=date(2026, 3, 3),
         first_auditor_appointment_verified_by="fixture-reviewer",
     )
-<<<<<<< HEAD
-    finding = _by_rule(_flags(profile, date(2026, 3, 10)), "AUD-001")
-    assert len(finding) == 1
-    assert finding[0].flag_code == "FIRST_AUDITOR_APPOINTED_LATE"
-    assert finding[0].state == RuleState.UNKNOWN
-    assert finding[0].eval_state == "UNKNOWN"
-    assert finding[0].severity == Severity.NOT_EVALUATED
-    assert finding[0].detail["candidate_state"] == RuleState.NON_COMPLIANT.value
-    assert finding[0].detail["candidate_eval_state"] == "VIOLATION"
-    assert finding[0].detail["legal_finding_disposition"] == "UNVERIFIED_CANDIDATE_NOT_A_BREACH"
-    assert finding[0].score_impact == 0
-    assert finding[0].detail["deadline"] == "2026-02-28"
-    assert finding[0].detail["calculation_method"] == "calendar_month"
-=======
     definition = DeadlineDefinition(
         rule_id="AUD-001",
         event_type=CalendarEventType.AUDITOR_APPOINTMENT.value,
@@ -523,6 +482,7 @@ def test_sample_g_director_consent_filed_after_section_93_2_thirty_days_is_revie
     with use_deadline_registry((definition,)):
         finding = _by_rule(_flags(profile), "DIR-007")
     target = [flag for flag in finding if flag.flag_code == "DIRECTOR_CONSENT_LEGAL_BASIS_UNRESOLVED"]
+    assert len(finding) == 1
     assert len(target) == 1
     assert target[0].state == RuleState.UNKNOWN
     assert target[0].severity == Severity.NOT_EVALUATED
@@ -530,4 +490,3 @@ def test_sample_g_director_consent_filed_after_section_93_2_thirty_days_is_revie
     # The disputed s.92/s.93(2) anchor must not emit a calculated deadline.
     assert "statutory_deadline" not in target[0].detail
     assert "delay" not in target[0].detail
->>>>>>> origin/fix/rjsc-inc006-source-gate-20261231

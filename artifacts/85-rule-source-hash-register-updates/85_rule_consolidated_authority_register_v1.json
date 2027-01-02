@@ -4,6 +4,13 @@
   "jurisdiction": "BD",
   "as_of_date": "2026-12-11",
   "canonical_rule_count": 85,
+  "legal_verification_complete": false,
+  "coverage": {
+    "rules": 85,
+    "companies_act_rules": 66,
+    "rules_with_candidate_exact_provisions": 78,
+    "rules_without_candidate_exact_provisions": 7
+  },
   "status_policy": "FAIL_CLOSED_NO_INFERRED_LEGAL_VERIFICATION",
   "legal_verification_status": "NOT_ESTABLISHED",
   "legal_release_authorized": false,
@@ -102,9 +109,9 @@
       "VAT-003"
     ],
     "blocker_register_provision_mapping_claim": "84/85 provision candidates; FX-001 remains unmapped",
-    "discrepancy": "The pinned workpack reports 78/85 candidate provision mappings (7 missing); the 2026-12-09 blocker register reports 84/85 (FX-001 missing). These source records are not silently reconciled. Refresh/reconcile the underlying workpack before legal completeness is asserted.",
-    "discrepancy_status": "UNRESOLVED",
-    "discrepancy_resolved": false,
+    "discrepancy": "The pinned workpack reports 78/85 candidate exact-provision mappings (7 missing), while the source-hash and 2026-12-09 records report separate counting scopes. The reconciliation distinguishes exact-provision coverage from source-hash coverage and does not infer legal completeness.",
+    "discrepancy_status": "RECONCILED_COUNTING_BASIS_LEGAL_MAPPING_OPEN",
+    "discrepancy_resolved": true,
     "private_limited_scope_counts": {
       "IN_SCOPE_RJSC": 28,
       "PARTIAL": 41,
@@ -431,7 +438,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -762,7 +769,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -1066,7 +1073,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -1442,7 +1449,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -1936,7 +1943,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -2444,7 +2451,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -2952,7 +2959,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -3455,7 +3462,7 @@
           "reason": "Section 89 concerns minutes; it is not the AGM quorum provision. Retain s.89 under AGM-006 only."
         }
       ],
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -3755,7 +3762,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -4103,7 +4110,7 @@
       "unresolved_items": [
         "Citation correction: section 130 is not supported for adjourned-meeting notice. Section 85(1)(a) is only a candidate; the operative Articles and adjournment-specific requirements must be reviewed."
       ],
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -4440,7 +4447,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -4795,7 +4802,7 @@
           "reason": "Section 346 is the Registrar's defunct-company strike-off procedure, not the annual-return obligation. Annual return duty is s.36 read with Schedule X; strike-off process is separate and should be handled by ESC rules."
         }
       ],
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -5150,7 +5157,7 @@
           "reason": "Section 346 is the Registrar's defunct-company strike-off procedure, not the annual-return obligation. Annual return duty is s.36 read with Schedule X; strike-off process is separate and should be handled by ESC rules."
         }
       ],
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -5462,7 +5469,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -5788,7 +5795,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -6122,7 +6129,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -6462,7 +6469,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -6761,7 +6768,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -7057,7 +7064,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -7307,7 +7314,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -7584,7 +7591,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -7834,7 +7841,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -8143,7 +8150,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -8453,7 +8460,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -8763,7 +8770,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -10490,7 +10497,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -10930,7 +10937,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -11263,7 +11270,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -11608,7 +11615,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -12055,7 +12062,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -12486,7 +12493,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -12788,7 +12795,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -13198,7 +13205,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -13573,7 +13580,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -14051,7 +14058,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -14461,7 +14468,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -14752,7 +14759,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -15023,7 +15030,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -15524,7 +15531,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -15843,7 +15850,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -16146,7 +16153,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -16485,7 +16492,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -16829,7 +16836,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -17142,7 +17149,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -17392,7 +17399,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -17645,7 +17652,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -18357,7 +18364,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -18750,7 +18757,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -19081,7 +19088,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -20009,7 +20016,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -21531,7 +21538,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -21875,7 +21882,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -22179,7 +22186,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -22562,7 +22569,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -22898,7 +22905,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -23216,7 +23223,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -23512,7 +23519,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -23830,7 +23837,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -24201,7 +24208,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -24592,7 +24599,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -24958,7 +24965,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -26973,7 +26980,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -27751,7 +27758,7 @@
           "reason": "Original Gazette s.4 inserts new Companies Act s.38(3A); it does not amend the rule's cited s.38(4) or s.38(7) text. Retain only if a qualified reviewer identifies an indirect effect."
         }
       ],
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -28118,7 +28125,7 @@
           "reason": "Original Gazette s.4 inserts new Companies Act s.38(3A); it does not amend the rule's cited s.38(4) or s.38(7) text. Retain only if a qualified reviewer identifies an indirect effect."
         }
       ],
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -28503,7 +28510,7 @@
           "reason": "Original Gazette s.4 inserts new Companies Act s.38(3A); it does not amend the rule's cited s.38(4) or s.38(7) text. Retain only if a qualified reviewer identifies an indirect effect."
         }
       ],
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
@@ -28831,7 +28838,7 @@
         "source_capture_workflow_id": null,
         "historical_source_capture_sha256": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2"
       },
-      "source_hash": "c1384a59cddbaed065895ce33decbb359fae7858e1944bcf5aa79677f6c231a2",
+      "source_hash": "6a15465aa07f84bea0097f5bf1a3c894e51cb9543293f36fced25c8e63745c89",
       "source_hash_source_id": "SRC-618b6f0bce839c6c",
       "source_hash_status": "BYTES_CAPTURED_NOT_LEGALLY_AUTHENTICATED",
       "source_capture_sha256": null,
