@@ -1,0 +1,140 @@
+name: Archive core Bangladesh company-law Gazette binaries
+
+on:
+  push:
+    branches:
+      - research/dual-gate-accountability-dossier-20261215
+    paths:
+      - docs/research/CORE_GAZETTE_ARCHIVE_TRIGGER.txt
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: core-company-law-gazette-archive
+  cancel-in-progress: false
+
+jobs:
+  acquire-and-archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/dual-gate-accountability-dossier-20261215
+          fetch-depth: 0
+      - name: Install PDF inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+      - name: Download, validate and hash official primary PDFs
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEST="docs/research/source_archive/companies_law"
+          mkdir -p "$DEST"
+          python - <<'PY'
+          import datetime, hashlib, json, pathlib, subprocess, urllib.request
+
+          dest = pathlib.Path("docs/research/source_archive/companies_law")
+          sources = [
+              {
+                  "source_id": "BD_DPP_SRO_321_LAW_1994",
+                  "filename": "BD_DPP_SRO_321_LAW_1994_Gazette.pdf",
+                  "url": "https://www.dpp.gov.bd/upload_file/gazettes/321-Law-1994.pdf",
+                  "instrument": "SRO 321-Law/1994",
+                  "instrument_date": "1994-11-10",
+                  "gazette_date": "1994-11-14 (masthead date to be independently confirmed)",
+                  "legal_status": "official_primary_source_candidate; commencement text and dates require legal review",
+              },
+              {
+                  "source_id": "BD_ACT_7_2020",
+                  "filename": "BD_Companies_Amendment_Act_7_2020_Gazette.pdf",
+                  "url": "https://www.dpp.gov.bd/upload_file/gazettes/35520_31945.pdf",
+                  "instrument": "Companies (Amendment) Act 2020, Act No. 7 of 2020",
+                  "instrument_date": "2020-02-25",
+                  "gazette_date": "2020-02-25",
+                  "legal_status": "official_primary_gazette; provision-specific mapping and counsel review required",
+              },
+              {
+                  "source_id": "BD_ACT_24_2020",
+                  "filename": "BD_Companies_Second_Amendment_Act_24_2020_Gazette.pdf",
+                  "url": "https://www.dpp.gov.bd/upload_file/gazettes/37932_40268.pdf",
+                  "instrument": "Companies (Second Amendment) Act 2020, Act No. 24 of 2020",
+                  "instrument_date": "2020-11-26",
+                  "gazette_date": "2020-11-26",
+                  "legal_status": "official_primary_gazette; provision-specific mapping and counsel review required",
+              },
+              {
+                  "source_id": "BD_ACT_16_2015_FRA",
+                  "filename": "BD_Financial_Reporting_Act_16_2015_Gazette.pdf",
+                  "url": "https://www.dpp.gov.bd/upload_file/gazettes/14042_23447.pdf",
+                  "instrument": "Financial Reporting Act 2015, Act No. 16 of 2015",
+                  "instrument_date": "2015",
+                  "gazette_date": "2015",
+                  "legal_status": "official_primary_gazette; commencement and Companies Act interaction require legal review",
+              },
+          ]
+          records = []
+          for source in sources:
+              request = urllib.request.Request(source["url"], headers={"User-Agent": "NLC-Research-Source-Archive/1.0"})
+              with urllib.request.urlopen(request, timeout=60) as response:
+                  data = response.read()
+                  status = response.status
+                  content_type = response.headers.get("Content-Type", "")
+                  final_url = response.geturl()
+              if status != 200:
+                  raise RuntimeError(f"{source['source_id']}: HTTP {status}")
+              if not data.startswith(b"%PDF-") or len(data) < 5000:
+                  raise RuntimeError(f"{source['source_id']}: invalid/short PDF binary")
+              path = dest / source["filename"]
+              path.write_bytes(data)
+              info = subprocess.run(["pdfinfo", str(path)], check=True, capture_output=True, text=True).stdout
+              pages = None
+              for line in info.splitlines():
+                  if line.startswith("Pages:"):
+                      pages = int(line.split(":", 1)[1].strip())
+                      break
+              if not pages:
+                  raise RuntimeError(f"{source['source_id']}: page count unavailable")
+              extracted = subprocess.run(["pdftotext", str(path), "-"], check=True, capture_output=True, text=True).stdout
+              records.append({
+                  **source,
+                  "official_url": source["url"],
+                  "final_url": final_url,
+                  "http_status": status,
+                  "content_type": content_type,
+                  "byte_count": len(data),
+                  "sha256": hashlib.sha256(data).hexdigest(),
+                  "pdf_page_count": pages,
+                  "pdf_magic_valid": True,
+                  "text_extraction_characters": len(extracted),
+                  "capture_method": "GitHub Actions runner HTTPS download; SHA-256 computed over exact downloaded bytes",
+                  "retrieved_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                  "authentication_limit": "Hash and PDF structure establish byte integrity only; they do not establish legal interpretation, completeness or counsel approval."
+              })
+          manifest = {
+              "archive_title": "Bangladesh Companies Act and FRA primary Gazette source archive",
+              "archive_scope": "Commencement instrument and core amending/related Acts for the 12-case research pilot",
+              "repository": "nazmulbijoy9105-coder/nlc_platform",
+              "branch": "research/dual-gate-accountability-dossier-20261215",
+              "sources": records
+          }
+          (dest / "CORE_GAZETTE_BINARY_MANIFEST.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps({"sources_archived": len(records), "files": [{"source_id": x["source_id"], "filename": x["filename"], "bytes": x["byte_count"], "sha256": x["sha256"], "pages": x["pdf_page_count"]} for x in records]}, indent=2))
+          PY
+      - name: Commit permanent binary archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/research/source_archive/companies_law/
+          if git diff --cached --quiet; then
+            echo "No archive changes."
+            exit 0
+          fi
+          git commit -m "research: permanently archive core Companies Act and FRA Gazettes"
+          git push origin HEAD:research/dual-gate-accountability-dossier-20261215

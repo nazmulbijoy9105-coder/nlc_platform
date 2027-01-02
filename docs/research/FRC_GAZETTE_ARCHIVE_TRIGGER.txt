@@ -1,0 +1,1 @@
+Trigger binary recovery and permanent archival of the six official FRC Gazette instruments listed in .github/workflows/archive-frc-primary-gazettes.yml. Research-only operation; no production code, data, migrations, release flags, or deployment changes.

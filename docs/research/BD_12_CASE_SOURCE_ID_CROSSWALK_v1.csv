@@ -1,0 +1,13 @@
+case_id,case_matrix_source_id,canonical_source_version_ledger_id,source_scope
+AGM-001,SRC-618b6f0bce839c6c,BD_COMPANIES_ACT_1994_CONSOLIDATED,Companies Act consolidated text candidate; original promulgation Gazette and amendment chain remain open
+AGM-002,SRC-618b6f0bce839c6c,BD_COMPANIES_ACT_1994_CONSOLIDATED,Companies Act consolidated text candidate; original promulgation Gazette and amendment chain remain open
+AGM-003,SRC-618b6f0bce839c6c,BD_COMPANIES_ACT_1994_CONSOLIDATED,Companies Act consolidated text candidate; Act 7/2020 and Act 24/2020 require separate amendment-source links
+ACC-001,SRC-618b6f0bce839c6c,BD_COMPANIES_ACT_1994_CONSOLIDATED,Companies Act consolidated text candidate; FRA and PIE overlay sources require separate links
+ACC-002,SRC-618b6f0bce839c6c,BD_COMPANIES_ACT_1994_CONSOLIDATED,Companies Act consolidated text candidate; FRA and period-specific FRC Gazette sources require separate links
+ACC-003,SRC-618b6f0bce839c6c,BD_COMPANIES_ACT_1994_CONSOLIDATED,Companies Act consolidated text candidate; original promulgation Gazette and amendment chain remain open
+AR-001,SRC-618b6f0bce839c6c,BD_COMPANIES_ACT_1994_CONSOLIDATED,Companies Act consolidated text candidate; Schedule X and RJSC procedure sources require separate links
+AUD-001,SRC-618b6f0bce839c6c,BD_COMPANIES_ACT_1994_CONSOLIDATED,Companies Act consolidated text candidate; auditor-specific rules and forms require separate links
+BOD-001,SRC-618b6f0bce839c6c,BD_COMPANIES_ACT_1994_CONSOLIDATED,Companies Act consolidated text candidate; company-type/OPC applicability requires separate determination
+OFF-001,SRC-618b6f0bce839c6c,BD_COMPANIES_ACT_1994_CONSOLIDATED,Companies Act consolidated text candidate; prescribed forms and filing procedure require separate links
+CAP-002,SRC-618b6f0bce839c6c,BD_COMPANIES_ACT_1994_CONSOLIDATED,Companies Act consolidated text candidate; charge category and applicable amendment version require separate links
+REG-001,SRC-618b6f0bce839c6c,BD_COMPANIES_ACT_1994_CONSOLIDATED,Companies Act consolidated text candidate; member-register scope and prescribed contents require separate links

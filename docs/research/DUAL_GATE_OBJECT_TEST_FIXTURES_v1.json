@@ -1,0 +1,95 @@
+{
+  "contract_version": "1.0",
+  "classification": "RESEARCH_FIXTURE_ONLY",
+  "notes": [
+    "Every identifier and record is synthetic.",
+    "No actual source bytes or company evidence are included.",
+    "The test stub values are not authenticated and cannot authorise a legal or factual conclusion."
+  ],
+  "legal_propositions": [
+    {
+      "proposition_id": "TEST-PROP-001",
+      "version": 1,
+      "jurisdiction": "BD",
+      "instrument_id": "SYNTHETIC-INSTRUMENT",
+      "provision_ref": "TEST-SECTION",
+      "source_object": {
+        "source_id": "TEST-SOURCE",
+        "uri": "test://synthetic/source",
+        "sha256": null,
+        "issuer_authentication": "TEST_STUB"
+      },
+      "operative_period": {
+        "valid_from": "2020-01-01",
+        "valid_to": null,
+        "temporal_status": "UNRESOLVED"
+      },
+      "applicability": {
+        "status": "UNRESOLVED",
+        "scope_basis": "Synthetic fixture only"
+      },
+      "dependencies": {
+        "status": "UNRESOLVED",
+        "proposition_ids": []
+      },
+      "exceptions": {
+        "status": "UNRESOLVED",
+        "assessment": "Not assessed"
+      },
+      "conflicts": {
+        "status": "UNRESOLVED",
+        "conflict_ids": []
+      },
+      "review": {
+        "reviewer_role": "TEST_REVIEWER",
+        "status": "PENDING",
+        "decision_ref": null
+      }
+    }
+  ],
+  "evidence_objects": [
+    {
+      "evidence_id": "TEST-EVID-001",
+      "version": 1,
+      "predicate_id": "TEST-PREDICATE",
+      "media_type": "text/plain",
+      "byte_length": 25,
+      "sha256": "1a6f0533956479fb92cb4ac2e67e6c7229f9bc709aaa313b88446aa23b104093",
+      "origin": {
+        "issuer": "Synthetic generator",
+        "source_uri": "test://synthetic/evidence",
+        "acquisition_method": "IN_MEMORY_TEST"
+      },
+      "acquired_at": "2026-12-15T00:00:00Z",
+      "custody_events": [
+        {
+          "actor": "test",
+          "event": "generated",
+          "at": "2026-12-15T00:00:00Z",
+          "integrity_ref": "test-run"
+        }
+      ],
+      "authentication": "TEST_STUB",
+      "temporal_relevance": "UNRESOLVED",
+      "contradiction_state": "UNASSESSED",
+      "review": {
+        "reviewer_role": "TEST_REVIEWER",
+        "status": "PENDING",
+        "decision_ref": null
+      },
+      "test_payload_utf8": "synthetic-only test bytes"
+    }
+  ],
+  "case_links": [
+    {
+      "case_id": "TEST-CASE-001",
+      "proposition_ids": [
+        "TEST-PROP-001"
+      ],
+      "evidence_ids": [
+        "TEST-EVID-001"
+      ],
+      "predicate_id": "TEST-PREDICATE"
+    }
+  ]
+}
