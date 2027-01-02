@@ -723,15 +723,14 @@ BLACK_OVERRIDE_RULES: set[str] = set()
 # Keep empty until those records exist.
 VERIFIED_RULE_IDS: frozenset[str] = frozenset()
 
-# Product-owner decision (Jan 2027): rule-by-rule legal review is not a release
-# prerequisite. VERIFIED_RULE_IDS stays a truthful record used for labels.
-# Set LEGAL_REVIEW_REQUIRED=true to restore the review gate.
-LEGAL_REVIEW_REQUIRED: bool = os.getenv("LEGAL_REVIEW_REQUIRED", "false").strip().lower() in {"true", "1", "yes", "on"}
+# Rule-by-rule legal review is a release prerequisite and cannot be disabled by
+# a deployment environment override.
+LEGAL_REVIEW_REQUIRED: bool = True
 
 
 def release_rule_ids() -> frozenset[str]:
     """Rule IDs that may be released to customers under the active policy."""
-    return VERIFIED_RULE_IDS if LEGAL_REVIEW_REQUIRED else PRODUCT_SCORING_RULE_IDS
+    return VERIFIED_RULE_IDS
 
 
 # With the review gate off, a score is still withheld when too much is unknown:
@@ -950,19 +949,23 @@ def persisted_scoring_approval_snapshot_complete(company) -> bool:
     """
     if getattr(company, "legal_proposition_load_failed", False):
         return False
-    if not LEGAL_REVIEW_REQUIRED:
-        return True
     registry = getattr(company, "legal_proposition_registry", None)
     reviewer_ids = getattr(company, "qualified_legal_reviewer_ids", None)
     if not isinstance(registry, Mapping) or not registry or not reviewer_ids:
         return False
-    from canonical_architecture.legal_proposition import proposition_authorization_status
+    from canonical_architecture.legal_proposition import (
+        nlc_rule_has_source,
+        proposition_authorization_status,
+    )
 
     required_rule_ids = PRODUCT_SCORING_RULE_IDS.intersection(RJSC_IN_SCOPE_RULE_IDS)
     if not required_rule_ids:
         return False
     for rule_id in sorted(required_rule_ids):
         try:
+            proposition = registry.get(rule_id)
+            if not nlc_rule_has_source(rule_id, proposition):
+                return False
             approval = proposition_authorization_status(
                 rule_id,
                 qualified_legal_reviewer_ids=frozenset(reviewer_ids),
@@ -1294,6 +1297,11 @@ class NLCRuleEngine:
                     "candidate_state",
                     getattr(flag.state, "value", str(flag.state)),
                 )
+                detail.setdefault(
+                    "candidate_severity",
+                    getattr(flag.severity, "value", str(flag.severity)),
+                )
+                detail.setdefault("candidate_score_impact", flag.score_impact)
                 detail.update(
                     {
                         "scope_class": "PARTIAL",
@@ -1402,11 +1410,6 @@ class NLCRuleEngine:
             )
             detail["legal_proposition"] = proposition_gate
             detail["legal_proposition_status"] = proposition_gate["status"]
-            if not LEGAL_REVIEW_REQUIRED:
-                # Product-owner policy: evidence-based findings count without
-                # rule approval. They stay labelled as not legally verified.
-                statutory_authorized = True
-                detail["legal_validation_status"] = "NOT_LEGALLY_VERIFIED"
             detail["statutory_finding_authorized"] = statutory_authorized
             if not statutory_authorized:
                 detail.update({
@@ -3571,95 +3574,41 @@ class NLCRuleEngine:
                     ))
 
             # Section 93(2) consent is a distinct filing from Form XII. Do not
-            # infer it from form_filed; require its own verified status.
-            consent_deadline_status = evaluate_deadline(
-                "DIR-007",
-                change.event_date,
-                change.consent_filed_date,
-                evaluation_timestamp=self.today,
-                filing_absence_verified=(
-                    change.consent_filed is False
-                    and change.consent_verified
-                    and bool(change.consent_evidence_ref)
-                ),
-            )
-            if (
-                change.event_type == "appointment"
-                and change.consent_filed is not None
+            # infer it from form_filed. No deadline is approved for DIR-007,
+            # so consent evidence can only produce an unresolved review finding.
+            if change.event_type == "appointment" and not (
+                change.consent_filed is True
                 and change.consent_verified
                 and bool(change.consent_evidence_ref)
-                and consent_deadline_status == DeadlineStatus.INSUFFICIENT_DATA
             ):
                 self._add_flag(ComplianceFlag(
                     rule_id="DIR-007",
-                    flag_code="DIRECTOR_CONSENT_DEADLINE_NOT_EVALUATED",
+                    flag_code="DIRECTOR_CONSENT_LEGAL_BASIS_UNRESOLVED",
                     severity=Severity.NOT_EVALUATED,
                     score_impact=0,
                     revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
                     description=(
-                        "Verified director consent filing status is recorded, but "
-                        "the source-linked Form IX deadline is unresolved. No "
+                        "Director consent is a separate fact from Form XII. Its "
+                        "legal basis and any filing deadline are unresolved; no "
                         "statutory breach or score is assigned."
                     ),
                     statutory_basis=(
                         "Section 93(2), Companies Act 1994 (Bangladesh); "
-                        "section 92/Form IX mapping requires review"
+                        "section 92/Form IX mapping requires review; no approved deadline"
                     ),
                     detail={
                         "director_id": change.director_id,
                         "form": "Form IX",
-                        "deadline_status": consent_deadline_status.value,
                         "consent_filed": change.consent_filed,
                         "event_date": change.event_date.isoformat()
                         if change.event_date
                         else None,
-                        "consent_status_verified": True,
+                        "consent_status_verified": bool(
+                            change.consent_verified and change.consent_evidence_ref
+                        ),
                         "consent_evidence_ref": change.consent_evidence_ref,
                     },
                     state=RuleState.UNKNOWN,
-                    eval_state="UNKNOWN",
-                ))
-
-            if (
-                change.event_type == "appointment"
-                and change.consent_verified
-                and bool(change.consent_evidence_ref)
-                and consent_deadline_status == DeadlineStatus.VIOLATION
-            ):
-                consent_due_date = deadline_due_date_for_rule("DIR-007", change.event_date)
-                consent_definition = get_deadline_definition("DIR-007")
-                consent_period_value = (
-                    consent_definition.deadline_value
-                    if consent_definition and consent_definition.deadline_value is not None
-                    else consent_definition.deadline_days if consent_definition else None
-                )
-                consent_delay = (
-                    max(0, ((change.consent_filed_date or self.today) - consent_due_date).days)
-                    if consent_due_date is not None else 0
-                )
-                self._add_flag(ComplianceFlag(
-                    rule_id="DIR-007",
-                    flag_code="DIRECTOR_CONSENT_FILING_REQUIRES_REVIEW",
-                    severity=Severity.NOT_EVALUATED,
-                    score_impact=0,
-                    revenue_tier=RevenueTier.COMPLIANCE_PACKAGE,
-                    description=(
-                        f"Written director consent is reported outside the source-linked Form IX "
-                        f"deadline ({consent_delay} days overdue). The source-linked "
-                        "period and trigger must be reconciled with sections 92/93 "
-                        "and current RJSC Form IX instructions. "
-                        "No default is determined without authenticated filing evidence."
-                    ),
-                    statutory_basis="Section 93(2), Companies Act 1994 (Bangladesh); section 92/Form IX mapping requires review",
-                    detail={
-                        "director_id": change.director_id,
-                        "delay": consent_delay,
-                        "statutory_deadline": consent_due_date.isoformat() if consent_due_date else None,
-                        "form": "Form IX",
-                        "deadline_period_value": consent_period_value,
-                        "anchor_event": consent_definition.anchor_event if consent_definition else None,
-                    },
-                    state=RuleState.REQUIRES_LAWYER_JUDGMENT,
                     eval_state="UNKNOWN",
                 ))
 

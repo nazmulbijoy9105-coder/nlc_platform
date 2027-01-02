@@ -43,7 +43,12 @@ def all_sources() -> dict[str, str]:
 
 def git_output(*args: str) -> str:
     result = subprocess.run(
-        ["git", *args], cwd=ROOT, check=True, capture_output=True, text=True
+        ["git", *args],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
     )
     return result.stdout.strip()
 
@@ -296,6 +301,7 @@ def read_committed_text(path: str, commit: str) -> str:
         check=True,
         capture_output=True,
         text=True,
+        encoding="utf-8",
     )
     return result.stdout
 

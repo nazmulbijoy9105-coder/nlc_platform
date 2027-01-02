@@ -766,10 +766,72 @@ def build_profile():
     Usage:
         profile = build_profile(agm_held_this_cycle=False)  # triggers AGM default
     """
+    from canonical_architecture.legal_proposition import (
+        AuthorityReference,
+        QualifiedLegalProposition,
+        TemporalQualification,
+    )
+
     try:
         from C_rule_engine import CompanyProfile, DirectorChange, ShareTransfer
     except ModuleNotFoundError:
         from app.rule_engine.engine import CompanyProfile
+
+    def _synthetic_source_backed_proposition(rule_id: str):
+        source_record_id = f"SYNTHETIC-SOURCE-{rule_id}"
+        source_hash = "a" * 64
+        return QualifiedLegalProposition(
+            rule_id=rule_id,
+            revision=1,
+            schema_version="test",
+            proposition_text="Synthetic legal proposition for isolated engine tests.",
+            validation_state="VALIDATED",
+            authority=AuthorityReference(
+                jurisdiction="BD",
+                instrument_title="Synthetic test instrument",
+                citation="Synthetic test citation",
+                official_uri="https://example.test/instrument",
+                source_record_ids=(source_record_id,),
+                source_sha256=source_hash,
+                authentication_status="VERIFIED_PRIMARY_SOURCE",
+            ),
+            applicability={"mapping_status": "RESOLVED"},
+            conditions=(),
+            dependencies=(),
+            dependency_mapping_status="RESOLVED",
+            temporal=TemporalQualification(
+                publication_date=None,
+                commencement_date=None,
+                effective_from=None,
+                effective_to_exclusive=None,
+                interval_status="CURRENT",
+                rationale="Synthetic test fixture.",
+            ),
+            exceptions=(),
+            interpretive_uncertainty=(),
+            uncertainty_assessment_status="ASSESSED",
+            evidence_links=(),
+            contradictory_evidence=(),
+            contradiction_assessment_status="ASSESSED",
+            adjudication={
+                "_runtime_persisted": True,
+                "_runtime_latest_revision": True,
+                "_runtime_source_artifacts_verified": True,
+            },
+            temporal_versions=(
+                {
+                    "version_id": "test-v1",
+                    "source_record_id": source_record_id,
+                    "official_uri": "https://example.test/instrument",
+                    "source_sha256": source_hash,
+                    "transitional_status": "RESOLVED",
+                    "legal_effect_status": "CONFIRMED_APPLIES",
+                    "source_authentication_status": "VERIFIED_PRIMARY_SOURCE",
+                    "effective_from": "2020-01-01",
+                    "effective_to_exclusive": None,
+                },
+            ),
+        )
 
     def _build(**overrides) -> CompanyProfile:
         import app.rule_engine.engine as engine_module
@@ -925,10 +987,7 @@ def build_profile():
             rule_ids = frozenset(engine_module.PRODUCT_SCORING_RULE_IDS)
             if "legal_proposition_registry" not in overrides:
                 defaults["legal_proposition_registry"] = {
-                    rule_id: SimpleNamespace(
-                        rule_id=rule_id,
-                        required_fact_keys=frozenset(),
-                    )
+                    rule_id: _synthetic_source_backed_proposition(rule_id)
                     for rule_id in rule_ids
                 }
             if "qualified_legal_reviewer_ids" not in overrides:

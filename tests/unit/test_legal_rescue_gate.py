@@ -36,7 +36,9 @@ def test_commercial_engagement_proceeds_when_product_score_release_is_open(monke
 
 
 def test_only_commercial_engagement_endpoint_is_score_release_gated():
-    source = (Path(__file__).resolve().parents[2] / "app/api/rescue.py").read_text()
+    source = (Path(__file__).resolve().parents[2] / "app/api/rescue.py").read_text(
+        encoding="utf-8"
+    )
     tree = ast.parse(source)
     gated_functions = {
         node.name
@@ -266,7 +268,9 @@ def test_withheld_flag_never_widens_a_closed_release(monkeypatch):
 
 
 def test_compliance_service_passes_withheld_score_state_to_rescue_generation():
-    source = (Path(__file__).resolve().parents[2] / "app/services/compliance_service.py").read_text()
+    source = (
+        Path(__file__).resolve().parents[2] / "app/services/compliance_service.py"
+    ).read_text(encoding="utf-8")
     tree = ast.parse(source)
     workflow_calls = [
         node
